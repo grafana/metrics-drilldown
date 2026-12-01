@@ -1,17 +1,14 @@
 import { Trans } from '@grafana/i18n';
 import React, { lazy, Suspense } from 'react';
 
-import { type EntityMetricsProps } from './EntityMetrics';
 import { ExposedComponentErrorBoundary } from '../ExposedComponentErrorBoundary';
+import { type EntityMetricsProps } from './EntityMetrics';
 
 const EntityMetrics = lazy(async () => {
   // Initialize i18n for scenes library before loading the component
   const { initPluginTranslations } = await import('@grafana/i18n');
   const { loadResources } = await import('@grafana/scenes');
   await initPluginTranslations('grafana-scenes', [loadResources]);
-
-  const { patchSceneQueryRunnerFilters } = await import('App/patchSceneQueryRunner');
-  patchSceneQueryRunnerFilters();
 
   return import('./EntityMetrics');
 });

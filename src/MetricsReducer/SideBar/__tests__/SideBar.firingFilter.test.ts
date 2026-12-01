@@ -1,9 +1,10 @@
-import { sceneGraph } from '@grafana/scenes';
+import { QueryVariable, sceneGraph } from '@grafana/scenes';
 
 import { evaluateFeatureFlag, isFiringAlertsSortingEnabled } from 'shared/featureFlags/openFeature';
 
 import { FiringAlertChip } from '../../list-controls/FiringAlertChip/FiringAlertChip';
 import { VAR_FILTERED_METRICS_VARIABLE } from '../../metrics-variables/FilteredMetricsVariable';
+import { MetricsVariableFilterEngine } from '../../metrics-variables/MetricsVariableFilterEngine';
 import { type MetricsFilterSection } from '../sections/MetricsFilterSection/MetricsFilterSection';
 import { SideBar } from '../SideBar';
 
@@ -75,22 +76,11 @@ it('refreshes a collapsed alert control after engines/options load without a var
   chip.refreshMatchingCount();
   expect(chip.state.matchingCount).toBe(0);
   engines.set(VAR_FILTERED_METRICS_VARIABLE, {
-    filterEngine: {
-      getFilters: () => ({
-        categories: [],
-        names: [],
-        prefixes: [],
-        suffixes: [],
-        firingAlertMetrics: [],
-        sloTrackedMetrics: [],
-      }),
-    },
+    filterEngine: new MetricsVariableFilterEngine(new QueryVariable({ name: VAR_FILTERED_METRICS_VARIABLE })),
   });
-  jest
-    .mocked(sceneGraph.lookupVariable)
-    .mockReturnValue({
-      state: { options: [{ label: 'synthetic_errors_total', value: 'synthetic_errors_total' }] },
-    } as never);
+  jest.mocked(sceneGraph.lookupVariable).mockReturnValue({
+    state: { options: [{ label: 'synthetic_errors_total', value: 'synthetic_errors_total' }] },
+  } as never);
   chip.refreshMatchingCount();
   expect(chip.state.matchingCount).toBe(1);
   expect(sidebar.state.visibleSection).toBeNull();

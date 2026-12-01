@@ -11,8 +11,8 @@ import React from 'react';
 
 import { isJevEnabled } from 'MetricScene/RelatedMetrics/ranking/toggles';
 
-import { RankingProfileSettings } from './RankingProfileSettings';
 import { MetricsSorter, VAR_WINGMAN_SORT_BY } from '../MetricsSorter/MetricsSorter';
+import { RankingProfileSettings } from './RankingProfileSettings';
 
 interface JevSortState extends SceneObjectState {
   active: boolean;

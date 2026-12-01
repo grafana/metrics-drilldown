@@ -8,11 +8,11 @@ import {
 import { VAR_DATASOURCE } from 'shared/shared';
 import { getTrailFor } from 'shared/utils/utils';
 
+import { MetricsSorter, sortMetricsAlphabetically } from '../MetricsSorter/MetricsSorter';
 import { getPersonalSignals } from './personalization';
 import { rankingProfileStorageKey } from './profileStorage';
 import { type LocalSignals } from './ranking';
 import { RankingProfileEditor } from './RankingProfileEditor';
-import { MetricsSorter, sortMetricsAlphabetically } from '../MetricsSorter/MetricsSorter';
 
 export function RankingProfileSettings({ model, onClose }: Readonly<{ model: SceneObject; onClose: () => void }>) {
   const datasource = sceneGraph.lookupVariable(VAR_DATASOURCE, model) as DataSourceVariable;

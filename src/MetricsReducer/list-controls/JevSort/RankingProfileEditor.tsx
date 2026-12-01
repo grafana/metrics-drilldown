@@ -2,7 +2,7 @@ import { css } from '@emotion/css';
 import { useAssistant, useInlineAssistant } from '@grafana/assistant';
 import { t } from '@grafana/i18n';
 import { Alert, Button, Checkbox, Field, Modal, Stack, TextArea } from '@grafana/ui';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { type MetadataPeek } from 'MetricScene/RelatedMetrics/ranking/buildRankingRequest';
 
@@ -51,8 +51,11 @@ export function RankingProfileEditor(props: Readonly<RankingProfileEditorProps>)
   const { generate, cancel, isGenerating } = useInlineAssistant();
   const generation = useRef(0);
   const inFlight = useRef(false);
-  const scopeCheck = useRef(props.isCurrentScope);
-  scopeCheck.current = props.isCurrentScope;
+  const { isCurrentScope } = props;
+  const scopeCheck = useRef(isCurrentScope);
+  useLayoutEffect(() => {
+    scopeCheck.current = isCurrentScope;
+  }, [isCurrentScope]);
   const isCurrent = () =>
     Boolean(openingKey && rankingProfileStorageKey(datasourceUid) === openingKey && scopeCheck.current());
 

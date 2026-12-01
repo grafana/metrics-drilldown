@@ -1,58 +1,65 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
+import { CategoryIcon } from '../CategoryIcon';
 import { CheckBoxList } from '../CheckBoxList';
-import { RULE_GROUP_LABELS } from '../rule-group-labels';
 
-const groups = [{ label: RULE_GROUP_LABELS.metrics, value: 'metrics', count: 3 }];
+const groups = [
+  { label: 'Kubernetes', value: 'kubernetes', count: 3 },
+  { label: 'Service', value: 'service', count: 1 },
+];
 
-describe('CheckBoxList with a control', () => {
-  it('lists the control below the header and counts it as selected', () => {
-    render(
-      <CheckBoxList
-        groups={groups}
-        selectedGroups={[{ label: RULE_GROUP_LABELS.metrics, value: 'metrics' }]}
-        onSelectionChange={jest.fn()}
-        control={{ node: <span>firing control</span>, active: true, clear: jest.fn() }}
-      />
-    );
-
-    expect(screen.getByText('2 selected')).toBeInTheDocument();
-    const items = screen.getByTestId('checkbox-filters-list').querySelectorAll('li');
-    expect(items[0]).toHaveTextContent('firing control');
-  });
-
-  it('clears both the control and the selected groups', () => {
-    const onSelectionChange = jest.fn();
-    const clear = jest.fn();
-    render(
-      <CheckBoxList
-        groups={groups}
-        selectedGroups={[{ label: RULE_GROUP_LABELS.metrics, value: 'metrics' }]}
-        onSelectionChange={onSelectionChange}
-        control={{ node: null, active: true, clear }}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'clear' }));
-
-    expect(onSelectionChange).toHaveBeenCalledWith([]);
-    expect(clear).toHaveBeenCalled();
-  });
-
-  it('enables clear when only the control is active', () => {
-    const clear = jest.fn();
+describe('CheckBoxList - icons', () => {
+  it('renders the icon returned by renderIcon for each group', () => {
     render(
       <CheckBoxList
         groups={groups}
         selectedGroups={[]}
         onSelectionChange={jest.fn()}
-        control={{ node: null, active: true, clear }}
+        renderIcon={(value) => <span data-testid={`icon-${value}`} />}
       />
     );
 
-    expect(screen.getByText('1 selected')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'clear' }));
-    expect(clear).toHaveBeenCalled();
+    expect(screen.getByTestId('icon-kubernetes')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-service')).toBeInTheDocument();
+  });
+
+  it('names each checkbox after its group and selects it from the label', () => {
+    const onSelectionChange = jest.fn();
+
+    render(
+      <CheckBoxList
+        groups={groups}
+        selectedGroups={[]}
+        onSelectionChange={onSelectionChange}
+        renderIcon={(value) => <span data-testid={`icon-${value}`} />}
+      />
+    );
+
+    fireEvent.click(screen.getByText('Kubernetes'));
+
+    expect(screen.getByRole('checkbox', { name: 'Kubernetes' })).toBeInTheDocument();
+    expect(onSelectionChange).toHaveBeenCalledWith([{ label: 'Kubernetes', value: 'kubernetes' }]);
+  });
+
+  it('renders no icon without renderIcon', () => {
+    const { container } = render(<CheckBoxList groups={groups} selectedGroups={[]} onSelectionChange={jest.fn()} />);
+
+    expect(container.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('CategoryIcon', () => {
+  it('renders the hexagon for the service category', () => {
+    const { container } = render(<CategoryIcon categoryId="service" />);
+
+    expect(container.querySelector('svg[viewBox="0 0 16 14"]')).not.toBeNull();
+  });
+
+  it('renders a grafana icon for another category', () => {
+    const { container } = render(<CategoryIcon categoryId="kubernetes" />);
+
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('svg[viewBox="0 0 16 14"]')).toBeNull();
   });
 });

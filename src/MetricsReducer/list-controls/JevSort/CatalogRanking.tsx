@@ -16,6 +16,12 @@ import { isJevDebugEnabled, isJevEnabled } from 'MetricScene/RelatedMetrics/rank
 import { VAR_DATASOURCE, VAR_FILTERS } from 'shared/shared';
 import { getTrailFor } from 'shared/utils/utils';
 
+import { EventSortByChanged } from '../MetricsSorter/events/EventSortByChanged';
+import {
+  sortMetricsAlphabetically,
+  sortMetricsWithRecentFirst,
+  type MetricsSorter,
+} from '../MetricsSorter/MetricsSorter';
 import { fetchCatalogRanking } from './fetchCatalogRanking';
 import {
   getPersonalSignals,
@@ -37,12 +43,6 @@ import {
   type LocalCandidate,
 } from './ranking';
 import { acquireCatalogSignals, boundedWait, type SignalSnapshot } from './signals';
-import { EventSortByChanged } from '../MetricsSorter/events/EventSortByChanged';
-import {
-  sortMetricsAlphabetically,
-  sortMetricsWithRecentFirst,
-  type MetricsSorter,
-} from '../MetricsSorter/MetricsSorter';
 
 interface CatalogRankingState extends SceneObjectState {
   status: 'hidden' | 'loading' | 'ready' | 'fallback';

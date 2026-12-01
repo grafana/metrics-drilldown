@@ -10,12 +10,12 @@ import {
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { EventFiltersChanged } from 'MetricsReducer/SideBar/sections/MetricsFilterSection/EventFiltersChanged';
 
+import { actionViews, getActionViewsDefinitions } from '../MetricActionBar';
+import { MetricScene } from '../MetricScene';
 import { buildRankingRequest } from './ranking/buildRankingRequest';
 import { fetchRelatedMetricsRanking } from './ranking/fetchRelatedMetricsRanking';
 import { type RelatedMetricsScene } from './RelatedMetricsScene';
 import { sortRelatedMetrics } from './sortRelatedMetrics';
-import { actionViews, getActionViewsDefinitions } from '../MetricActionBar';
-import { MetricScene } from '../MetricScene';
 
 jest.mock('./ranking/buildRankingRequest', () => ({ buildRankingRequest: jest.fn() }));
 jest.mock('./ranking/fetchRelatedMetricsRanking', () => ({ fetchRelatedMetricsRanking: jest.fn() }));

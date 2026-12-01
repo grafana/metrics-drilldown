@@ -1,72 +1,67 @@
-import { config } from '@grafana/runtime';
-import { sceneGraph, sceneUtils } from '@grafana/scenes';
+import { sceneGraph } from '@grafana/scenes';
 import { act, renderHook } from '@testing-library/react';
 
-import { getPersonalSignals } from 'MetricsReducer/list-controls/JevSort/personalization';
-import { PREF_KEYS } from 'shared/user-preferences/pref-keys';
-import { userStorage } from 'shared/user-preferences/userStorage';
-import { getTrailFor } from 'shared/utils/utils';
+import { DataTrail } from 'AppDataTrail/DataTrail';
+import { MetricsDrilldownDataSourceVariable } from 'AppDataTrail/MetricsDrilldownDataSourceVariable';
+import { MetricSelectedEvent, VAR_DATASOURCE } from 'shared/shared';
 
-import { useBookmarks } from './useBookmarks';
+import { PREF_KEYS } from '../user-preferences/pref-keys';
+import { userStorage } from '../user-preferences/userStorage';
+import { genBookmarkKey } from './genBookmarkKey';
+import { useBookmarks, type BookmarkFromStorage } from './useBookmarks';
 
-jest.mock('shared/utils/utils', () => ({
-  getTrailFor: jest.fn(),
-  getObjectValues: Object.values,
-  getObjectKeys: Object.keys,
-  embeddedTrailNamespace: 'gmd',
-}));
-jest.mock('@grafana/scenes', () => {
-  const actual = jest.requireActual('@grafana/scenes');
-  return {
-    ...actual,
-    sceneGraph: { ...actual.sceneGraph, findByKeyAndType: jest.fn() },
-    sceneUtils: { ...actual.sceneUtils, getUrlState: jest.fn() },
-  };
-});
+const storedBookmarks: BookmarkFromStorage[] = [
+  { urlValues: { metric: 'http_requests_total', 'var-ds': 'prom' }, createdAt: 1 },
+  { urlValues: { metric: 'go_goroutines', 'var-ds': 'other' }, createdAt: 2 },
+];
 
-const originalUser = config.bootData.user;
-beforeEach(() => {
-  localStorage.clear();
-  config.bootData.user = { ...originalUser, isSignedIn: true, id: 7, orgId: 3 };
-  jest.mocked(getTrailFor).mockReturnValue({ publishEvent: jest.fn() } as never);
-  jest.mocked(sceneGraph.findByKeyAndType).mockReturnValue({ useState: () => ({ value: 'prom' }) } as never);
-  jest
-    .mocked(sceneUtils.getUrlState)
-    .mockReturnValue({ metric: 'metric_a', 'var-ds': 'prom', 'var-filters': ['private=value'] });
-});
-afterEach(() => {
-  config.bootData.user = originalUser;
-  localStorage.clear();
-});
+describe('useBookmarks', () => {
+  beforeEach(() => {
+    userStorage.clear();
+    userStorage.setItem(PREF_KEYS.BOOKMARKS, storedBookmarks);
+  });
 
-it('keeps the ordinary bookmark UI working when the experiment is disabled', () => {
-  const { result } = renderHook(() => useBookmarks({} as never));
-  act(() => result.current.addBookmark());
-  expect(result.current.bookmarks).toHaveLength(1);
-  expect(result.current.bookmarks[0].urlValues['var-filters']).toEqual(['private=value']);
-  expect(getPersonalSignals('prom').bookmarks).toEqual([]);
-  act(() => result.current.removeBookmark(result.current.bookmarks[0].key));
-  expect(result.current.bookmarks).toHaveLength(0);
-});
+  afterEach(() => {
+    userStorage.clear();
+  });
 
-it('records new bookmarks for the right datasource and removes their personal boost on deletion', () => {
-  localStorage.setItem('gmd.jev.enabled', '1');
-  const { result } = renderHook(() => useBookmarks({} as never));
-  act(() => result.current.addBookmark());
-  expect(getPersonalSignals('prom').bookmarks).toEqual(['metric_a']);
-  expect(getPersonalSignals('other').bookmarks).toEqual([]);
-  act(() => result.current.removeBookmark(result.current.bookmarks[0].key));
-  expect(getPersonalSignals('prom').bookmarks).toEqual([]);
-  expect(userStorage.getItem(PREF_KEYS.BOOKMARKS)).toEqual([]);
-});
+  it('loads stored bookmarks immediately and filters them as the datasource changes', () => {
+    const trail = new DataTrail({ initialDS: 'prom' });
+    const firstRender = jest.fn();
+    const { result } = renderHook(() => {
+      const bookmarks = useBookmarks(trail);
+      firstRender(bookmarks.bookmarks);
+      return bookmarks;
+    });
 
-it('displays existing bookmarks without attributing them to the current user/org for ranking', () => {
-  localStorage.setItem('gmd.jev.enabled', '1');
-  userStorage.setItem(PREF_KEYS.BOOKMARKS, [
-    { createdAt: Date.now(), urlValues: { metric: 'legacy_metric', 'var-ds': 'prom' } },
-    { createdAt: Date.now(), urlValues: { metric: 'other_metric', 'var-ds': 'other' } },
-  ]);
-  const { result } = renderHook(() => useBookmarks({} as never));
-  expect(result.current.bookmarks.map((bookmark) => bookmark.urlValues.metric)).toEqual(['legacy_metric']);
-  expect(getPersonalSignals('prom').bookmarks).toEqual([]);
+    expect(firstRender.mock.calls[0][0]).toEqual([
+      { ...storedBookmarks[0], key: genBookmarkKey(storedBookmarks[0].urlValues) },
+    ]);
+
+    const datasource = sceneGraph.findByKeyAndType(trail, VAR_DATASOURCE, MetricsDrilldownDataSourceVariable);
+    act(() => datasource.setState({ value: 'other' }));
+    expect(result.current.bookmarks).toEqual([
+      { ...storedBookmarks[1], key: genBookmarkKey(storedBookmarks[1].urlValues) },
+    ]);
+  });
+
+  it('removes a bookmark without mutating the previous render and preserves other datasources', () => {
+    const trail = new DataTrail({ initialDS: 'prom' });
+    const publishEvent = jest.spyOn(trail, 'publishEvent');
+    const { result } = renderHook(() => useBookmarks(trail));
+    const previous = result.current;
+    const key = previous.bookmarks[0].key;
+
+    act(() => result.current.removeBookmark(key));
+
+    expect(result.current.bookmarks).toEqual([]);
+    expect(userStorage.getItem(PREF_KEYS.BOOKMARKS)).toEqual([storedBookmarks[1]]);
+
+    // A callback from the previous render must still see its original state snapshot.
+    previous.gotoBookmark(key);
+    expect(publishEvent).toHaveBeenCalledWith(
+      new MetricSelectedEvent({ metric: 'http_requests_total', urlValues: storedBookmarks[0].urlValues }),
+      true
+    );
+  });
 });

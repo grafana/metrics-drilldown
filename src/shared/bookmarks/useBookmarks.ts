@@ -1,5 +1,5 @@
 import { sceneGraph, sceneUtils, type SceneObject, type SceneObjectUrlValues } from '@grafana/scenes';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { MetricsDrilldownDataSourceVariable } from 'AppDataTrail/MetricsDrilldownDataSourceVariable';
 import { displayError } from 'MetricsReducer/helpers/displayStatus';
@@ -7,9 +7,9 @@ import { recordMetricBookmark } from 'MetricsReducer/list-controls/JevSort/perso
 import { MetricSelectedEvent, VAR_DATASOURCE } from 'shared/shared';
 import { getTrailFor } from 'shared/utils/utils';
 
-import { genBookmarkKey } from './genBookmarkKey';
 import { PREF_KEYS } from '../user-preferences/pref-keys';
 import { userStorage } from '../user-preferences/userStorage';
+import { genBookmarkKey } from './genBookmarkKey';
 
 export type Bookmark = {
   key: string;
@@ -20,10 +20,7 @@ export type Bookmark = {
 export type BookmarkFromStorage = Omit<Bookmark, 'key'>;
 
 export function useBookmarks(sceneObject: SceneObject) {
-  const [allBookmarks, setAllBookmarks] = useState<Record<string, Bookmark>>({});
-  const trail = getTrailFor(sceneObject);
-
-  useEffect(() => {
+  const [allBookmarks, setAllBookmarks] = useState<Record<string, Bookmark>>(() => {
     const bookmarksFromStorage: BookmarkFromStorage[] = userStorage.getItem(PREF_KEYS.BOOKMARKS) || [];
     const bookmarks: Record<string, Bookmark> = {};
 
@@ -33,8 +30,9 @@ export function useBookmarks(sceneObject: SceneObject) {
       bookmarks[key] = { ...b, key };
     }
 
-    setAllBookmarks(bookmarks);
-  }, []);
+    return bookmarks;
+  });
+  const trail = getTrailFor(sceneObject);
 
   const { value: dsValue } = sceneGraph
     .findByKeyAndType(trail, VAR_DATASOURCE, MetricsDrilldownDataSourceVariable)
@@ -64,8 +62,9 @@ export function useBookmarks(sceneObject: SceneObject) {
 
   const removeBookmark = (bookmarkKey: string) => {
     const bookmark = allBookmarks[bookmarkKey];
-    delete allBookmarks[bookmarkKey];
-    const bookmarksForStorage = Object.values(allBookmarks).map((b) => ({ ...b, key: undefined }));
+    const nextBookmarks = { ...allBookmarks };
+    delete nextBookmarks[bookmarkKey];
+    const bookmarksForStorage = Object.values(nextBookmarks).map((b) => ({ ...b, key: undefined }));
 
     userStorage.setItem(PREF_KEYS.BOOKMARKS, bookmarksForStorage);
     const datasourceUid = bookmark?.urlValues[`var-${VAR_DATASOURCE}`];
@@ -73,7 +72,7 @@ export function useBookmarks(sceneObject: SceneObject) {
       recordMetricBookmark(datasourceUid, bookmark.urlValues.metric, bookmark.createdAt, false);
     }
 
-    setAllBookmarks({ ...allBookmarks });
+    setAllBookmarks(nextBookmarks);
   };
 
   const gotoBookmark = (bookmarkKey: string) => {

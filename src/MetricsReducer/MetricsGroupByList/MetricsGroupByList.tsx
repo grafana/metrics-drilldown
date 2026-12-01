@@ -17,9 +17,9 @@ import { SceneByVariableRepeater } from 'MetricsReducer/components/SceneByVariab
 import { ShowMoreButton } from 'MetricsReducer/components/ShowMoreButton';
 import { CatalogRankingFooter } from 'MetricsReducer/list-controls/JevSort/CatalogRanking';
 
-import { MetricsGroupByRow } from './MetricsGroupByRow';
 import { InlineBanner } from '../../App/InlineBanner';
 import { LabelValuesVariable, VAR_LABEL_VALUES } from '../labels/LabelValuesVariable';
+import { MetricsGroupByRow } from './MetricsGroupByRow';
 
 interface MetricsGroupByListState extends SceneObjectState {
   labelName: string;

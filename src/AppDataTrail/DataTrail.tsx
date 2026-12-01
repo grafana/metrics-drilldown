@@ -63,11 +63,6 @@ import { type SourceMetrics } from '../exposedComponents/SourceMetrics/types';
 import { BinaryRatioLabelsDataSource } from '../MetricScene/Breakdown/BinaryRatioLabelsDataSource';
 import { resetYAxisSync } from '../MetricScene/Breakdown/MetricLabelsList/behaviors/syncYAxis';
 import { MetricScene } from '../MetricScene/MetricScene';
-import { PluginHeaderToolbar } from './header/PluginHeaderToolbar';
-import { SelectNewMetricButton } from './header/SelectNewMetricButton';
-import { MetricDatasourceHelper } from './MetricDatasourceHelper/MetricDatasourceHelper';
-import { MetricsDrilldownDataSourceVariable } from './MetricsDrilldownDataSourceVariable';
-import { buildSourceMetricsOverride, parseCustomFunctionValues, parseMetricTypeValues } from './sourceMetricsUrlSync';
 import { type PanelDataRequestPayload } from '../shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { MetricSelectedEvent, trailDS, VAR_DATASOURCE, VAR_FILTERS } from '../shared/shared';
 import { reportChangeInLabelFilters, reportExploreMetrics } from '../shared/tracking/interactions';
@@ -75,6 +70,11 @@ import { parseBinaryQuery } from '../shared/utils/parseBinaryQuery';
 import { buildFilterExpression } from '../shared/utils/utils.queries';
 import { limitAdhocProviders } from '../shared/utils/utils.trail';
 import { isAdHocFiltersVariable } from '../shared/utils/utils.variables';
+import { PluginHeaderToolbar } from './header/PluginHeaderToolbar';
+import { SelectNewMetricButton } from './header/SelectNewMetricButton';
+import { MetricDatasourceHelper } from './MetricDatasourceHelper/MetricDatasourceHelper';
+import { MetricsDrilldownDataSourceVariable } from './MetricsDrilldownDataSourceVariable';
+import { buildSourceMetricsOverride, parseCustomFunctionValues, parseMetricTypeValues } from './sourceMetricsUrlSync';
 
 export interface DataTrailState extends SceneObjectState {
   topScene?: SceneObject;
@@ -88,7 +88,7 @@ export interface DataTrailState extends SceneObjectState {
   alertingMetrics?: Record<string, number>;
 
   // just for the starting data source
-  initialDS?: string;
+  initialDS: string;
   initialFilters?: AdHocVariableFilter[];
 
   // Synced with url
@@ -201,8 +201,9 @@ export class DataTrail extends SceneObjectBase<DataTrailState> implements SceneO
 
   public constructor(state: Partial<DataTrailState>) {
     super({
+      initialDS: state.initialDS ?? '',
       $timeRange: state.$timeRange ?? new SceneTimeRange({}),
-      $variables: state.$variables ?? getVariableSet(state.initialDS, state.metric, state.initialFilters),
+      $variables: state.$variables ?? getVariableSet(state),
       controls: state.controls ?? [
         new VariableValueSelectors({ layout: 'vertical' }),
         new SceneControlsSpacer(),
@@ -714,9 +715,9 @@ export class DataTrail extends SceneObjectBase<DataTrailState> implements SceneO
   };
 }
 
-function getVariableSet(initialDS?: string, metric?: string, initialFilters?: AdHocVariableFilter[]) {
+function getVariableSet({ initialDS = '', metric, initialFilters, embedded = false }: Partial<DataTrailState>) {
   let variables: SceneVariable[] = [
-    new MetricsDrilldownDataSourceVariable({ initialDS }),
+    new MetricsDrilldownDataSourceVariable({ initialDS, skipUrlSync: !embedded }),
     new MetricsVariable(),
     new AdHocFiltersForMetricsVariable(),
     new AdHocFiltersVariable({

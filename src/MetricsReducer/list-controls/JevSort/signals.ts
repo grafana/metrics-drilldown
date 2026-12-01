@@ -1,6 +1,6 @@
+import { type MetricsSorter } from '../MetricsSorter/MetricsSorter';
 import { getPersonalSignals, type PersonalSignals } from './personalization';
 import { type LocalSignals } from './ranking';
-import { type MetricsSorter } from '../MetricsSorter/MetricsSorter';
 
 export interface SignalSnapshot {
   signals: LocalSignals;

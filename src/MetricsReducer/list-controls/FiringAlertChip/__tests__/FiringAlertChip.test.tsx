@@ -110,7 +110,10 @@ describe('FiringAlertChip', () => {
 
     it('renders chip with count label after load', async () => {
       mockMetricsSorterWith(
-        buildFiringMap([['http_requests_total', 2], ['cpu_usage', 1]])
+        buildFiringMap([
+          ['http_requests_total', 2],
+          ['cpu_usage', 1],
+        ])
       );
 
       const chip = new FiringAlertChip();
@@ -125,9 +128,7 @@ describe('FiringAlertChip', () => {
     });
 
     it('chip is inactive (unchecked) by default', async () => {
-      mockMetricsSorterWith(
-        buildFiringMap([['http_requests_total', 1]])
-      );
+      mockMetricsSorterWith(buildFiringMap([['http_requests_total', 1]]));
 
       const chip = new FiringAlertChip();
       await activateChip(chip);
@@ -140,7 +141,10 @@ describe('FiringAlertChip', () => {
 
     describe('toggle behaviour', () => {
       it('toggles to active on click and publishes EventFiltersChanged with metric names', async () => {
-        const firingMap = buildFiringMap([['http_requests_total', 1], ['cpu_usage', 2]]);
+        const firingMap = buildFiringMap([
+          ['http_requests_total', 1],
+          ['cpu_usage', 2],
+        ]);
         mockMetricsSorterWith(firingMap);
 
         const chip = new FiringAlertChip();

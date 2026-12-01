@@ -14,9 +14,16 @@ type CheckBoxListProps = {
   onSelectionChange: (newGroups: MetricsFilterSectionState['selectedGroups']) => void;
   /** Extra filter listed first; counts towards the selection and is reset by "clear". */
   control?: { node: ReactNode; active: boolean; clear: () => void };
+  renderIcon?: (groupValue: string) => ReactNode;
 };
 
-export function CheckBoxList({ groups, selectedGroups, onSelectionChange, control }: Readonly<CheckBoxListProps>) {
+export function CheckBoxList({
+  groups,
+  selectedGroups,
+  onSelectionChange,
+  control,
+  renderIcon,
+}: Readonly<CheckBoxListProps>) {
   const styles = useStyles2(getSharedListStyles);
   const selectedCount = selectedGroups.length + (control?.active ? 1 : 0);
 
@@ -50,6 +57,7 @@ export function CheckBoxList({ groups, selectedGroups, onSelectionChange, contro
               <CheckboxWithCount
                 label={group.label}
                 count={group.count}
+                icon={renderIcon?.(group.value)}
                 checked={selectedGroups.some((g) => g.value === group.value)}
                 onChange={(e) => {
                   const newGroups = e.currentTarget.checked

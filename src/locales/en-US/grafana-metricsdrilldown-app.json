@@ -13,7 +13,8 @@
     }
   },
   "App": {
-    "error-title": "Failed to load data source instances",
+    "current-error-title": "Failed to load current Prometheus data source",
+    "instances-error-title": "Failed to load data sources",
     "loading": "Loading..."
   },
   "attribute-explorer": {
@@ -508,7 +509,8 @@
   },
   "shared": {
     "hooks": {
-      "useDataSourceInstances": "Failed to load data source instances"
+      "useCurrentPrometheusDataSourceUid": "Failed to get current Prometheus data source uid",
+      "usePrometheusDataSourceInstances": "Failed to load data source instances"
     }
   },
   "show-more-button": {
@@ -530,6 +532,7 @@
       "search-placeholder": "Search..."
     },
     "filter-type": {
+      "category": "category",
       "prefix": "prefix",
       "recent": "recent",
       "rule-group": "rule group",
@@ -540,6 +543,27 @@
       "search-aria-label": "Search labels",
       "search-placeholder": "Search..."
     },
+    "metric-category": {
+      "cloud": "Cloud",
+      "container": "Container",
+      "database": "Database",
+      "deployment": "Deployment",
+      "error": "Error",
+      "exception": "Exception",
+      "frontend": "Frontend",
+      "host-os": "Host / OS",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "Messaging",
+      "network": "Network",
+      "other": "Other",
+      "process": "Process",
+      "rpc": "RPC",
+      "runtime": "Runtime-specific",
+      "service": "Service",
+      "telemetry-sdk": "Telemetry SDK",
+      "url": "URL"
+    },
     "recent-metrics": {
       "all-time": "All time",
       "past-interval": "Past {{interval}}"
@@ -547,6 +571,8 @@
     "section": {
       "bookmarks": "Bookmarks",
       "bookmarks-description": "Access your saved metrics for quick reference",
+      "category-filters": "Category filters",
+      "category-filters-description": "Group metrics by OpenTelemetry style categories using the start of the metric name. This is a fuzzy match, so a metric can land in a category that does not fit it. Metrics such as node_, kube_ and grpc_ do not match any category and appear under Other.",
       "group-by-labels": "Group by labels",
       "group-by-labels-description": "Group metrics by their label values",
       "prefix-filters": "Prefix filters",
