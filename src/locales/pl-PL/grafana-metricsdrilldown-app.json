@@ -255,14 +255,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Brak zapisanych zapytań do wczytania",
-        "button-tooltip": "Wczytaj zapisane zapytanie",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Brak zapisanych zapytań do wyświetlenia.",
         "load-error": "To zapytanie zawiera wyrażenia, których nie można przedstawić w aplikacji Metrics Drilldown. Obsługiwane są tylko proste selektory metric{label}.",
         "load-type-error": "Wybierz zapytanie Prometheus.",
-        "modal-title": "Wczytaj zapisane wcześniej zapytanie",
+        "modal-title": "",
         "remove": "Usuń",
-        "saved-query-button-tooltip": "Wczytaj zapisane zapytanie",
+        "saved-query-button-tooltip": "",
         "select": "Wybierz"
       },
       "save-query": {
@@ -270,12 +270,12 @@
           "alert": "Istnieje już zapisane zapytanie z tym samym wyrażeniem: {{title}}"
         },
         "button-tooltip": "Zapisz zapytanie",
-        "button-tooltip-saved-queries": "Dodaj do zapisanych zapytań",
+        "button-tooltip-saved-queries": "",
         "cancel": "Anuluj",
         "description": "Opis",
         "error": "Podczas zapisywania tego zapytania wystąpił nieoczekiwany błąd.",
         "modal-alert": "Zapisane zapytania są przechowywane lokalnie w przeglądarce i będą dostępne tylko na tym urządzeniu.",
-        "modal-title": "Zapisz bieżące zapytanie",
+        "modal-title": "",
         "save": "Zapisz",
         "success": "Zapytanie zostało zapisane.",
         "title": "Tytuł"

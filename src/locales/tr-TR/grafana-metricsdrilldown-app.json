@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Yüklenecek kayıtlı sorgu yok",
-        "button-tooltip": "Kayıtlı sorguyu yükle",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Görüntülenecek kayıtlı sorgu yok.",
         "load-error": "Bu sorgu, Metrics Drilldown içinde gösterilemeyen ifadeler içeriyor. Yalnızca basit metrik{label} seçicileri desteklenir.",
         "load-type-error": "Lütfen bir Prometheus sorgusu seçin.",
-        "modal-title": "Daha önce kaydedilmiş bir sorguyu yükleyin",
+        "modal-title": "",
         "remove": "Kaldır",
-        "saved-query-button-tooltip": "Kayıtlı sorguyu yükle",
+        "saved-query-button-tooltip": "",
         "select": "Seçin"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Aynı ifadeye sahip, daha önceden kaydedilmiş bir sorgu var: {{title}}"
         },
         "button-tooltip": "Sorguyu kaydet",
-        "button-tooltip-saved-queries": "Kayıtlı sorgulara kaydet",
+        "button-tooltip-saved-queries": "",
         "cancel": "İptal et",
         "description": "Açıklama",
         "error": "Bu sorgu kaydedilirken beklenmeyen bir hata oluştu.",
         "modal-alert": "Kayıtlı sorgular tarayıcınızda yerel olarak depolanır ve yalnızca bu cihazda kullanılabilir.",
-        "modal-title": "Geçerli sorguyu kaydet",
+        "modal-title": "",
         "save": "Kaydet",
         "success": "Bu sorgu başarıyla kaydedildi.",
         "title": "Başlık"
