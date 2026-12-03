@@ -15,6 +15,7 @@ import React from 'react';
 
 import { SceneByVariableRepeater } from 'MetricsReducer/components/SceneByVariableRepeater';
 import { ShowMoreButton } from 'MetricsReducer/components/ShowMoreButton';
+import { CatalogRankingFooter } from 'MetricsReducer/list-controls/JevSort/CatalogRanking';
 
 import { InlineBanner } from '../../App/InlineBanner';
 import { LabelValuesVariable, VAR_LABEL_VALUES } from '../labels/LabelValuesVariable';
@@ -103,6 +104,7 @@ export class MetricsGroupByList extends SceneObjectBase<MetricsGroupByListState>
     return (
       <div data-testid="metrics-groupby-list">
         <body.Component model={body} />
+        <CatalogRankingFooter sceneRef={model} />
 
         {shouldDisplayShowMoreButton && (
           <div className={styles.footer}>
