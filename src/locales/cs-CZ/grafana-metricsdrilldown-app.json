@@ -255,14 +255,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Žádné uložené dotazy k načtení",
-        "button-tooltip": "Načíst uložený dotaz",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Žádné uložené dotazy k zobrazení.",
         "load-error": "Tento dotaz obsahuje výrazy, které nelze zastoupit v Podrobném rozpisu metrik Grafana. Podporovány jsou pouze jednoduché výběry metrik {label}.",
         "load-type-error": "Vyberte dotaz Prometheus.",
-        "modal-title": "Načíst dříve uložený dotaz",
+        "modal-title": "",
         "remove": "Odebrat",
-        "saved-query-button-tooltip": "Načíst uložený dotaz",
+        "saved-query-button-tooltip": "",
         "select": "Vybrat"
       },
       "save-query": {
@@ -270,12 +270,12 @@
           "alert": "Existuje dříve uložený dotaz se stejným výrazem: {{title}}"
         },
         "button-tooltip": "Uložit dotaz",
-        "button-tooltip-saved-queries": "Uložit do uložených dotazů",
+        "button-tooltip-saved-queries": "",
         "cancel": "Zrušit",
         "description": "Popis",
         "error": "Při ukládání tohoto dotazu došlo k neočekávané chybě.",
         "modal-alert": "Uložené dotazy se ukládají místně do vašeho prohlížeče a budou k dispozici pouze na tomto zařízení.",
-        "modal-title": "Uložit aktuální dotaz",
+        "modal-title": "",
         "save": "Uložit",
         "success": "Dotaz byl úspěšně uložen.",
         "title": "Název"

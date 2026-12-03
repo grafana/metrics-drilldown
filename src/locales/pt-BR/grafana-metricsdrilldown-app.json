@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Nenhuma consulta salva para carregar",
-        "button-tooltip": "Carregar consulta salva",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Nenhuma consulta salva para exibir.",
         "load-error": "Esta consulta contém expressões que não podem ser representadas no detalhamento de métricas. Somente seletores simples de {label} de métricas são compatíveis.",
         "load-type-error": "Selecione uma consulta do Prometheus.",
-        "modal-title": "Carregar uma consulta salva anteriormente",
+        "modal-title": "",
         "remove": "Remover",
-        "saved-query-button-tooltip": "Carregar consulta salva",
+        "saved-query-button-tooltip": "",
         "select": "Selecionar"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Há uma consulta salva anteriormente com a mesma expressão: {{title}}"
         },
         "button-tooltip": "Salvar consulta",
-        "button-tooltip-saved-queries": "Salvar em Consultas salvas",
+        "button-tooltip-saved-queries": "",
         "cancel": "Cancelar",
         "description": "Descrição",
         "error": "Erro inesperado ao salvar esta consulta.",
         "modal-alert": "As consultas salvas são armazenadas localmente no seu navegador e só estarão disponíveis neste dispositivo.",
-        "modal-title": "Salvar consulta atual",
+        "modal-title": "",
         "save": "Salvar",
         "success": "Consulta salva com sucesso.",
         "title": "Título"
