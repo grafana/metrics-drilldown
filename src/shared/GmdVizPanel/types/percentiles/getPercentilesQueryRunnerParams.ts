@@ -37,7 +37,8 @@ export function getPercentilesQueryRunnerParams(options: GetQueryRunnerParamsOpt
     : buildHistogramQueries({ metric, queryConfig, expr: expression });
 
   return {
-    isRateQuery: isHistogramMetric ? true : metric.type === 'counter',
+    // histogram_quantile returns a value in the original observation unit.
+    isRateQuery: metric.type === 'counter',
     maxDataPoints: queryConfig.resolution === QUERY_RESOLUTION.HIGH ? 500 : 250,
     queries,
   };

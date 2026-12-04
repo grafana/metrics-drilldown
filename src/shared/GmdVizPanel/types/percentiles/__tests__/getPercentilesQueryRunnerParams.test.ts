@@ -108,7 +108,7 @@ describe('getPercentilesQueryRunnerParams(options)', () => {
       },
     });
 
-    expect(result.isRateQuery).toBe(true);
+    expect(result.isRateQuery).toBe(false);
     expect(result.maxDataPoints).toBe(250);
     expect(result.queries).toStrictEqual([
       {
@@ -131,7 +131,7 @@ describe('getPercentilesQueryRunnerParams(options)', () => {
       },
     });
 
-    expect(result.isRateQuery).toBe(true);
+    expect(result.isRateQuery).toBe(false);
     expect(result.maxDataPoints).toBe(500);
     expect(result.queries).toStrictEqual([
       {
