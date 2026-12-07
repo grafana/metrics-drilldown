@@ -5,12 +5,12 @@ import { userStorage } from 'shared/user-preferences/userStorage';
 
 import {
   getPersonalSignals,
-  MAX_HISTORY_BOOST,
   PERSONAL_SIGNALS_CHANGED,
   personalStorageKey,
   recordMetricBookmark,
   recordMetricVisit,
 } from '../personalization';
+import { MAX_HISTORY_BOOST } from '../personalWeights';
 
 const originalUser = config.bootData.user;
 const day = 24 * 60 * 60 * 1000;

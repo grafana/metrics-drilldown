@@ -5,7 +5,8 @@ import {
 } from 'MetricScene/RelatedMetrics/ranking/buildRankingRequest';
 import { type RankingMetric, type RankingUsage } from 'MetricScene/RelatedMetrics/ranking/types';
 
-import { BOOKMARK_BOOST, MAX_HISTORY_BOOST, MAX_PERSONAL_BOOST, type PersonalSignals } from './personalization';
+import { type PersonalSignals } from './personalization';
+import { BOOKMARK_BOOST, MAX_HISTORY_BOOST, MAX_PERSONAL_BOOST } from './personalWeights';
 import {
   matchProfileRule,
   profileBoost,

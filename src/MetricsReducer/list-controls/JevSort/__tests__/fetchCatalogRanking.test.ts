@@ -1,12 +1,8 @@
 import { getBackendSrv } from '@grafana/runtime';
 import { NEVER, of } from 'rxjs';
 
-import {
-  CATALOG_PROFILE_PROMPT_VERSION,
-  CATALOG_RANK_URL,
-  fetchCatalogRanking,
-  parseCatalogResponse,
-} from '../fetchCatalogRanking';
+import { CATALOG_RANK_URL, fetchCatalogRanking } from '../fetchCatalogRanking';
+import { CATALOG_PROFILE_PROMPT_VERSION, parseCatalogResponse } from '../parseCatalogResponse';
 import { type CatalogRequest } from '../ranking';
 
 jest.mock('@grafana/runtime');

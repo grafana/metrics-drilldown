@@ -6,15 +6,14 @@ import { VAR_DATASOURCE } from 'shared/shared';
 import { PREF_KEYS } from 'shared/user-preferences/pref-keys';
 import { userStorage } from 'shared/user-preferences/userStorage';
 
+import { MAX_HISTORY_BOOST } from './personalWeights';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HISTORY_TTL_MS = 30 * DAY_MS;
 const HALF_LIFE_MS = 7 * DAY_MS;
 const MAX_ENTRIES = 50;
 const MAX_VISITS = 5;
 export const PERSONAL_SIGNALS_CHANGED = 'gmd-jev-personal-signals-changed';
-export const MAX_HISTORY_BOOST = 0.1;
-export const BOOKMARK_BOOST = 0.1;
-export const MAX_PERSONAL_BOOST = MAX_HISTORY_BOOST + BOOKMARK_BOOST;
 
 interface Visit {
   name: string;

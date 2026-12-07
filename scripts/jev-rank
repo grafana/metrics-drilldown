@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+'use strict';
+
+const { createReadStream } = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { parseArgs } = require('node:util');
+
+const help = `Usage: gcx metrics labels -d UID -l __name__ -o json | scripts/jev-rank [options]
+  --top N          Number of rows in JSON output (default 10; max 1000)
+  --metadata FILE  Optional gcx metrics metadata JSON from the same datasource
+  --jev            Send up to 40 candidate names and normalized metadata to the local Jev companion
+  --datasource UID Required with --jev; local companion cache namespace, not authentication
+  --port PORT      Loopback companion port (default 18789); no redirects or retries
+Default: offline, no browser history, live health signals, gcx credentials, or provider calls.`;
+
+function intOption(value, name, max) {
+  const n = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(n) || n < 1 || n > max) {
+    throw new Error(`--${name} must be between 1 and ${max}`);
+  }
+  return n;
+}
+
+async function readJson(stream, limit) {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of stream) {
+    bytes += chunk.length;
+    if (bytes > limit) throw new Error('JSON exceeds size limit');
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new Error('Expected JSON input');
+  }
+}
+
+async function postOnce(port, payload) {
+  const body = JSON.stringify(payload);
+  if (Buffer.byteLength(body) > 65536) throw new Error('Request exceeds companion limit');
+  // Numeric loopback only; no proxy, redirect, auth header or retry.
+  const res = await new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        host: '127.0.0.1',
+        port,
+        path: '/jev/v1/catalog-metrics/rank',
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        agent: false,
+        signal: AbortSignal.timeout(5000),
+      },
+      resolve
+    );
+    req.on('error', reject);
+    req.end(body);
+  });
+  if (res.statusCode !== 200) {
+    res.destroy();
+    throw new Error('Non-200 response');
+  }
+  return readJson(res, 65536);
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      top: { type: 'string', default: '10' },
+      metadata: { type: 'string' },
+      jev: { type: 'boolean' },
+      datasource: { type: 'string' },
+      port: { type: 'string', default: '18789' },
+    },
+  });
+  if (values.help) return process.stdout.write(`${help}\n`);
+  const top = intOption(values.top, 'top', 1000);
+  const port = intOption(values.port, 'port', 65535);
+  if (values.jev && !/^[a-zA-Z0-9_-]{1,128}$/.test(values.datasource ?? ''))
+    throw new Error('Supply --datasource UID with --jev');
+
+  const root = path.resolve(__dirname, '..');
+  process.env.NODE_PATH = path.join(root, 'src');
+  require('node:module').Module._initPaths();
+  require('ts-node').register({
+    project: path.join(root, 'tsconfig.json'),
+    transpileOnly: true,
+    compilerOptions: { module: 'CommonJS', moduleResolution: 'node', ignoreDeprecations: '6.0' },
+  });
+  const {
+    buildLocalBaseline,
+    selectCatalogCandidates,
+    catalogRequest,
+    mergeCatalogRanking,
+  } = require('MetricsReducer/list-controls/JevSort/ranking');
+  const { parseCatalogResponse } = require('MetricsReducer/list-controls/JevSort/parseCatalogResponse');
+  const { metricFeatures } = require('MetricScene/RelatedMetrics/ranking/buildRankingRequest');
+  const { localeCompare } = require('MetricsReducer/helpers/localCompare');
+
+  const input = await readJson(process.stdin, 8 * 1024 * 1024);
+  if (
+    input?.status !== 'success' ||
+    !Array.isArray(input.data) ||
+    input.data.length > 100000 ||
+    !input.data.every((s) => typeof s === 'string' && s.length && s.length <= 1024 && !/[\u0000-\u001f\u007f]/u.test(s))
+  ) {
+    throw new Error('Expected a successful gcx __name__ values response (max 100,000 names, 8 MiB)');
+  }
+  const baseline = buildLocalBaseline(
+    input.data.sort(localeCompare),
+    {
+      trackedMetrics: new Map(),
+      activeBurnMetrics: new Set(),
+      attributedFiringCounts: new Map(),
+    },
+    () => undefined
+  );
+  let shortlist = selectCatalogCandidates(baseline);
+  if (values.metadata) {
+    const meta = await readJson(createReadStream(values.metadata), 8 * 1024 * 1024);
+    if (meta?.status !== 'success' || !meta.data || typeof meta.data !== 'object' || Array.isArray(meta.data)) {
+      throw new Error('Expected a successful gcx metrics metadata response');
+    }
+    shortlist = shortlist.map((item) => {
+      if (!Object.hasOwn(meta.data, item.name)) return item;
+      const entries = meta.data[item.name];
+      if (!Array.isArray(entries)) throw new Error('Expected a gcx metadata entry list');
+      if (!entries.length) return item;
+      const entry = entries[0];
+      if (
+        !entry ||
+        typeof entry !== 'object' ||
+        Array.isArray(entry) ||
+        ['help', 'unit', 'type'].some((k) => entry[k] !== undefined && typeof entry[k] !== 'string')
+      ) {
+        throw new Error('Invalid gcx metric metadata entry');
+      }
+      return { ...item, ...metricFeatures(item.name, () => entry) };
+    });
+  }
+  const request = catalogRequest(shortlist, values.datasource ?? '');
+  let status = 'baseline';
+  let scores = {};
+  if (values.jev && shortlist.length) {
+    try {
+      const response = parseCatalogResponse(await postOnce(port, request), request);
+      status = response?.status ?? 'invalid';
+      if (status === 'ok' || status === 'partial') scores = response.scores;
+    } catch {
+      status = 'unavailable';
+    }
+  }
+  const scored = Object.keys(scores).length;
+  const byName = new Map(baseline.map((item, i) => [item.name, { rank: i + 1, reasons: item.reasons }]));
+  const scoreByName = new Map(request.candidates.map((c) => [c.name, scores[c.id]?.utility]));
+  const names = mergeCatalogRanking(baseline, request, scores).slice(0, top);
+  const output = {
+    mode: scored ? 'jev' : values.jev && shortlist.length ? 'fallback' : 'baseline',
+    status,
+    discovered: baseline.length,
+    shortlisted: shortlist.length,
+    scored,
+    coverage: 'unknown',
+    evidence: 'No SLO, firing, usage or personal signals; not the browser ranking.',
+    rows: names.map((name, i) => ({
+      name,
+      rank: i + 1,
+      baselineRank: byName.get(name).rank,
+      reasons: byName.get(name).reasons,
+      utility: scoreByName.get(name) ?? null,
+    })),
+  };
+  process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
+}
+
+main().catch((error) => {
+  process.stderr.write(`jev-rank: ${error.message}\n`);
+  process.exitCode = 1;
+});
