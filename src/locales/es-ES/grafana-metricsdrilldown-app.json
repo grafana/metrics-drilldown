@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "No hay consultas guardadas para cargar",
-        "button-tooltip": "Cargar una consulta guardada",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "No hay consultas guardadas para mostrar.",
         "load-error": "Esta consulta contiene expresiones que no se pueden representar en Metrics Drilldown. Solo se admiten selectores de {label} de métricas simples.",
         "load-type-error": "Selecciona una consulta de Prometheus.",
-        "modal-title": "Carga una consulta guardada anteriormente",
+        "modal-title": "",
         "remove": "Eliminar",
-        "saved-query-button-tooltip": "Cargar una consulta guardada",
+        "saved-query-button-tooltip": "",
         "select": "Seleccionar"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Hay una consulta guardada anteriormente con la misma expresión: {{title}}"
         },
         "button-tooltip": "Guardar la consulta",
-        "button-tooltip-saved-queries": "Guardar en Consultas guardadas",
+        "button-tooltip-saved-queries": "",
         "cancel": "Cancelar",
         "description": "Descripción",
         "error": "Se ha producido un error inesperado al guardar esta consulta.",
         "modal-alert": "Las consultas guardadas se almacenan localmente en tu navegador y solo estarán disponibles en este dispositivo.",
-        "modal-title": "Guardar la consulta actual",
+        "modal-title": "",
         "save": "Guardar",
         "success": "Consulta guardada correctamente.",
         "title": "Título"

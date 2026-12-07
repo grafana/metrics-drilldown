@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Inga sparade frågor att ladda",
-        "button-tooltip": "Läs in sparad fråga",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Inga sparade frågor att visa.",
         "load-error": "Denna fråga innehåller uttryck som inte kan återges i Metrics Drilldown. Endast enkla {label}-väljare för mätvärden stöds.",
         "load-type-error": "Välj en Prometheus-fråga.",
-        "modal-title": "Läs in en tidigare sparad fråga",
+        "modal-title": "",
         "remove": "Ta bort",
-        "saved-query-button-tooltip": "Läs in sparad fråga",
+        "saved-query-button-tooltip": "",
         "select": "Välj"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Det finns en tidigare sparad fråga med samma uttryck: {{title}}"
         },
         "button-tooltip": "Spara fråga",
-        "button-tooltip-saved-queries": "Spara i Sparade frågor",
+        "button-tooltip-saved-queries": "",
         "cancel": "Avbryt",
         "description": "Beskrivning",
         "error": "Ett oväntat fel uppstod när denna fråga skulle sparas.",
         "modal-alert": "Sparade frågor lagras lokalt i din webbläsare och kommer endast att vara tillgängliga på den här enheten.",
-        "modal-title": "Spara aktuell fråga",
+        "modal-title": "",
         "save": "Spara",
         "success": "Förfrågan har sparats.",
         "title": "Titel"
