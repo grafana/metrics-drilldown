@@ -5,10 +5,8 @@ import { ExposedComponentErrorBoundary } from '../ExposedComponentErrorBoundary'
 import { type EntityMetricsProps } from './EntityMetrics';
 
 const EntityMetrics = lazy(async () => {
-  // Initialize i18n for scenes library before loading the component
-  const { initPluginTranslations } = await import('@grafana/i18n');
-  const { loadResources } = await import('@grafana/scenes');
-  await initPluginTranslations('grafana-scenes', [loadResources]);
+  const { sceneAppReady } = await import('shared/sceneAppReady');
+  await sceneAppReady;
 
   return import('./EntityMetrics');
 });

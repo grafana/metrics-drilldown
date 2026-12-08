@@ -1,10 +1,11 @@
 import { css } from '@emotion/css';
-import { usePluginContext, type FeatureToggles, type GrafanaTheme2 } from '@grafana/data';
+import { usePluginContext, type GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { config } from '@grafana/runtime';
 import { Dropdown, Menu, ToolbarButton, useStyles2 } from '@grafana/ui';
 import React from 'react';
 
+import { getGrafanaFeatureFlag } from 'shared/featureFlags/grafanaFeatureFlags';
 import { reportExploreMetrics } from 'shared/tracking/interactions';
 import { GIT_COMMIT } from 'version';
 
@@ -13,7 +14,6 @@ import { PluginLogo } from './PluginLogo';
 const pluginCommitSha: string = GIT_COMMIT;
 const pluginCommitURL = `https://github.com/grafana/metrics-drilldown/commit/${pluginCommitSha}`;
 const FEEDBACK_FORM_URL = 'https://forms.gle/5E9JGAuHqTcS5YJ29';
-const feedbackButtonKey = 'feedbackButton' as keyof FeatureToggles;
 
 const { buildInfo: grafanaBuildInfo } = config;
 
@@ -40,7 +40,7 @@ function InfoMenuHeader() {
 }
 
 function InfoMenu() {
-  const feedbackButtonEnabled = config.featureToggles[feedbackButtonKey] ?? true;
+  const feedbackButtonEnabled = getGrafanaFeatureFlag('feedbackButton');
 
   const isDev = pluginCommitSha === 'dev';
   const shortCommitSha = isDev ? pluginCommitSha : pluginCommitSha.slice(0, 8);

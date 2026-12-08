@@ -4,18 +4,13 @@ import {
 } from '@grafana/runtime';
 import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents } from '@openfeature/web-sdk';
 
-import { evaluateFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './openFeature';
+import { getGrafanaFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './grafanaFeatureFlags';
+import { evaluateFeatureFlag } from './openFeature';
 
 jest.mock('@grafana/runtime', () => {
   const actual = jest.requireActual('@grafana/runtime');
   return {
     ...actual,
-    config: {
-      ...actual.config,
-      namespace: 'test-namespace',
-      openFeatureContext: {},
-      featureToggles: {},
-    },
     createOpenFeatureLocalStorageProvider: jest.fn(),
     createOpenFeatureOFREPWebProvider: jest.fn(),
   };
@@ -126,6 +121,22 @@ describe('evaluateFeatureFlag', () => {
 
 });
 
+describe('getGrafanaFeatureFlag', () => {
+  it.each([
+    ['scopeFilters', false],
+    ['enableScopesInMetricsExplore', false],
+    ['queryLibrary', false],
+    ['feedbackButton', true],
+  ] as const)('reads %s from the plugin domain with fallback %s', (key, fallback) => {
+    const getBooleanValue = jest.fn().mockReturnValue(!fallback);
+    (OpenFeature.getClient as jest.Mock).mockReturnValue({ getBooleanValue });
+
+    expect(getGrafanaFeatureFlag(key)).toBe(!fallback);
+    expect(OpenFeature.getClient).toHaveBeenCalledWith(OPEN_FEATURE_DOMAIN);
+    expect(getBooleanValue).toHaveBeenCalledWith(key, fallback);
+  });
+});
+
 describe('initOpenFeatureProvider', () => {
   const localStorageProvider = { name: 'local-storage-provider' };
   const ofrepProvider = { name: 'ofrep-provider' };
@@ -150,6 +161,12 @@ describe('initOpenFeatureProvider', () => {
     expect(OpenFeature.setProviderAndWait).toHaveBeenCalledWith(OPEN_FEATURE_DOMAIN, {
       providers: [{ provider: localStorageProvider }, { provider: ofrepProvider }],
     });
+  });
+
+  it('allows app initialization to continue if the provider fails', async () => {
+    jest.mocked(OpenFeature.setProviderAndWait).mockRejectedValueOnce(new Error('unavailable'));
+
+    await expect(initOpenFeatureProvider()).resolves.toBeUndefined();
   });
 
   it('does not initialize when a provider is already registered for the domain', async () => {

@@ -1,5 +1,5 @@
 import { isAssistantAvailable, openAssistant } from '@grafana/assistant';
-import { type PanelMenuItem } from '@grafana/data';
+import { locationUtil, type PanelMenuItem } from '@grafana/data';
 import { sceneGraph, VizPanel } from '@grafana/scenes';
 import { act } from '@testing-library/react';
 import { of, Subject } from 'rxjs';
@@ -10,7 +10,7 @@ import { EventOpenCreateAlert } from '../../../shared/GmdVizPanel/components/cre
 import { reportExploreMetrics } from '../../../shared/tracking/interactions';
 import { PREF_KEYS } from '../../../shared/user-preferences/pref-keys';
 import { userStorage } from '../../../shared/user-preferences/userStorage';
-import { getTrailFor } from '../../../shared/utils/utils';
+import { getTrailFor, getUrlForTrail } from '../../../shared/utils/utils';
 import { TOPVIEW_PANEL_MENU_KEY } from '../../MetricGraphScene';
 import { PanelMenu } from '../PanelMenu';
 
@@ -145,6 +145,28 @@ describe('PanelMenu', () => {
     menu.activate();
 
     expect(itemTexts(menu)).toEqual(['Navigation', 'Explore', 'Actions', 'Add bookmark', 'Copy URL']);
+  });
+
+  it.each(['', '/grafana'])('copies the full trail URL under base path "%s"', (basePath) => {
+    const assureBaseUrl = jest.spyOn(locationUtil, 'assureBaseUrl').mockImplementation((path) => basePath + path);
+    const writeText = jest.fn();
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false })
+      );
+      jest.mocked(getUrlForTrail).mockReturnValue('drilldown?metric=up&var-ds=prom');
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+      findItem(menu, 'Copy URL').onClick?.({} as any);
+
+      expect(writeText).toHaveBeenCalledWith(
+        `${window.location.origin}${basePath}/a/grafana-metricsdrilldown-app/drilldown?metric=up&var-ds=prom`
+      );
+    } finally {
+      assureBaseUrl.mockRestore();
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
   });
 
   it('adds Add to dashboard and Create alert once the trail reports them available', () => {

@@ -1,6 +1,7 @@
 import { dateTime, LoadingState, urlUtil } from '@grafana/data';
 import { locationService, LocationServiceProvider, setDataSourceSrv, setRunRequest } from '@grafana/runtime';
-import { sceneGraph, sceneUtils, UrlSyncContextProvider } from '@grafana/scenes';
+import { sceneGraph, sceneUtils, ScopesVariable, UrlSyncContextProvider } from '@grafana/scenes';
+import { OpenFeature, TypedInMemoryProvider } from '@openfeature/web-sdk';
 import { act, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
@@ -9,6 +10,7 @@ import { of } from 'rxjs';
 import { LabelsDataSource } from 'MetricsReducer/labels/LabelsDataSource';
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { MetricsReducer } from 'MetricsReducer/MetricsReducer';
+import { OPEN_FEATURE_DOMAIN } from 'shared/featureFlags/grafanaFeatureFlags';
 import { type PanelDataRequestPayload } from 'shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenCreateAlert } from 'shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
 import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
@@ -57,6 +59,29 @@ describe('DataTrail', () => {
         },
       })
     );
+  });
+
+  it.each([
+    [true, true],
+    [false, true],
+    [true, false],
+  ])('adds scopes only when both flags are on (%s, %s)', async (scopeFilters, enableScopes) => {
+    const previous = OpenFeature.getProvider(OPEN_FEATURE_DOMAIN);
+    const provider = new TypedInMemoryProvider({
+      scopeFilters: { variants: { configured: scopeFilters }, defaultVariant: 'configured', disabled: false },
+      enableScopesInMetricsExplore: {
+        variants: { configured: enableScopes },
+        defaultVariant: 'configured',
+        disabled: false,
+      },
+    });
+    await OpenFeature.setProviderAndWait(OPEN_FEATURE_DOMAIN, provider);
+    try {
+      const scopes = sceneGraph.findAllObjects(new DataTrail({}), (object) => object instanceof ScopesVariable);
+      expect(scopes).toHaveLength(scopeFilters && enableScopes ? 1 : 0);
+    } finally {
+      await OpenFeature.setProviderAndWait(OPEN_FEATURE_DOMAIN, previous);
+    }
   });
 
   describe('Given starting non-embedded trail with url sync and no url state', () => {

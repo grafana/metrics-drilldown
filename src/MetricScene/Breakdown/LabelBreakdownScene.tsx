@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { type GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { config, useChromeHeaderHeight } from '@grafana/runtime';
+import { useChromeHeaderHeight } from '@grafana/runtime';
 import {
   behaviors,
   sceneGraph,
@@ -13,6 +13,7 @@ import {
 import { Field, useStyles2 } from '@grafana/ui';
 import React from 'react';
 
+import { getGrafanaFeatureFlag } from 'shared/featureFlags/grafanaFeatureFlags';
 import { GmdVizPanel, type HistogramBreakdownFn } from 'shared/GmdVizPanel/GmdVizPanel';
 import { type MetricType } from 'shared/GmdVizPanel/matchers/getMetricType';
 import { reportExploreMetrics } from 'shared/tracking/interactions';
@@ -71,7 +72,7 @@ export class LabelBreakdownScene extends SceneObjectBase<LabelBreakdownSceneStat
       this.updateBody(groupByVariable);
     });
 
-    if (config.featureToggles.enableScopesInMetricsExplore) {
+    if (getGrafanaFeatureFlag('enableScopesInMetricsExplore')) {
       this.subscribeToEvent(RefreshMetricsEvent, () => {
         this.updateBody(groupByVariable);
       });

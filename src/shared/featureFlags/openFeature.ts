@@ -1,8 +1,8 @@
-import { createOpenFeatureLocalStorageProvider, createOpenFeatureOFREPWebProvider } from '@grafana/runtime';
-import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents, type Client, type JsonValue } from '@openfeature/web-sdk';
+import { ClientProviderStatus, OpenFeature, ProviderEvents, type Client, type JsonValue } from '@openfeature/web-sdk';
 
 import { getObjectKeys } from '../../shared/utils/utils';
 import { logger } from '../logger/logger';
+import { OPEN_FEATURE_DOMAIN } from './grafanaFeatureFlags';
 import { TrackingHook } from './tracking';
 
 /**
@@ -104,38 +104,6 @@ export const featureFlagTrackingKeys = Object.fromEntries(
     return acc;
   }, [])
 );
-
-/**
- * OpenFeature domain for the metrics-drilldown plugin.
- * This isolates our provider from Grafana core and other plugins.
- */
-export const OPEN_FEATURE_DOMAIN = 'metrics-drilldown';
-
-/**
- * Initializes the OpenFeature provider for the metrics-drilldown plugin.
- * This function should be called once during app initialization.
- *
- * @remarks
- * The provider is only initialized if it hasn't been set yet (checked by comparing to default provider).
- * This prevents re-initialization if the app component re-renders.
- */
-export function initOpenFeatureProvider(): Promise<void> {
-  if (OpenFeature.getProvider(OPEN_FEATURE_DOMAIN) === OpenFeature.getProvider()) {
-    return OpenFeature.setProviderAndWait(
-      OPEN_FEATURE_DOMAIN,
-      new MultiProvider([
-        { provider: createOpenFeatureLocalStorageProvider() },
-        { provider: createOpenFeatureOFREPWebProvider() },
-      ])
-    ).catch((error) => {
-      // OpenFeature initialization may fail in environments without the feature flag service.
-      // This is expected and the app will continue to work with default flag values.
-      logger.warn('OpenFeature provider initialization failed, using default flag values', error);
-    });
-  }
-
-  return Promise.resolve();
-}
 
 /**
  * Helper to wait for a client to be ready.

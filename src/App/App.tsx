@@ -8,7 +8,7 @@ import { useCurrentPrometheusDataSourceUid } from 'shared/hooks/useCurrentPromet
 import { usePrometheusDataSourceInstances } from 'shared/hooks/usePrometheusDataSourceInstances';
 import { newMetricsTrail } from 'shared/utils/utils.trail';
 
-import { evaluateExperimentFlagsEarly, initOpenFeatureProvider } from '../shared/featureFlags/openFeature';
+import { evaluateExperimentFlagsEarly } from '../shared/featureFlags/openFeature';
 import { initFaro } from '../shared/logger/faro/faro';
 import { PluginPropsContext } from '../shared/utils/utils.plugin';
 import { getAppBackgroundColor } from '../shared/utils/utils.styles';
@@ -19,7 +19,7 @@ import { AppRoutes } from './Routes';
 import { useReportAppInitialized } from './useReportAppInitialized';
 
 initFaro();
-initOpenFeatureProvider().then(evaluateExperimentFlagsEarly);
+evaluateExperimentFlagsEarly();
 
 export default function App(props: Readonly<AppRootProps>) {
   const styles = useStyles2(getStyles);

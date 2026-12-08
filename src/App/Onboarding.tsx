@@ -4,8 +4,6 @@ import { Trans } from '@grafana/i18n';
 import { useStyles2 } from '@grafana/ui';
 import React from 'react';
 
-import { getResponsiveBreakpoints } from 'shared/utils/utils.styles';
-
 import { HelpControls } from './HelpControls';
 
 export function Onboarding() {
@@ -68,13 +66,13 @@ export function Onboarding() {
 const getStyles = (theme: GrafanaTheme2) => {
   return {
     graphicContainer: css({
-      [getResponsiveBreakpoints(theme).up('md')]: {
+      [theme.breakpoints.container.up('md')]: {
         alignSelf: 'flex-end',
         height: 'auto',
         padding: theme.spacing(1),
         width: '300px',
       },
-      [getResponsiveBreakpoints(theme).up('lg')]: {
+      [theme.breakpoints.container.up('lg')]: {
         alignSelf: 'flex-end',
         height: 'auto',
         padding: theme.spacing(1),
@@ -99,7 +97,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     }),
     wrap: css({
       position: 'relative',
-      [getResponsiveBreakpoints(theme).up('md')]: {
+      [theme.breakpoints.container.up('md')]: {
         flexDirection: 'row',
         margin: '4rem auto auto auto',
       },
