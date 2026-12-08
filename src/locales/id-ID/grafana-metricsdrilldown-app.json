@@ -240,14 +240,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Tidak ada kueri tersimpan untuk dimuat",
-        "button-tooltip": "Muat Kueri tersimpan",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Tidak ada kueri tersimpan untuk ditampilkan.",
         "load-error": "Kueri ini berisi ekspresi yang tidak dapat direpresentasikan dalam Metrics Drilldown. Hanya pemilih metric{label} sederhana yang didukung.",
         "load-type-error": "Pilih kueri Prometheus.",
-        "modal-title": "Muat kueri yang sudah disimpan sebelumnya",
+        "modal-title": "",
         "remove": "Hapus",
-        "saved-query-button-tooltip": "Muat Kueri tersimpan",
+        "saved-query-button-tooltip": "",
         "select": "Pilih"
       },
       "save-query": {
@@ -255,12 +255,12 @@
           "alert": "Ada kueri yang sudah disimpan sebelumnya dengan ekspresi yang sama: {{title}}"
         },
         "button-tooltip": "Simpan kueri",
-        "button-tooltip-saved-queries": "Simpan di Kueri tersimpan",
+        "button-tooltip-saved-queries": "",
         "cancel": "Batal",
         "description": "Deskripsi",
         "error": "Terjadi kesalahan tidak terduga saat menyimpan kueri ini.",
         "modal-alert": "Kueri tersimpan disimpan secara lokal di browser Anda dan hanya akan tersedia di perangkat ini.",
-        "modal-title": "Simpan kueri saat ini",
+        "modal-title": "",
         "save": "Simpan",
         "success": "Kueri berhasil disimpan.",
         "title": "Judul"

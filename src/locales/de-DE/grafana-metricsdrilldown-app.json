@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Keine gespeicherten Abfragen zum Laden vorhanden",
-        "button-tooltip": "Gespeicherte Abfrage laden",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Keine gespeicherten Abfragen zum Anzeigen vorhanden.",
         "load-error": "Diese Abfrage enthält Ausdrücke, die in Metrics Drilldown nicht dargestellt werden können. Es werden nur einfache Metrik{label}-Selektoren unterstützt.",
         "load-type-error": "Bitte wählen Sie eine Prometheus-Abfrage aus.",
-        "modal-title": "Zuvor gespeicherte Abfrage laden",
+        "modal-title": "",
         "remove": "Entfernen",
-        "saved-query-button-tooltip": "Gespeicherte Abfrage laden",
+        "saved-query-button-tooltip": "",
         "select": "Auswählen"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Es gibt eine zuvor gespeicherte Abfrage mit demselben Ausdruck: {{title}}"
         },
         "button-tooltip": "Abfrage speichern",
-        "button-tooltip-saved-queries": "Unter „Gespeicherte Abfragen“ speichern",
+        "button-tooltip-saved-queries": "",
         "cancel": "Abbrechen",
         "description": "Beschreibung",
         "error": "Beim Speichern dieser Abfrage ist ein unerwarteter Fehler aufgetreten.",
         "modal-alert": "Gespeicherte Abfragen werden lokal in Ihrem Browser gespeichert und sind nur auf diesem Gerät verfügbar.",
-        "modal-title": "Aktuelle Abfrage speichern",
+        "modal-title": "",
         "save": "Speichern",
         "success": "Abfrage erfolgreich gespeichert.",
         "title": "Titel"

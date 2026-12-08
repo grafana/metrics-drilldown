@@ -240,14 +240,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "読み込む保存されたクエリがありません",
-        "button-tooltip": "保存済みクエリを読み込む",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "表示する保存されたクエリがありません。",
         "load-error": "このクエリには、Metrics Drilldownで表現できない式が含まれています。サポートされているのは、単純なメトリクス{label}セレクターのみです。",
         "load-type-error": "Prometheusクエリを選択してください。",
-        "modal-title": "以前に保存したクエリを読み込む",
+        "modal-title": "",
         "remove": "削除",
-        "saved-query-button-tooltip": "保存済みクエリを読み込む",
+        "saved-query-button-tooltip": "",
         "select": "選択"
       },
       "save-query": {
@@ -255,12 +255,12 @@
           "alert": "同じ式を使用した、以前に保存したクエリが存在します：{{title}}"
         },
         "button-tooltip": "クエリを保存",
-        "button-tooltip-saved-queries": "保存済みクエリに保存",
+        "button-tooltip-saved-queries": "",
         "cancel": "キャンセル",
         "description": "説明",
         "error": "このクエリの保存中に予期しないエラーが発生しました。",
         "modal-alert": "保存したクエリはブラウザーのローカルデータに保存され、このデバイスでのみ利用できます。",
-        "modal-title": "現在のクエリを保存",
+        "modal-title": "",
         "save": "保存",
         "success": "クエリが正常に保存されました。",
         "title": "タイトル"
