@@ -15,11 +15,11 @@ jobs:
       id-token: write # required for create-github-app-token OIDC auth
     steps:
       - id: get-github-token
-        uses: grafana/shared-workflows/actions/create-github-app-token@46f48da11e78ebdba7a8747ae456b11062fac83e # create-github-app-token/v0.3.1 (2026-06-01)
+        uses: grafana/shared-workflows/actions/create-github-app-token@5bbb526b1728ca57fbe1750c4c27ab6ab06171c2 # create-github-app-token/v1.0 (2026-06-01)
         with:
           github_app: grafana-plugins-platform-bot
 
-      - uses: grafana/plugin-actions/create-plugin-update@18c6da61002740639bf0322e1a756366d98f5b81 # create-plugin-update/v2.0.4 (2026-08-25)
+      - uses: grafana/plugin-actions/create-plugin-update@bdc3fc5420eca6f498629a8f5d1f43abf0b8ec26 # create-plugin-update/v2.1.1 (2026-08-25)
         with:
           token: ${{ steps.get-github-token.outputs.token }}
           node-version: '22'
