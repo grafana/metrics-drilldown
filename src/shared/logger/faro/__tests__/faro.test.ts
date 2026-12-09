@@ -9,17 +9,6 @@ jest.mock('@grafana/faro-web-sdk');
 
 // Grafana dependency
 jest.mock('@grafana/runtime', () => ({
-  config: {
-    bootData: {
-      user: {
-        email: 'sixty.four@grafana.com',
-      },
-    },
-    buildInfo: {
-      version: '11.6.0',
-      edition: 'Enterprise',
-    },
-  },
   EchoEventType: { Interaction: 'interaction' },
   isInteractionEvent: jest.fn(),
   registerEchoBackend: jest.fn(),
@@ -128,7 +117,7 @@ describe('initFaro()', () => {
         environment: 'prod',
       });
 
-      expect(user).toStrictEqual({ email: 'sixty.four@grafana.com' });
+      expect(user).toBeUndefined();
 
       expect(getWebInstrumentations).toHaveBeenCalledWith({
         captureConsole: false,

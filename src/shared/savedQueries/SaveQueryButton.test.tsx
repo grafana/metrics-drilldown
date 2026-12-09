@@ -139,6 +139,13 @@ describe('SaveQueryButton', () => {
     expect(screen.getByText('Save query')).toBeInTheDocument();
   });
 
+  test.each([true, false])('hides local save when the library component is missing (loading=%s)', (isLoading) => {
+    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading });
+    render(<SaveQueryButton sceneRef={mockSceneRef} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   test('Uses the exposed component if available', () => {
     const component = () => <div>Exposed component</div>;
     jest.mocked(isQueryLibrarySupported).mockReturnValue(true);

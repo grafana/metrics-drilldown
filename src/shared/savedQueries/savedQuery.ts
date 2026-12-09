@@ -1,15 +1,10 @@
-import { config } from '@grafana/runtime';
 import { type DataQuery } from '@grafana/schema';
-import { compare } from 'compare-versions';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import pluginJson from '../../plugin.json';
+import { getHostFeatureFlag } from '../featureFlags/openFeature';
 import { logger } from '../logger/logger';
 import { narrowSavedQueries } from './narrowSavedQuery';
-
-// TODO(2026-10-18): grafanaDependency is now >=13.1.0, so the version check in isQueryLibrarySupported below
-// is always true. Remove MIN_VERSION and the compare() call; keep only the featureToggles.queryLibrary check.
-const MIN_VERSION = '12.4.0-21256324731';
 
 const savedQueryListeners = new Set<() => void>();
 
@@ -20,7 +15,7 @@ function notifySavedQueryChanges() {
 }
 
 export function isQueryLibrarySupported() {
-  return !compare(config.buildInfo.version, MIN_VERSION, '<') && config.featureToggles.queryLibrary;
+  return getHostFeatureFlag('queryLibrary');
 }
 
 export function findExistingQuery(queries: SavedQuery[], query: string) {

@@ -1,10 +1,10 @@
 import { css } from '@emotion/css';
-import { usePluginContext, type FeatureToggles, type GrafanaTheme2 } from '@grafana/data';
+import { usePluginContext, type GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { config } from '@grafana/runtime';
 import { Dropdown, Menu, ToolbarButton, useStyles2 } from '@grafana/ui';
 import React from 'react';
 
+import { getHostFeatureFlag } from 'shared/featureFlags/openFeature';
 import { reportExploreMetrics } from 'shared/tracking/interactions';
 import { GIT_COMMIT } from 'version';
 
@@ -13,9 +13,6 @@ import { PluginLogo } from './PluginLogo';
 const pluginCommitSha: string = GIT_COMMIT;
 const pluginCommitURL = `https://github.com/grafana/metrics-drilldown/commit/${pluginCommitSha}`;
 const FEEDBACK_FORM_URL = 'https://forms.gle/5E9JGAuHqTcS5YJ29';
-const feedbackButtonKey = 'feedbackButton' as keyof FeatureToggles;
-
-const { buildInfo: grafanaBuildInfo } = config;
 
 function InfoMenuHeader() {
   const styles = useStyles2(getStyles);
@@ -40,7 +37,7 @@ function InfoMenuHeader() {
 }
 
 function InfoMenu() {
-  const feedbackButtonEnabled = config.featureToggles[feedbackButtonKey] ?? true;
+  const feedbackButtonEnabled = getHostFeatureFlag('feedbackButton');
 
   const isDev = pluginCommitSha === 'dev';
   const shortCommitSha = isDev ? pluginCommitSha : pluginCommitSha.slice(0, 8);
@@ -102,21 +99,6 @@ function InfoMenu() {
         onClick={() =>
           window.open(
             'https://github.com/grafana/metrics-drilldown/issues/new?template=bug_report.md',
-            '_blank',
-            'noopener,noreferrer'
-          )
-        }
-      />
-      <Menu.Divider />
-      <Menu.Item
-        label={t('plugin-info.menu.grafana-version', 'Grafana {{edition}} ({{env}})', {
-          edition: grafanaBuildInfo.edition,
-          env: grafanaBuildInfo.env,
-        })}
-        icon="grafana"
-        onClick={() =>
-          window.open(
-            `https://github.com/grafana/grafana/commit/${grafanaBuildInfo.commit}`,
             '_blank',
             'noopener,noreferrer'
           )

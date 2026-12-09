@@ -1,7 +1,6 @@
 import { createOpenFeatureLocalStorageProvider, createOpenFeatureOFREPWebProvider } from '@grafana/runtime';
 import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents, type Client, type JsonValue } from '@openfeature/web-sdk';
 
-import { getObjectKeys } from '../../shared/utils/utils';
 import { logger } from '../logger/logger';
 import { TrackingHook } from './tracking';
 
@@ -86,8 +85,8 @@ type FeatureFlag =
       trackingKey?: string;
     };
 
-const featureFlagNames = getObjectKeys(goffFeatureFlags);
-export type FeatureFlagName = (typeof featureFlagNames)[number];
+export type FeatureFlagName = keyof typeof goffFeatureFlags;
+const featureFlagNames = Object.keys(goffFeatureFlags) as FeatureFlagName[];
 export type FlagValue<T extends FeatureFlagName> = (typeof goffFeatureFlags)[T]['values'][number];
 export type FlagTrackingKey = (typeof goffFeatureFlags)[keyof typeof goffFeatureFlags] extends infer Flag
   ? Flag extends { trackingKey: infer K }
@@ -111,6 +110,18 @@ export const featureFlagTrackingKeys = Object.fromEntries(
  */
 export const OPEN_FEATURE_DOMAIN = 'metrics-drilldown';
 
+// Preserve the plugin's behavior when the host does not supply a toggle.
+const hostFlagDefaults = {
+  scopeFilters: false,
+  enableScopesInMetricsExplore: false,
+  queryLibrary: false,
+  feedbackButton: true,
+};
+
+export function getHostFeatureFlag(key: keyof typeof hostFlagDefaults): boolean {
+  return OpenFeature.getClient(OPEN_FEATURE_DOMAIN).getBooleanValue(key, hostFlagDefaults[key]);
+}
+
 /**
  * Initializes the OpenFeature provider for the metrics-drilldown plugin.
  * This function should be called once during app initialization.
@@ -119,22 +130,22 @@ export const OPEN_FEATURE_DOMAIN = 'metrics-drilldown';
  * The provider is only initialized if it hasn't been set yet (checked by comparing to default provider).
  * This prevents re-initialization if the app component re-renders.
  */
-export function initOpenFeatureProvider(): Promise<void> {
-  if (OpenFeature.getProvider(OPEN_FEATURE_DOMAIN) === OpenFeature.getProvider()) {
-    return OpenFeature.setProviderAndWait(
+export async function initOpenFeatureProvider(): Promise<void> {
+  if (OpenFeature.getProvider(OPEN_FEATURE_DOMAIN) !== OpenFeature.getProvider()) {
+    return;
+  }
+  try {
+    await OpenFeature.setProviderAndWait(
       OPEN_FEATURE_DOMAIN,
       new MultiProvider([
         { provider: createOpenFeatureLocalStorageProvider() },
         { provider: createOpenFeatureOFREPWebProvider() },
       ])
-    ).catch((error) => {
-      // OpenFeature initialization may fail in environments without the feature flag service.
-      // This is expected and the app will continue to work with default flag values.
-      logger.warn('OpenFeature provider initialization failed, using default flag values', error);
-    });
+    );
+  } catch (error) {
+    // Hosts without the feature flag service can still render scenes using the defaults.
+    logger.warn('OpenFeature provider initialization failed, using default flag values', error);
   }
-
-  return Promise.resolve();
 }
 
 /**

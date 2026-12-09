@@ -8,7 +8,6 @@ import { MetricsList } from './MetricsList/MetricsList';
 import type { WithUsageDataPreviewPanel } from './MetricsList/WithUsageDataPreviewPanel';
 
 jest.mock('shared/utils/utils', () => ({
-  getObjectKeys: Object.keys,
   getTrailFor: () => ({ state: { sourceMetrics: [] } }),
 }));
 

@@ -1,6 +1,7 @@
 import { dateTime, LoadingState, urlUtil } from '@grafana/data';
 import { locationService, LocationServiceProvider, setDataSourceSrv, setRunRequest } from '@grafana/runtime';
-import { sceneGraph, sceneUtils, UrlSyncContextProvider } from '@grafana/scenes';
+import { sceneGraph, sceneUtils, ScopesVariable, UrlSyncContextProvider } from '@grafana/scenes';
+import { OpenFeature, TypedInMemoryProvider } from '@openfeature/web-sdk';
 import { act, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
@@ -9,14 +10,16 @@ import { of } from 'rxjs';
 import { LabelsDataSource } from 'MetricsReducer/labels/LabelsDataSource';
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { MetricsReducer } from 'MetricsReducer/MetricsReducer';
+import { OPEN_FEATURE_DOMAIN } from 'shared/featureFlags/openFeature';
 import { type PanelDataRequestPayload } from 'shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenCreateAlert } from 'shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
 import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
 import { PREF_KEYS } from 'shared/user-preferences/pref-keys';
 import { userStorage } from 'shared/user-preferences/userStorage';
 
+import { GroupByVariable } from '../MetricScene/Breakdown/GroupByVariable';
 import { MetricScene } from '../MetricScene/MetricScene';
-import { MetricSelectedEvent, VAR_FILTERS } from '../shared/shared';
+import { MetricSelectedEvent, RefreshMetricsEvent, VAR_FILTERS } from '../shared/shared';
 import { activateFullSceneTree } from '../shared/utils/utils.testing';
 import { isAdHocFiltersVariable } from '../shared/utils/utils.variables';
 import { DataSourceType, MockDataSourceSrv } from '../test/mocks/datasource';
@@ -140,6 +143,40 @@ describe('DataTrail', () => {
       it('Time range `from` should be now-15m', () => {
         expect(trail.state.$timeRange?.state.from).toBe('now-15m');
       });
+    });
+  });
+
+  describe('scope flags', () => {
+    afterEach(() => OpenFeature.clearProviders());
+
+    it.each([
+      [true, true],
+      [true, false],
+      [false, true],
+      [false, false],
+    ])('gates the selector and refresh (scopeFilters=%s, enableScopesInMetricsExplore=%s)', async (filters, refresh) => {
+      const flag = (value: boolean) => ({ variants: { value }, defaultVariant: 'value' as const, disabled: false });
+      const provider = new TypedInMemoryProvider({
+        scopeFilters: flag(filters),
+        enableScopesInMetricsExplore: flag(refresh),
+      });
+      await OpenFeature.setProviderAndWait(OPEN_FEATURE_DOMAIN, provider);
+      const metric = new MetricScene({ metric: 'requests_total' });
+      const trail = new DataTrail({ topScene: metric });
+      expect(trail.state.$variables!.state.variables[0] instanceof ScopesVariable).toBe(filters && refresh);
+
+      const deactivateMetric = metric.activate();
+      const tab = metric.state.body.state.selectedTab!;
+      sceneGraph.findDescendents(metric, GroupByVariable)[0].setState({ value: 'job' });
+      sceneGraph.findDescendents(metric.state.body, GmdVizPanel)[0].setState({ metricTypeResolved: true });
+      const deactivateTab = tab.activate();
+      const onRebuild = jest.fn();
+      const subscription = tab.subscribeToState(onRebuild);
+      metric.publishEvent(new RefreshMetricsEvent());
+      expect(onRebuild).toHaveBeenCalledTimes(refresh ? 1 : 0);
+      subscription.unsubscribe();
+      deactivateTab();
+      deactivateMetric();
     });
   });
 
