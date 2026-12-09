@@ -1365,6 +1365,26 @@ describe('ServiceFilterSection', () => {
       expect(filtersVariable.state.filters).toEqual([]);
     });
 
+    it('keeps the filter that the user edited when an equal filter takes its place and the selection is cleared', async () => {
+      const typed: AdHocFilterWithLabels = { key: 'job', operator: '=~', value: 'shop/cart' };
+      const { section, filtersVariable } = setup([typed]);
+      render(<section.Component model={section} />);
+      fireEvent.click(await screen.findByLabelText('cart'));
+
+      // The editor of the top bar keeps the marker of the filter that the user edits
+      act(() => {
+        filtersVariable.setState({
+          filters: filtersVariable.state.filters.map((f) => (f.meta ? { ...f, value: 'prometheus' } : f)),
+        });
+      });
+      expect(section.state.selected.job).toEqual(['shop/cart']);
+      expect(managedFilters(filtersVariable.state.filters)).toEqual([{ ...typed, meta: expect.anything() }]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'clear' }));
+
+      expect(filtersVariable.state.filters).toEqual([{ key: 'job', operator: '=~', value: 'prometheus' }]);
+    });
+
     it('selects every job of a service and builds one filter on job', async () => {
       const { section, filtersVariable } = setup();
       render(<section.Component model={section} />);

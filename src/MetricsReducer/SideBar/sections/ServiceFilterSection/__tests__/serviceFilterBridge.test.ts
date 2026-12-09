@@ -295,6 +295,49 @@ describe('adoptServiceFilter', () => {
 
     expect(adoptServiceFilter(variable, JOB_LABEL, ['cart'])).toBe(false);
   });
+
+  describe('a managed filter that the user edited in the top bar', () => {
+    const marker = { source: SERVICE_FILTER_SOURCE };
+    const edited: AdHocFilterWithLabels = { key: 'job', operator: '=~', value: 'edited', meta: marker };
+
+    test('is released when an equal filter of the user is adopted in its place', () => {
+      const typed: AdHocFilterWithLabels = { key: 'job', operator: '=~', value: 'cart' };
+      const variable = createVariable([typed, edited]);
+
+      expect(adoptServiceFilter(variable, JOB_LABEL, ['cart'])).toBe(true);
+
+      expect(variable.state.filters).toEqual([
+        { ...typed, meta: marker },
+        { key: 'job', operator: '=~', value: 'edited' },
+      ]);
+    });
+
+    test('is released when the filter of the selection is already managed', () => {
+      const variable = createVariable([{ key: 'job', operator: '=~', value: 'cart', meta: marker }, edited]);
+
+      expect(adoptServiceFilter(variable, JOB_LABEL, ['cart'])).toBe(true);
+
+      expect(getManagedServiceFilter(variable, JOB_LABEL)?.filter.value).toBe('cart');
+      expect(variable.state.filters[1]).toEqual({ key: 'job', operator: '=~', value: 'edited' });
+    });
+
+    test('stays when no filter equals the selection', () => {
+      const variable = createVariable([edited]);
+
+      expect(adoptServiceFilter(variable, JOB_LABEL, ['cart'])).toBe(false);
+
+      expect(variable.state.filters).toEqual([edited]);
+    });
+
+    test('of another label stays managed', () => {
+      const other: AdHocFilterWithLabels = { key: 'namespace', operator: '=~', value: 'shop', meta: marker };
+      const variable = createVariable([{ key: 'job', operator: '=~', value: 'cart' }, other]);
+
+      expect(adoptServiceFilter(variable, JOB_LABEL, ['cart'])).toBe(true);
+
+      expect(variable.state.filters[1]).toBe(other);
+    });
+  });
 });
 
 describe('URL round trip', () => {
