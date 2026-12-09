@@ -1756,6 +1756,119 @@ describe('ServiceFilterSection', () => {
       });
     });
 
+    describe('a URL that changes the selection while the sidebar is mounted, as browser back and forward do', () => {
+      const cart: AdHocFilterWithLabels = { key: 'job', operator: '=~', value: 'shop/cart' };
+      const checkout: AdHocFilterWithLabels = { key: 'job', operator: '=~', value: 'prod/checkout' };
+      const unrelated: AdHocFilterWithLabels = { key: 'instance', operator: '=', value: 'host-1' };
+      // The write waits for the end of the synchronous URL sync of Scenes
+      const afterUrlSync = () => act(async () => {});
+
+      /** The URL of an entry with this selection and, when given, these filters */
+      function entryUrl(selection: string, filters?: AdHocFilterWithLabels[]) {
+        const source = setup(filters ?? []);
+        source.section.updateFromUrl({ [JOB_URL_KEY]: selection });
+        const urlState = sceneUtils.getUrlState(source.scene);
+        source.stopWatching();
+
+        if (!filters) {
+          delete urlState['var-filters'];
+        }
+
+        return new URLSearchParams(urlUtil.renderUrl('', urlState).replace(/^\?/, ''));
+      }
+
+      it('replaces the filter of the previous selection when the entry has no filters in its URL', async () => {
+        const { section, scene, filtersVariable } = setup([unrelated, cart]);
+        section.updateFromUrl({ [JOB_URL_KEY]: 'shop/cart' });
+
+        sceneUtils.syncStateFromSearchParams(scene, entryUrl('prod/checkout'));
+        await afterUrlSync();
+
+        expect(section.state.selected.job).toEqual(['prod/checkout']);
+        expect(filtersVariable.state.filters).toEqual([unrelated, { ...checkout, meta: expect.anything() }]);
+      });
+
+      it('writes the filter of a selection that had none when the entry has no filters in its URL', async () => {
+        const { section, scene, filtersVariable } = setup([unrelated]);
+
+        sceneUtils.syncStateFromSearchParams(scene, entryUrl('prod/checkout'));
+        await afterUrlSync();
+
+        expect(section.state.selected.job).toEqual(['prod/checkout']);
+        expect(managedFilters(filtersVariable.state.filters)).toMatchObject([checkout]);
+      });
+
+      it('adopts the filter of the entry when the filters are restored first', async () => {
+        const { section, scene, filtersVariable } = setup([cart]);
+        section.updateFromUrl({ [JOB_URL_KEY]: 'shop/cart' });
+
+        sceneUtils.syncStateFromSearchParams(scene, entryUrl('prod/checkout', [unrelated, checkout]));
+        await afterUrlSync();
+
+        expect(section.state.selected.job).toEqual(['prod/checkout']);
+        // Filters read from the URL carry the labels that Scenes adds
+        expect(filtersVariable.state.filters).toHaveLength(2);
+        expect(filtersVariable.state.filters).toMatchObject([unrelated, checkout]);
+        expect(managedFilters(filtersVariable.state.filters)).toMatchObject([checkout]);
+      });
+
+      it('adopts the filter of the entry when the filters are restored after the selection', async () => {
+        const { section, filtersVariable } = setup([cart]);
+        section.updateFromUrl({ [JOB_URL_KEY]: 'shop/cart' });
+
+        section.updateFromUrl({ [JOB_URL_KEY]: 'prod/checkout' });
+        filtersVariable.setState({ filters: [unrelated, checkout] });
+        await afterUrlSync();
+
+        expect(section.state.selected.job).toEqual(['prod/checkout']);
+        expect(filtersVariable.state.filters).toEqual([unrelated, { ...checkout, meta: expect.anything() }]);
+      });
+
+      it('keeps the selection and writes its filter when the filters restored after it do not hold it', async () => {
+        const { section, filtersVariable } = setup([cart]);
+        section.updateFromUrl({ [JOB_URL_KEY]: 'shop/cart' });
+
+        section.updateFromUrl({ [JOB_URL_KEY]: 'prod/checkout' });
+        filtersVariable.setState({ filters: [unrelated] });
+        await afterUrlSync();
+
+        expect(section.state.selected.job).toEqual(['prod/checkout']);
+        expect(filtersVariable.state.filters).toEqual([unrelated, { ...checkout, meta: expect.anything() }]);
+      });
+
+      it('leaves the filter to a selection that the user makes before the URL sync ends', async () => {
+        const { section, filtersVariable } = setup();
+        render(<section.Component model={section} />);
+        const cartRow = await screen.findByLabelText('cart');
+
+        section.updateFromUrl({ [JOB_URL_KEY]: 'prod/checkout' });
+        fireEvent.click(cartRow);
+        await afterUrlSync();
+
+        expect(managedFilters(filtersVariable.state.filters)).toMatchObject([
+          { key: 'job', operator: '=~', value: expect.stringContaining('shop/cart') },
+        ]);
+        expect(section.state.selected.job).toContain('shop/cart');
+      });
+
+      it('writes nothing once it is stopped', async () => {
+        const { section, filtersVariable, stopWatching } = setup();
+        stopWatching();
+
+        section.updateFromUrl({ [JOB_URL_KEY]: 'prod/checkout' });
+        await afterUrlSync();
+
+        expect(filtersVariable.state.filters).toEqual([]);
+      });
+
+      it('writes the filter once when the URL is restored before the section watches the filters', async () => {
+        const { filtersVariable } = setup([], (section) => section.updateFromUrl({ [JOB_URL_KEY]: 'prod/checkout' }));
+        await afterUrlSync();
+
+        expect(filtersVariable.state.filters).toEqual([{ ...checkout, meta: expect.anything() }]);
+      });
+    });
+
     it('stops reconciling once it is stopped', () => {
       const { section, filtersVariable, stopWatching } = setup([restored]);
       section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });

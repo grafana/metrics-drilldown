@@ -138,6 +138,12 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
   /** True while this section writes the top filters, so that the changes it makes are not reconciled */
   private writing = false;
 
+  /** True between `watchFilters` and the function that it returns */
+  private watching = false;
+
+  /** True while the filter of a selection from the URL waits to be written once the URL sync ends */
+  private applyScheduled = false;
+
   constructor({
     key,
     title,
@@ -191,7 +197,8 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
   }
 
   updateFromUrl(values: SceneObjectUrlValues) {
-    const selected = { ...this.state.selected };
+    const previous = this.state.selected;
+    const selected = { ...previous };
     let changed = false;
 
     for (const label of LABELS) {
@@ -223,11 +230,63 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
       return;
     }
 
+    this.removeFiltersOfSelection(previous, selected);
     this.setState({ selected, active: hasSelection(selected) });
     this.reconcile();
+    this.applyAfterUrlSync();
     // The sidebar button reads its tooltip and dot from the published values, so it must hear of a selection that
     // comes from the URL (e.g. browser back and forward). It runs after reconcile, which may drop the selection.
     this.publishValues();
+  }
+
+  /**
+   * Removes the managed filter of each label whose selection the URL replaced, while it still equals that selection.
+   * It is the sidebar's own filter of a selection that no longer exists. A filter that the user edited was released
+   * when it was edited, so it is not touched.
+   */
+  private removeFiltersOfSelection(previous: ServiceFilterSectionState['selected'], next: typeof previous) {
+    const filtersVariable = this.getFiltersVariable();
+
+    if (!filtersVariable) {
+      return;
+    }
+
+    this.writing = true;
+    try {
+      for (const label of LABELS) {
+        if (
+          joinUrlValues(previous[label]) !== joinUrlValues(next[label]) &&
+          isServiceSelectionApplied(filtersVariable, label, previous[label])
+        ) {
+          removeManagedServiceFilter(filtersVariable, label);
+        }
+      }
+    } finally {
+      this.writing = false;
+    }
+  }
+
+  /**
+   * Writes the filter of a selection that the URL restored while the sidebar is mounted, when the URL brought no filter
+   * for it (e.g. browser back to an entry without `var-filters`, which Scenes leaves as it is). Scenes restores every
+   * object of the scene in one synchronous pass, so the write waits for a microtask: by then the filters variable has
+   * read the same URL, and a filter that it restored is adopted rather than written twice. Before the section watches
+   * the filters (page load), `watchFilters` does the same. The write reads the selection when it runs, so a selection
+   * that the user makes meanwhile (e.g. a click) wins, and its filter, already written, is left as it is.
+   */
+  private applyAfterUrlSync() {
+    if (!this.watching || this.applyScheduled) {
+      return;
+    }
+
+    this.applyScheduled = true;
+    queueMicrotask(() => {
+      this.applyScheduled = false;
+
+      if (this.watching) {
+        this.reconcile({ apply: true });
+      }
+    });
   }
 
   /**
@@ -238,7 +297,13 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
    */
   public watchFilters(): () => void {
     const filtersVariable = this.getFiltersVariable();
-    const unsubscribes: Array<() => void> = [];
+    const unsubscribes: Array<() => void> = [
+      () => {
+        this.watching = false;
+      },
+    ];
+
+    this.watching = true;
 
     if (filtersVariable) {
       this.restoreSelection(filtersVariable);
