@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Geen opgeslagen query's om te laden",
-        "button-tooltip": "Opgeslagen query laden",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Geen opgeslagen query's om weer te geven.",
         "load-error": "Deze query bevat expressies die niet in Metrics Drilldown kunnen worden weergegeven. Alleen eenvoudige metric{label}-selectors worden ondersteund.",
         "load-type-error": "Selecteer een Prometheus-query.",
-        "modal-title": "Een eerder opgeslagen zoekopdracht laden",
+        "modal-title": "",
         "remove": "Verwijderen",
-        "saved-query-button-tooltip": "Opgeslagen query laden",
+        "saved-query-button-tooltip": "",
         "select": "Selecteren"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Er is al een eerder opgeslagen zoekopdracht met dezelfde expressie: {{title}}"
         },
         "button-tooltip": "Query opslaan",
-        "button-tooltip-saved-queries": "Opslaan in Opgeslagen query's",
+        "button-tooltip-saved-queries": "",
         "cancel": "Annuleren",
         "description": "Beschrijving",
         "error": "Er is een onverwachte fout opgetreden bij het opslaan van deze zoekopdracht.",
         "modal-alert": "Opgeslagen zoekopdrachten worden lokaal in je browser opgeslagen en zijn alleen op dit apparaat beschikbaar.",
-        "modal-title": "Huidige query opslaan",
+        "modal-title": "",
         "save": "Opslaan",
         "success": "Query is opgeslagen.",
         "title": "Titel"
