@@ -126,8 +126,11 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
    */
   private urlHint: { selection: string[]; showExtras: boolean } | undefined;
 
-  /** Whether the stack has a Knowledge Graph data source. It does not change while the page is open, so it is asked once. */
-  private knowledgeGraphAvailable: Promise<boolean> | undefined;
+  /**
+   * Whether the stack has a Knowledge Graph data source. It does not change while the page is open, so an answer is
+   * kept. A failed check is not kept, so that the next load asks again.
+   */
+  private knowledgeGraphAvailable: Promise<boolean | undefined> | undefined;
 
   /** Whether the managed filter of each label was seen in the top filters. A selection is dropped only once it is lost. */
   private applied: Record<ServiceLabel, boolean> = { [JOB_LABEL]: false };
@@ -358,8 +361,14 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
     return this.getFiltersVariable()?.state.filters ?? [];
   }
 
-  private isKnowledgeGraphAvailable(): Promise<boolean> {
-    this.knowledgeGraphAvailable ??= isKgAnnotationsAvailable().catch(() => false);
+  /** Gives undefined when the check fails. The failure is logged, and the list then reads the job label. */
+  private isKnowledgeGraphAvailable(): Promise<boolean | undefined> {
+    this.knowledgeGraphAvailable ??= isKgAnnotationsAvailable().catch((error) => {
+      this.knowledgeGraphAvailable = undefined;
+      logger.error(error as Error, { handledBy: 'service-filter-knowledge-graph-availability' });
+
+      return undefined;
+    });
 
     return this.knowledgeGraphAvailable;
   }
@@ -461,7 +470,8 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
       kgTruncated: useKnowledgeGraph && Boolean(knowledgeGraph?.truncated),
     });
 
-    const knowledgeGraphFailed = knowledgeGraphAvailable && !knowledgeGraph;
+    // A failed check of the data source counts like a failed request, so that the list is fetched again
+    const knowledgeGraphFailed = knowledgeGraphAvailable === undefined || (knowledgeGraphAvailable && !knowledgeGraph);
 
     return serviceGroups.length > 0 && !knowledgeGraphFailed;
   }

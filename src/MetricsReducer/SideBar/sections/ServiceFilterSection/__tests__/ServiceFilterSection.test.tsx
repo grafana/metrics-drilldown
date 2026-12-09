@@ -208,6 +208,49 @@ describe('ServiceFilterSection', () => {
           screen.getByText('No Knowledge Graph found, so services are read from the job label')
         ).toBeInTheDocument();
         expect(mockFetchKgServices).not.toHaveBeenCalled();
+        expect(mockLoggerError).toHaveBeenCalledTimes(1);
+      });
+
+      it('checks for the data source again when the section opens again after the check failed', async () => {
+        mockIsKgAvailable.mockRejectedValueOnce(new Error('503'));
+        const result = setup();
+        const { unmount } = render(<result.section.Component model={result.section} />);
+        await screen.findByTestId('service-filter-list');
+        unmount();
+
+        mockIsKgAvailable.mockResolvedValue(true);
+        mockFetchKgServices.mockResolvedValue({ services: KG_SERVICES, truncated: false });
+        await openSection(result);
+
+        expect(mockIsKgAvailable).toHaveBeenCalledTimes(2);
+        expect(await screen.findByText('Services from the Knowledge Graph')).toBeInTheDocument();
+      });
+
+      it('checks for the data source again when the filters change after the check failed', async () => {
+        mockIsKgAvailable.mockRejectedValueOnce(new Error('503'));
+        const result = setup();
+        await openSection(result);
+
+        mockIsKgAvailable.mockResolvedValue(true);
+        mockFetchKgServices.mockResolvedValue({ services: KG_SERVICES, truncated: false });
+        act(() => {
+          result.filtersVariable.setState({ filters: [{ key: 'instance', operator: '=', value: 'host-1' }] });
+        });
+
+        expect(await screen.findByText('Services from the Knowledge Graph')).toBeInTheDocument();
+        expect(mockIsKgAvailable).toHaveBeenCalledTimes(2);
+      });
+
+      it('checks for the data source once when the stack has none', async () => {
+        const result = setup();
+        await openSection(result);
+
+        act(() => {
+          result.filtersVariable.setState({ filters: [{ key: 'instance', operator: '=', value: 'host-1' }] });
+        });
+        await waitFor(() => expect(mockFetchLabelValues.mock.calls.length).toBeGreaterThan(1));
+
+        expect(mockIsKgAvailable).toHaveBeenCalledTimes(1);
       });
     });
 
