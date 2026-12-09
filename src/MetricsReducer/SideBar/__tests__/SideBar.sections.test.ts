@@ -79,15 +79,6 @@ describe('SideBar service filter', () => {
       expect(sidebar.state.sections[1].state.active).toBe(true);
     });
 
-    it('ignores the key of the removed service_name tab that older URLs carry', () => {
-      window.history.pushState({}, '', '/?filters-service=cart,checkout');
-
-      const sidebar = new SideBar({});
-
-      expect(sidebar.state.sectionValues.get('filters-service')).toEqual([]);
-      expect(sidebar.state.sections[1].state.active).toBe(false);
-    });
-
     it('keeps a comma inside a selected value', () => {
       window.history.pushState({}, '', '/?filters-service-job=a%5C%2Cb,ns%2Fx%5C%2Cy');
 

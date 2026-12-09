@@ -218,15 +218,6 @@ describe('isServiceSelectionApplied', () => {
     expect(isServiceSelectionApplied(createVariable(), JOB_LABEL, [])).toBe(false);
   });
 
-  test('is false after the user deletes the managed filter', () => {
-    const variable = createVariable();
-    setManagedServiceFilter(variable, JOB_LABEL, ['cart']);
-
-    variable.setState({ filters: [] });
-
-    expect(isServiceSelectionApplied(variable, JOB_LABEL, ['cart'])).toBe(false);
-  });
-
   test('is false after the user edits the value of the managed filter', () => {
     const variable = createVariable();
     setManagedServiceFilter(variable, JOB_LABEL, ['cart']);

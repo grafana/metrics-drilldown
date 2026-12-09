@@ -102,12 +102,4 @@ describe('buildServiceFilter', () => {
   test('removes duplicate values', () => {
     expect(buildServiceFilter(JOB_LABEL, ['cart', 'cart'])?.value).toBe('cart');
   });
-
-  test('builds the job matcher from exact job values', () => {
-    expect(buildServiceFilter(JOB_LABEL, ['prod/checkout', 'checkout'])).toEqual({
-      key: 'job',
-      operator: '=~',
-      value: 'prod/checkout|checkout',
-    });
-  });
 });

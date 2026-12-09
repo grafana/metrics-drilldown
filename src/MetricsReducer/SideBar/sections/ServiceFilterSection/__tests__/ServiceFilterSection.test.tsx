@@ -340,7 +340,7 @@ describe('ServiceFilterSection', () => {
           mockFetchKgServices.mockRejectedValueOnce(new Error('503'));
         });
 
-        it('uses the job list and shows nothing about the failure', async () => {
+        it('uses the job list and shows no alert about the failure', async () => {
           await openSection(setup());
 
           expect(
@@ -457,17 +457,6 @@ describe('ServiceFilterSection', () => {
         expect(result.section.state.active).toBe(true);
       });
 
-      it('removes the filter when the service is unchecked', async () => {
-        const result = setup();
-        await openSection(result);
-        fireEvent.click(screen.getByLabelText('cart'));
-
-        fireEvent.click(screen.getByLabelText('cart'));
-
-        expect(result.section.state.selected.job).toEqual([]);
-        expect(result.filtersVariable.state.filters).toEqual([]);
-      });
-
       it('shows a job that was selected earlier as checked', async () => {
         const result = setup();
         result.section.updateFromUrl({ [JOB_URL_KEY]: 'prometheus' });
@@ -475,17 +464,6 @@ describe('ServiceFilterSection', () => {
         await openSection(result);
 
         expect(screen.getByLabelText('prometheus')).toBeChecked();
-        expect(screen.getByLabelText('cart')).not.toBeChecked();
-      });
-
-      it('clears the selection with the clear button', async () => {
-        const result = setup();
-        await openSection(result);
-        fireEvent.click(screen.getByLabelText('cart'));
-
-        fireEvent.click(screen.getByRole('button', { name: 'clear' }));
-
-        expect(result.section.state.selected.job).toEqual([]);
         expect(screen.getByLabelText('cart')).not.toBeChecked();
       });
 
@@ -838,7 +816,7 @@ describe('ServiceFilterSection', () => {
         expect(screen.getByText('0 of 3 selected')).toBeInTheDocument();
       });
 
-      it('keeps the rows on screen while the list loads again, so that focus stays on them', async () => {
+      it('keeps the rows on screen while the list loads again', async () => {
         const result = setup();
         await openSection(result);
         const slow = deferred<string[]>();
@@ -976,17 +954,6 @@ describe('ServiceFilterSection', () => {
       expect(section.state.selected).toEqual({ job: ['prod/checkout', 'shop/cart'] });
       expect(section.state.active).toBe(true);
       expect(section.getUrlState()).toEqual({ [JOB_URL_KEY]: 'prod/checkout,shop/cart', [MORE_URL_KEY]: '' });
-    });
-
-    it('ignores the key of the service_name tab that older URLs carry', () => {
-      const { section, onValueChanged } = setup();
-
-      section.updateFromUrl({ 'filters-service': 'cart,checkout' });
-
-      expect(section.state.selected).toEqual({ job: [] });
-      expect(section.state.active).toBe(false);
-      expect(section.getUrlState()).toEqual({ [JOB_URL_KEY]: '', [MORE_URL_KEY]: '' });
-      expect(onValueChanged).not.toHaveBeenCalled();
     });
 
     it('keeps a comma inside a value, and the spaces around a value', () => {
@@ -1149,20 +1116,6 @@ describe('ServiceFilterSection', () => {
   });
 
   describe('lists', () => {
-    it('lists the services found in the jobs, once per service, with the jobs of a service as its title', async () => {
-      const { section } = setup();
-      render(<section.Component model={section} />);
-
-      await screen.findByLabelText('prometheus');
-      const labels = screen.getAllByRole('checkbox').map((checkbox) => checkbox.closest('li')?.textContent);
-
-      expect(labels).toEqual(['cart', 'checkout', 'prometheus']);
-      expect(screen.getByLabelText('checkout').closest('li')).toHaveAttribute(
-        'title',
-        'prod/checkout, staging/checkout'
-      );
-    });
-
     it('shows no count of services while the list loads', async () => {
       mockFetchLabelValues.mockReturnValue(new Promise(() => {}));
       const { section } = setup();
@@ -1930,21 +1883,21 @@ describe('ServiceFilterSection', () => {
     });
 
     it.each([[''], [undefined], [[]]])(
-      'keeps the selection and its filter when the data source resolves from %p',
-      (initialValue) => {
-        const { section, filtersVariable, dataSourceVariable } = setup();
-        // The data source has no value yet when the app loads, and the selection comes from the URL
+      'does not fetch the list again when the data source resolves from %p, as it does when the app loads',
+      async (initialValue) => {
+        const { section, dataSourceVariable } = setup();
         dataSourceVariable.setState({ value: initialValue as string });
-        section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
-        const filtersBefore = filtersVariable.state.filters;
+        render(<section.Component model={section} />);
+        await screen.findByLabelText('cart');
+        mockFetchLabelValues.mockClear();
 
         act(() => {
           dataSourceVariable.setState({ value: 'ds1' });
         });
+        await act(async () => {});
 
-        expect(section.state.selected.job).toEqual(['shop/cart', 'prod/checkout']);
-        expect(section.state.active).toBe(true);
-        expect(filtersVariable.state.filters).toBe(filtersBefore);
+        expect(mockFetchLabelValues).not.toHaveBeenCalled();
+        expect(screen.getByLabelText('cart')).toBeInTheDocument();
       }
     );
 

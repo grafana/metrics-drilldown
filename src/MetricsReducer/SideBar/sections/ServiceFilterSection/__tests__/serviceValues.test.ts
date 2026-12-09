@@ -26,11 +26,11 @@ describe('buildTopFiltersMatcher', () => {
   });
 
   test('returns undefined when there are no filters', () => {
-    expect(buildTopFiltersMatcher([], 'service_name')).toBeUndefined();
+    expect(buildTopFiltersMatcher([], 'job')).toBeUndefined();
   });
 
   test('returns undefined when the only filter is the managed filter of the key', () => {
-    expect(buildTopFiltersMatcher([managed('service_name', 'cart')], 'service_name')).toBeUndefined();
+    expect(buildTopFiltersMatcher([managed('job', 'shop/cart')], 'job')).toBeUndefined();
   });
 
   test('builds a selector from the top filters', () => {
@@ -39,20 +39,20 @@ describe('buildTopFiltersMatcher', () => {
       { key: 'pod', operator: '!~', value: 'tmp.*' },
     ];
 
-    expect(buildTopFiltersMatcher(filters, 'service_name')).toBe('{__name__=~".+",instance="host-1",pod!~"tmp.*"}');
+    expect(buildTopFiltersMatcher(filters, 'job')).toBe('{__name__=~".+",instance="host-1",pod!~"tmp.*"}');
   });
 
   test('leaves out the managed filter of the key but keeps the managed filter of the other label', () => {
-    const filters = [managed('service_name', 'cart'), managed('job', 'shop/cart')];
+    const filters = [managed('job', 'shop/cart'), managed('namespace', 'shop')];
 
-    expect(buildTopFiltersMatcher(filters, 'service_name')).toBe('{__name__=~".+",job=~"shop/cart"}');
-    expect(buildTopFiltersMatcher(filters, 'job')).toBe('{__name__=~".+",service_name=~"cart"}');
+    expect(buildTopFiltersMatcher(filters, 'job')).toBe('{__name__=~".+",namespace=~"shop"}');
+    expect(buildTopFiltersMatcher(filters, 'namespace')).toBe('{__name__=~".+",job=~"shop/cart"}');
   });
 
   test('keeps a filter that the user typed for the same label', () => {
-    const filters: AdHocFilterWithLabels[] = [{ key: 'service_name', operator: '=', value: 'cart' }];
+    const filters: AdHocFilterWithLabels[] = [{ key: 'job', operator: '=', value: 'shop/cart' }];
 
-    expect(buildTopFiltersMatcher(filters, 'service_name')).toBe('{__name__=~".+",service_name="cart"}');
+    expect(buildTopFiltersMatcher(filters, 'job')).toBe('{__name__=~".+",job="shop/cart"}');
   });
 
   test('leaves out the __name__ filters', () => {
@@ -61,13 +61,13 @@ describe('buildTopFiltersMatcher', () => {
       { key: 'instance', operator: '=', value: 'host-1' },
     ];
 
-    expect(buildTopFiltersMatcher(filters, 'service_name')).toBe('{__name__=~".+",instance="host-1"}');
+    expect(buildTopFiltersMatcher(filters, 'job')).toBe('{__name__=~".+",instance="host-1"}');
   });
 
   test('escapes the quotes and backslashes of a value', () => {
     const filters: AdHocFilterWithLabels[] = [{ key: 'path', operator: '=', value: 'a"b\\c' }];
 
-    expect(buildTopFiltersMatcher(filters, 'service_name')).toBe('{__name__=~".+",path="a\\"b\\\\c"}');
+    expect(buildTopFiltersMatcher(filters, 'job')).toBe('{__name__=~".+",path="a\\"b\\\\c"}');
   });
 });
 
@@ -152,11 +152,11 @@ describe('fetching the services', () => {
     expect(mockFetchLabelValues).toHaveBeenCalledWith('job', scene, undefined);
   });
 
-  test('fetchServiceGroups leaves out its own managed filter and keeps the service_name one', async () => {
+  test('fetchServiceGroups leaves out its own managed filter and keeps a managed filter of another label', async () => {
     mockFetchLabelValues.mockResolvedValue([]);
 
-    await fetchServiceGroups(scene, [managed('job', 'shop/cart'), managed('service_name', 'cart')]);
+    await fetchServiceGroups(scene, [managed('job', 'shop/cart'), managed('namespace', 'shop')]);
 
-    expect(mockFetchLabelValues).toHaveBeenCalledWith('job', scene, '{__name__=~".+",service_name=~"cart"}');
+    expect(mockFetchLabelValues).toHaveBeenCalledWith('job', scene, '{__name__=~".+",namespace=~"shop"}');
   });
 });
