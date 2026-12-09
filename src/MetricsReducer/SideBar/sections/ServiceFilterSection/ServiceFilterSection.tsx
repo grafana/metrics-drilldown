@@ -291,9 +291,11 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
 
   /**
    * Keeps the selection and the top filters consistent. It adopts the filter of a selection restored from the URL,
-   * drops the selection when its filter is removed from the top bar or cleared (e.g. by a binary query), and drops
-   * everything when the data source changes, because the services belong to a data source.
-   * It must run while the sidebar is mounted, whether or not this section is open. Returns the function that stops it.
+   * drops the selection when its filter is removed from the top bar or cleared (e.g. by a binary query), and drops the
+   * list when the data source changes, because the list belongs to a data source. The selection and its filter stay
+   * then, like every other filter of the top bar.
+   * It must run while the sidebar is mounted, whether or not this section is open, so that a closed section does not
+   * show the list of the previous data source when it opens. Returns the function that stops it.
    */
   public watchFilters(): () => void {
     const filtersVariable = this.getFiltersVariable();
@@ -326,7 +328,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
         const { value: previousValue } = prevState as { value?: unknown };
 
         // An empty previous value means that the data source is resolving at load, not that the user switched it.
-        // Clearing then would wipe a selection restored from the URL on every load.
+        // The list of the load reads the resolved data source, so fetching it again then would fetch it twice.
         if (value !== previousValue && !isEmptyValue(previousValue)) {
           this.onDataSourceChanged();
         }
@@ -340,9 +342,9 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
   /**
    * The list page is built again when the user comes back from a metric, and Scenes gives the new section no URL state,
    * so it starts with no selection while its filter is still in the top filters. The section takes the filter back when
-   * it equals the selection that the URL kept. It does not write back a filter that the user deleted meanwhile, it
-   * leaves a filter that the user edited to the user, and it removes a filter of another data source. The state change
-   * also writes the URL, which otherwise keeps the selection of the section that was replaced.
+   * it equals the selection that the URL kept. It does not write back a filter that the user deleted meanwhile, and it
+   * leaves a filter that the user edited to the user. The state change also writes the URL, which otherwise keeps the
+   * selection of the section that was replaced.
    */
   private restoreSelection(filtersVariable: AdHocFiltersVariable) {
     const hint = this.urlHint;
@@ -354,7 +356,6 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
     }
 
     const managed = getManagedServiceFilter(filtersVariable, JOB_LABEL);
-    const dataSource = this.getDataSource();
 
     if (!managed && !hint.selection.length) {
       return;
@@ -364,9 +365,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
 
     this.writing = true;
     try {
-      if (managed?.dataSource && dataSource && managed.dataSource !== dataSource) {
-        removeManagedServiceFilter(filtersVariable, JOB_LABEL);
-      } else if (hint.selection.length && adoptServiceFilter(filtersVariable, JOB_LABEL, hint.selection, dataSource)) {
+      if (hint.selection.length && adoptServiceFilter(filtersVariable, JOB_LABEL, hint.selection)) {
         restored = true;
       } else if (managed) {
         releaseManagedServiceFilter(filtersVariable, JOB_LABEL);
@@ -380,12 +379,6 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
     this.applied[JOB_LABEL] = restored;
     this.setState({ selected, showExtras: hint.showExtras, active: restored });
     this.publishValues();
-  }
-
-  private getDataSource(): string | undefined {
-    const value = sceneGraph.lookupVariable(VAR_DATASOURCE, this)?.getValue();
-
-    return typeof value === 'string' && value ? value : undefined;
   }
 
   private onActivate() {
@@ -541,24 +534,17 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
     return serviceGroups.length > 0 && !knowledgeGraphFailed;
   }
 
+  /**
+   * The list belongs to a data source, so it is fetched again. The selection and its filter stay, like every other
+   * filter of the top bar. A selected job that the new data source does not have is listed with the selected jobs that
+   * the list does not show, so that the user sees the filter and can remove it.
+   */
   private onDataSourceChanged() {
-    this.writing = true;
-    try {
-      const filtersVariable = this.getFiltersVariable();
-
-      if (filtersVariable) {
-        LABELS.forEach((label) => removeManagedServiceFilter(filtersVariable, label));
-      }
-    } finally {
-      this.writing = false;
-    }
-
     // Responses of the previous data source must not fill the list
     this.requestId++;
     this.pendingKey = undefined;
     this.shownKey = undefined;
     this.shownComplete = false;
-    this.applied = { [JOB_LABEL]: false };
 
     this.setState({
       source: 'job',
@@ -567,10 +553,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
       kgServices: [],
       kgTruncated: false,
       loading: false,
-      selected: { [JOB_LABEL]: [] },
-      active: false,
     });
-    this.publishValues();
 
     if (this.isActive) {
       this.ensureLoaded();
@@ -608,7 +591,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
 
         let isApplied =
           isServiceSelectionApplied(filtersVariable, label, values) ||
-          adoptServiceFilter(filtersVariable, label, values, this.getDataSource());
+          adoptServiceFilter(filtersVariable, label, values);
 
         if (!isApplied && this.applied[label]) {
           // The filter was there and is gone: the user removed it or something cleared the filters
@@ -617,7 +600,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
           // A filter that the user edited stays in the top bar, as the user's own filter
           releaseManagedServiceFilter(filtersVariable, label);
         } else if (!isApplied && apply) {
-          setManagedServiceFilter(filtersVariable, label, values, this.getDataSource());
+          setManagedServiceFilter(filtersVariable, label, values);
           isApplied = true;
         }
 
@@ -648,7 +631,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
     if (filtersVariable) {
       this.writing = true;
       try {
-        setManagedServiceFilter(filtersVariable, label, values, this.getDataSource());
+        setManagedServiceFilter(filtersVariable, label, values);
       } finally {
         this.writing = false;
       }

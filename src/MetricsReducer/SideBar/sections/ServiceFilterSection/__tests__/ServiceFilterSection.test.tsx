@@ -451,7 +451,7 @@ describe('ServiceFilterSection', () => {
             key: 'job',
             operator: '=~',
             value: 'shop/cart',
-            meta: { source: SERVICE_FILTER_SOURCE, dataSource: 'ds1' },
+            meta: { source: SERVICE_FILTER_SOURCE },
           },
         ]);
         expect(result.section.state.active).toBe(true);
@@ -761,7 +761,7 @@ describe('ServiceFilterSection', () => {
         });
       });
 
-      it('drops its list and selection when the data source changes', async () => {
+      it('fetches its list again and keeps the selection when the data source changes', async () => {
         const result = setup();
         await openSection(result);
         fireEvent.click(screen.getByLabelText('cart'));
@@ -771,9 +771,13 @@ describe('ServiceFilterSection', () => {
           result.dataSourceVariable.setState({ value: 'ds2' });
         });
 
-        expect(result.section.state.selected.job).toEqual([]);
-        expect(result.section.state.kgServices).toEqual([]);
-        expect(screen.queryByLabelText('cart')).not.toBeInTheDocument();
+        expect(result.section.state.selected.job).toEqual(['shop/cart']);
+        expect(
+          await screen.findByText(
+            'The Knowledge Graph lists no services for this data source, so services are read from the job label'
+          )
+        ).toBeInTheDocument();
+        expect(mockFetchKgServices).toHaveBeenCalledTimes(2);
       });
     });
 
@@ -1333,7 +1337,7 @@ describe('ServiceFilterSection', () => {
           key: 'job',
           operator: '=~',
           value: 'shop/cart|prometheus',
-          meta: { source: SERVICE_FILTER_SOURCE, dataSource: 'ds1' },
+          meta: { source: SERVICE_FILTER_SOURCE },
         },
       ]);
       expect(section.state.active).toBe(true);
@@ -1467,7 +1471,7 @@ describe('ServiceFilterSection', () => {
             key: 'job',
             operator: '=~',
             value: 'shop/cart|prod/checkout',
-            meta: { source: SERVICE_FILTER_SOURCE, dataSource: 'ds1' },
+            meta: { source: SERVICE_FILTER_SOURCE },
           },
         ]);
         expect(section.state.selected).toEqual({ job: ['shop/cart', 'prod/checkout'] });
@@ -1487,7 +1491,7 @@ describe('ServiceFilterSection', () => {
         const { filtersVariable } = setup([restored], restoreSelection);
 
         expect(filtersVariable.state.filters.filter((f) => f.key === 'job')).toEqual([
-          { ...restored, meta: { source: SERVICE_FILTER_SOURCE, dataSource: 'ds1' } },
+          { ...restored, meta: { source: SERVICE_FILTER_SOURCE } },
         ]);
       });
 
@@ -1508,7 +1512,7 @@ describe('ServiceFilterSection', () => {
             key: 'job',
             operator: '=~',
             value: 'shop/cart|prod/checkout',
-            meta: { source: SERVICE_FILTER_SOURCE, dataSource: 'ds1' },
+            meta: { source: SERVICE_FILTER_SOURCE },
           },
         ]);
       });
@@ -1516,11 +1520,11 @@ describe('ServiceFilterSection', () => {
 
     describe('a section built again when the user comes back from a metric', () => {
       // Scenes gives the new section no URL state, while the top filters keep the filter of the replaced section
-      const managed = (value: string, dataSource = 'ds1'): AdHocFilterWithLabels => ({
+      const managed = (value: string): AdHocFilterWithLabels => ({
         key: 'job',
         operator: '=~',
         value,
-        meta: { source: SERVICE_FILTER_SOURCE, dataSource },
+        meta: { source: SERVICE_FILTER_SOURCE },
       });
 
       it('takes back the filter that the URL kept, and tells the sidebar button', () => {
@@ -1570,13 +1574,18 @@ describe('ServiceFilterSection', () => {
         expect(filtersVariable.state.filters).toEqual([{ key: 'job', operator: '=~', value: 'shop/other' }]);
       });
 
-      it('removes a filter of the data source that the user left meanwhile', () => {
-        const { section, filtersVariable } = setup([managed('shop/cart', 'ds2')], undefined, {
+      it('keeps the filter that it took back when the data source changes, like the other filters', () => {
+        const { section, filtersVariable, dataSourceVariable } = setup([managed('shop/cart')], undefined, {
           urlSelection: ['shop/cart'],
         });
 
-        expect(section.state.selected.job).toEqual([]);
-        expect(filtersVariable.state.filters).toEqual([]);
+        expect(section.state.selected.job).toEqual(['shop/cart']);
+        act(() => {
+          dataSourceVariable.setState({ value: 'ds2' });
+        });
+
+        expect(section.state.selected.job).toEqual(['shop/cart']);
+        expect(managedFilters(filtersVariable.state.filters)).toMatchObject([{ key: 'job', value: 'shop/cart' }]);
       });
 
       it('lets go of a managed filter that has no selection in the URL, so that it shows as a filter of the user', () => {
@@ -1879,11 +1888,13 @@ describe('ServiceFilterSection', () => {
       expect(section.state.selected.job).toEqual(['shop/cart', 'prod/checkout']);
     });
 
-    it('drops the selection, the managed filter and the list when the data source changes', async () => {
+    it('keeps the selection and its filter, like the other filters, and fetches the list again when the data source changes', async () => {
       const typedByUser: AdHocFilterWithLabels = { key: 'instance', operator: '=', value: 'host-1' };
-      const { section, filtersVariable, dataSourceVariable } = setup([typedByUser]);
+      const { section, filtersVariable, dataSourceVariable, onValueChanged } = setup([typedByUser]);
       render(<section.Component model={section} />);
       fireEvent.click(await screen.findByLabelText('cart'));
+      const filtersBefore = filtersVariable.state.filters;
+      onValueChanged.mockClear();
       mockLabelValues({ job: ['other/other-ds-service'] });
       mockFetchLabelValues.mockClear();
 
@@ -1891,9 +1902,29 @@ describe('ServiceFilterSection', () => {
         dataSourceVariable.setState({ value: 'ds2' });
       });
 
-      expect(section.state.selected).toEqual({ job: [] });
-      expect(section.state.active).toBe(false);
-      expect(filtersVariable.state.filters).toEqual([typedByUser]);
+      expect(section.state.selected).toEqual({ job: ['shop/cart'] });
+      expect(section.state.active).toBe(true);
+      expect(filtersVariable.state.filters).toBe(filtersBefore);
+      expect(onValueChanged).not.toHaveBeenCalled();
+      expect(await screen.findByLabelText('other-ds-service')).toBeInTheDocument();
+      expect(mockFetchLabelValues).toHaveBeenCalledTimes(1);
+      // The selected job that the new data source does not have stays visible, so that the user can remove it
+      expect(screen.getByText('Selected jobs not in this list (1)')).toBeInTheDocument();
+      expect(screen.getByLabelText('shop/cart')).toBeChecked();
+    });
+
+    it('shows the list of the new data source when a section that was closed during the change opens', async () => {
+      const result = setup();
+      const { unmount } = render(<result.section.Component model={result.section} />);
+      await screen.findByLabelText('cart');
+      unmount();
+      mockLabelValues({ job: ['other/other-ds-service'] });
+
+      act(() => {
+        result.dataSourceVariable.setState({ value: 'ds2' });
+      });
+      render(<result.section.Component model={result.section} />);
+
       expect(await screen.findByLabelText('other-ds-service')).toBeInTheDocument();
       expect(screen.queryByLabelText('cart')).not.toBeInTheDocument();
     });
@@ -1917,7 +1948,7 @@ describe('ServiceFilterSection', () => {
       }
     );
 
-    it('clears the selection when the data source changes after it resolved', () => {
+    it('keeps the selection when the data source changes after it resolved', () => {
       const { section, dataSourceVariable } = setup();
       dataSourceVariable.setState({ value: '' });
       dataSourceVariable.setState({ value: 'ds1' });
@@ -1927,7 +1958,7 @@ describe('ServiceFilterSection', () => {
         dataSourceVariable.setState({ value: 'ds2' });
       });
 
-      expect(section.state.selected.job).toEqual([]);
+      expect(section.state.selected.job).toEqual(['shop/cart']);
     });
   });
 });

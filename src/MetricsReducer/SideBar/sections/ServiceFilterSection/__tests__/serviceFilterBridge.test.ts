@@ -107,27 +107,20 @@ describe('setManagedServiceFilter', () => {
   });
 });
 
-describe('the data source of the managed filter', () => {
-  test('is kept on the filter, and the filter is written again when it changes', () => {
-    const variable = createVariable();
+describe('getManagedServiceFilter', () => {
+  test('finds the filter that the sidebar wrote', () => {
+    const variable = createVariable([userFilter]);
+    setManagedServiceFilter(variable, JOB_LABEL, ['cart']);
 
-    setManagedServiceFilter(variable, JOB_LABEL, ['cart'], 'ds1');
-    expect(variable.state.filters[0].meta).toEqual({ source: SERVICE_FILTER_SOURCE, dataSource: 'ds1' });
-    expect(getManagedServiceFilter(variable, JOB_LABEL)?.dataSource).toBe('ds1');
-
-    setManagedServiceFilter(variable, JOB_LABEL, ['cart'], 'ds2');
-    expect(getManagedServiceFilter(variable, JOB_LABEL)?.dataSource).toBe('ds2');
+    expect(getManagedServiceFilter(variable, JOB_LABEL)).toEqual({
+      key: 'job',
+      operator: '=~',
+      value: 'cart',
+      meta: { source: SERVICE_FILTER_SOURCE },
+    });
   });
 
-  test('is kept on an adopted filter', () => {
-    const variable = createVariable([{ key: 'job', operator: '=~', value: 'cart' }]);
-
-    adoptServiceFilter(variable, JOB_LABEL, ['cart'], 'ds1');
-
-    expect(getManagedServiceFilter(variable, JOB_LABEL)?.dataSource).toBe('ds1');
-  });
-
-  test('getManagedServiceFilter finds no filter that the user typed', () => {
+  test('finds no filter that the user typed', () => {
     const variable = createVariable([{ key: 'job', operator: '=~', value: 'cart' }]);
 
     expect(getManagedServiceFilter(variable, JOB_LABEL)).toBeUndefined();
@@ -317,7 +310,7 @@ describe('adoptServiceFilter', () => {
 
       expect(adoptServiceFilter(variable, JOB_LABEL, ['cart'])).toBe(true);
 
-      expect(getManagedServiceFilter(variable, JOB_LABEL)?.filter.value).toBe('cart');
+      expect(getManagedServiceFilter(variable, JOB_LABEL)?.value).toBe('cart');
       expect(variable.state.filters[1]).toEqual({ key: 'job', operator: '=~', value: 'edited' });
     });
 

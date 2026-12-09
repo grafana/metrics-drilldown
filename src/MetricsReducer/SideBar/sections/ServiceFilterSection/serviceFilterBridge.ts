@@ -8,10 +8,9 @@ import { buildServiceFilter } from './serviceMatchers';
  */
 export const SERVICE_FILTER_SOURCE = 'sidebar-service';
 
-/** What the sidebar keeps on its filter: the marker, and the data source that the selected services belong to */
+/** What the sidebar keeps on its filter */
 export interface ManagedFilterMeta {
   source: typeof SERVICE_FILTER_SOURCE;
-  dataSource?: string;
 }
 
 function getMeta(filter: AdHocFilterWithLabels): Partial<ManagedFilterMeta> | undefined {
@@ -31,18 +30,16 @@ function withoutMarker(filter: AdHocFilterWithLabels): AdHocFilterWithLabels {
   return released;
 }
 
-function buildMeta(dataSource: string | undefined): ManagedFilterMeta {
-  return dataSource ? { source: SERVICE_FILTER_SOURCE, dataSource } : { source: SERVICE_FILTER_SOURCE };
+function buildMeta(): ManagedFilterMeta {
+  return { source: SERVICE_FILTER_SOURCE };
 }
 
 /**
- * Returns the managed filter of the given key, with the data source that it was written for. The marker lives only in
- * memory, so after a reload no filter is managed until the sidebar adopts it again.
+ * Returns the managed filter of the given key. The marker lives only in memory, so after a reload no filter is managed
+ * until the sidebar adopts it again.
  */
 export function getManagedServiceFilter(variable: AdHocFiltersVariable, key: string) {
-  const filter = variable.state.filters.find((f) => isManagedFilter(f, key));
-
-  return filter ? { filter, dataSource: getMeta(filter)?.dataSource } : undefined;
+  return variable.state.filters.find((f) => isManagedFilter(f, key));
 }
 
 /**
@@ -58,12 +55,7 @@ export function getFiltersWithoutManagedFilter(filters: AdHocFilterWithLabels[],
  * same key. An empty selection removes the managed filter. Filters that the sidebar did not write are never changed.
  * The variable is left untouched when the filter would not change, so that no query is refetched for nothing.
  */
-export function setManagedServiceFilter(
-  variable: AdHocFiltersVariable,
-  key: string,
-  values: string[],
-  dataSource?: string
-) {
+export function setManagedServiceFilter(variable: AdHocFiltersVariable, key: string, values: string[]) {
   const { filters } = variable.state;
   const built = buildServiceFilter(key, values);
   const index = filters.findIndex((filter) => isManagedFilter(filter, key));
@@ -75,7 +67,7 @@ export function setManagedServiceFilter(
     return;
   }
 
-  const managedFilter: AdHocFilterWithLabels = { ...built, meta: buildMeta(dataSource) };
+  const managedFilter: AdHocFilterWithLabels = { ...built, meta: buildMeta() };
 
   if (index === -1) {
     variable.setState({ filters: [...filters, managedFilter] });
@@ -84,11 +76,7 @@ export function setManagedServiceFilter(
 
   const current = filters[index];
 
-  if (
-    current.operator === managedFilter.operator &&
-    current.value === managedFilter.value &&
-    getMeta(current)?.dataSource === dataSource
-  ) {
+  if (current.operator === managedFilter.operator && current.value === managedFilter.value) {
     return;
   }
 
@@ -142,7 +130,7 @@ export function isServiceSelectionApplied(variable: AdHocFiltersVariable, key: s
  * the sidebar manages only the filter of its selection and clearing the selection never deletes the user's filter.
  * Returns true when the selection is applied by a managed filter after the call.
  */
-export function adoptServiceFilter(variable: AdHocFiltersVariable, key: string, values: string[], dataSource?: string) {
+export function adoptServiceFilter(variable: AdHocFiltersVariable, key: string, values: string[]) {
   const built = buildServiceFilter(key, values);
 
   if (!built) {
@@ -171,7 +159,7 @@ export function adoptServiceFilter(variable: AdHocFiltersVariable, key: string, 
   variable.setState({
     filters: filters.map((filter, i) => {
       if (i === index) {
-        return managedIndex !== -1 ? filter : { ...filter, meta: buildMeta(dataSource) };
+        return managedIndex !== -1 ? filter : { ...filter, meta: buildMeta() };
       }
 
       return isManagedFilter(filter, key) ? withoutMarker(filter) : filter;
