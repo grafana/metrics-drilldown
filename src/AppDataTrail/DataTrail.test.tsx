@@ -7,6 +7,7 @@ import { Router } from 'react-router-dom';
 import { of } from 'rxjs';
 
 import { LabelsDataSource } from 'MetricsReducer/labels/LabelsDataSource';
+import { recordMetricVisit } from 'MetricsReducer/list-controls/JevSort/personalization';
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { MetricsReducer } from 'MetricsReducer/MetricsReducer';
 import { type PanelDataRequestPayload } from 'shared/GmdVizPanel/components/addToDashboard/addToDashboard';
@@ -16,12 +17,17 @@ import { PREF_KEYS } from 'shared/user-preferences/pref-keys';
 import { userStorage } from 'shared/user-preferences/userStorage';
 
 import { MetricScene } from '../MetricScene/MetricScene';
-import { MetricSelectedEvent, VAR_FILTERS } from '../shared/shared';
+import { MetricSelectedEvent, VAR_DATASOURCE, VAR_FILTERS } from '../shared/shared';
 import { activateFullSceneTree } from '../shared/utils/utils.testing';
 import { isAdHocFiltersVariable } from '../shared/utils/utils.variables';
 import { DataSourceType, MockDataSourceSrv } from '../test/mocks/datasource';
 import { DataTrail } from './DataTrail';
 import { MetricsDrilldownDataSourceVariable } from './MetricsDrilldownDataSourceVariable';
+
+jest.mock('MetricsReducer/list-controls/JevSort/personalization', () => ({
+  ...jest.requireActual('MetricsReducer/list-controls/JevSort/personalization'),
+  recordMetricVisit: jest.fn(),
+}));
 
 function getFilterVar(trail: DataTrail) {
   const variable = sceneGraph.lookupVariable(VAR_FILTERS, trail);
@@ -85,6 +91,13 @@ describe('DataTrail', () => {
       it('should switch scene to MetricScene', () => {
         expect(trail.state.metric).toBe('metric_bucket');
         expect(trail.state.topScene).toBeInstanceOf(MetricScene);
+      });
+
+      it('records a metric visit with the resolved datasource on selection', () => {
+        expect(recordMetricVisit).toHaveBeenCalledWith(
+          sceneGraph.lookupVariable(VAR_DATASOURCE, trail)?.getValue(),
+          'metric_bucket'
+        );
       });
 
       it('should sync state with url', () => {
@@ -222,9 +235,7 @@ describe('DataTrail - URL serialization of KG overrides', () => {
     it('parses a single metricType and creates sourceMetrics override', () => {
       trail.updateFromUrl({ metric: 'my_rule', metricType: 'counter-my_rule' });
 
-      expect(trail.state.sourceMetrics).toEqual([
-        { metricName: 'my_rule', labels: [], metricType: 'counter' },
-      ]);
+      expect(trail.state.sourceMetrics).toEqual([{ metricName: 'my_rule', labels: [], metricType: 'counter' }]);
     });
 
     it('parses multiple metricType entries', () => {
@@ -266,9 +277,7 @@ describe('DataTrail - URL serialization of KG overrides', () => {
     it('ignores invalid metricType values', () => {
       trail.updateFromUrl({ metric: 'my_rule', metricType: 'invalid-my_rule' });
 
-      expect(trail.state.sourceMetrics).toEqual([
-        { metricName: 'my_rule', labels: [] },
-      ]);
+      expect(trail.state.sourceMetrics).toEqual([{ metricName: 'my_rule', labels: [] }]);
     });
 
     it('skips URL values in embedded mode', () => {
@@ -348,7 +357,9 @@ describe('DataTrail - URL serialization of KG overrides', () => {
 
       sceneUtils.syncStateFromSearchParams(
         trail,
-        new URLSearchParams('metric=metric_a&customFunction=max_over_time-metric_a&customFunction=min_over_time-metric_b')
+        new URLSearchParams(
+          'metric=metric_a&customFunction=max_over_time-metric_a&customFunction=min_over_time-metric_b'
+        )
       );
 
       expect(trail.state.sourceMetrics).toEqual([

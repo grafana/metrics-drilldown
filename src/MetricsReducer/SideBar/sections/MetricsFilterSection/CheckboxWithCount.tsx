@@ -8,30 +8,34 @@ export const CheckboxWithCount = ({
   count,
   checked,
   onChange,
+  disabled,
+  title,
   icon,
 }: {
   label: string;
   count: number;
   checked: boolean;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  disabled?: boolean;
+  title?: string;
   icon?: React.ReactNode;
 }) => {
   const styles = useStyles2(getStyles);
   const checkboxId = useId();
 
   return (
-    <div className={styles.checkboxWrapper} title={label}>
+    <div className={styles.checkboxWrapper} title={title ?? label}>
       {icon ? (
         // The checkbox label only takes text, so with an icon the label is rendered here, after the checkbox
         <>
-          <Checkbox id={checkboxId} checked={checked} onChange={onChange} />
+          <Checkbox id={checkboxId} checked={checked} onChange={onChange} disabled={disabled} />
           <label htmlFor={checkboxId} className={styles.iconLabel}>
             {icon}
             <span>{label}</span>
           </label>
         </>
       ) : (
-        <Checkbox label={label} checked={checked} onChange={onChange} />
+        <Checkbox label={label} checked={checked} onChange={onChange} disabled={disabled} />
       )}
       <span className={styles.count}>({count})</span>
     </div>

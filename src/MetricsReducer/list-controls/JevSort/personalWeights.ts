@@ -1,0 +1,3 @@
+export const MAX_HISTORY_BOOST = 0.1;
+export const BOOKMARK_BOOST = 0.1;
+export const MAX_PERSONAL_BOOST = MAX_HISTORY_BOOST + BOOKMARK_BOOST;
