@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Nessuna query salvata da caricare",
-        "button-tooltip": "Carica query salvata",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Nessuna query salvata da visualizzare.",
         "load-error": "Questa query contiene espressioni che non possono essere rappresentate in Metrics Drilldown. Sono supportati solo selettori di metriche{label} semplici.",
         "load-type-error": "Seleziona una query Prometheus.",
-        "modal-title": "Carica una query salvata in precedenza",
+        "modal-title": "",
         "remove": "Rimuovi",
-        "saved-query-button-tooltip": "Carica query salvata",
+        "saved-query-button-tooltip": "",
         "select": "Seleziona"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "È presente una query salvata in precedenza con la stessa espressione: {{title}}"
         },
         "button-tooltip": "Salva query",
-        "button-tooltip-saved-queries": "Salva in Query salvate",
+        "button-tooltip-saved-queries": "",
         "cancel": "Annulla",
         "description": "Descrizione",
         "error": "Errore imprevisto durante il salvataggio di questa query.",
         "modal-alert": "Le query salvate vengono archiviate localmente nel browser e saranno disponibili solo su questo dispositivo.",
-        "modal-title": "Salva query corrente",
+        "modal-title": "",
         "save": "Salva",
         "success": "Query salvata correttamente.",
         "title": "Titolo"

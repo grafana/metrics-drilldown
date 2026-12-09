@@ -255,14 +255,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Нет сохраненных запросов для загрузки",
-        "button-tooltip": "Загрузить сохраненный запрос",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Нет сохраненных запросов для отображения.",
         "load-error": "Этот запрос содержит выражения, которые невозможно представить в Metrics Drilldown. Поддерживаются только простые селекторы метрик {label}.",
         "load-type-error": "Выберите запрос Prometheus.",
-        "modal-title": "Загрузить ранее сохраненный запрос",
+        "modal-title": "",
         "remove": "Удалить",
-        "saved-query-button-tooltip": "Загрузить сохраненный запрос",
+        "saved-query-button-tooltip": "",
         "select": "Выбрать"
       },
       "save-query": {
@@ -270,12 +270,12 @@
           "alert": "Ранее был сохранен запрос с таким же выражением: {{title}}"
         },
         "button-tooltip": "Сохранить запрос",
-        "button-tooltip-saved-queries": "Сохранить в сохраненных запросах",
+        "button-tooltip-saved-queries": "",
         "cancel": "Отмена",
         "description": "Описание",
         "error": "Непредвиденная ошибка при сохранении этого запроса.",
         "modal-alert": "Сохраненные запросы хранятся локально в вашем браузере и будут доступны только на этом устройстве.",
-        "modal-title": "Сохраните текущий запрос",
+        "modal-title": "",
         "save": "Сохранить",
         "success": "Запрос сохранен.",
         "title": "Заголовок"
