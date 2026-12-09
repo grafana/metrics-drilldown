@@ -4,18 +4,12 @@ import {
 } from '@grafana/runtime';
 import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents } from '@openfeature/web-sdk';
 
-import { evaluateFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './openFeature';
+import { evaluateFeatureFlag, getHostFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './openFeature';
 
 jest.mock('@grafana/runtime', () => {
   const actual = jest.requireActual('@grafana/runtime');
   return {
     ...actual,
-    config: {
-      ...actual.config,
-      namespace: 'test-namespace',
-      openFeatureContext: {},
-      featureToggles: {},
-    },
     createOpenFeatureLocalStorageProvider: jest.fn(),
     createOpenFeatureOFREPWebProvider: jest.fn(),
   };
@@ -126,6 +120,25 @@ describe('evaluateFeatureFlag', () => {
 
 });
 
+describe('getHostFeatureFlag', () => {
+  it.each([
+    ['enableScopesInMetricsExplore', false],
+    ['scopeFilters', false],
+    ['queryLibrary', false],
+    ['feedbackButton', true],
+  ] as const)('evaluates %s synchronously with fallback %s', (flag, fallback) => {
+    // Use the actual SDK client without a provider to exercise missing-flag behavior.
+    const client = jest.requireActual('@openfeature/web-sdk').OpenFeature.getClient(OPEN_FEATURE_DOMAIN);
+    (OpenFeature.getClient as jest.Mock).mockReturnValue(client);
+    expect(getHostFeatureFlag(flag)).toBe(fallback);
+    expect(OpenFeature.getClient).toHaveBeenCalledWith(OPEN_FEATURE_DOMAIN);
+    const getBooleanValue = jest.fn().mockReturnValue(!fallback);
+    (OpenFeature.getClient as jest.Mock).mockReturnValue({ getBooleanValue });
+    expect(getHostFeatureFlag(flag)).toBe(!fallback);
+    expect(getBooleanValue).toHaveBeenCalledWith(flag, fallback);
+  });
+});
+
 describe('initOpenFeatureProvider', () => {
   const localStorageProvider = { name: 'local-storage-provider' };
   const ofrepProvider = { name: 'ofrep-provider' };
@@ -150,6 +163,11 @@ describe('initOpenFeatureProvider', () => {
     expect(OpenFeature.setProviderAndWait).toHaveBeenCalledWith(OPEN_FEATURE_DOMAIN, {
       providers: [{ provider: localStorageProvider }, { provider: ofrepProvider }],
     });
+  });
+
+  it('allows startup to complete when provider initialization fails', async () => {
+    (OpenFeature.setProviderAndWait as jest.Mock).mockRejectedValueOnce(new Error('unavailable'));
+    await expect(initOpenFeatureProvider()).resolves.toBeUndefined();
   });
 
   it('does not initialize when a provider is already registered for the domain', async () => {

@@ -218,7 +218,7 @@ export function getExperimentPayloads<E extends keyof Interactions, P extends In
 
   // Enrich all sidebar-related events (e.g., metrics_sidebar_toggled, sidebar_rules_filter_selected)
   if (event.includes('sidebar')) {
-    Object.assign(payloads, getTrackedFlagPayload('experiment_default_open_sidebar', true));
+    Object.assign(payloads, getTrackedFlagPayload('experiment_default_open_sidebar'));
   }
 
   // Enrich assistant events to measure impact of the assistant quick search experiment
@@ -228,7 +228,7 @@ export function getExperimentPayloads<E extends keyof Interactions, P extends In
     event === 'app_initialized' ||
     event === 'metric_selected'
   ) {
-    Object.assign(payloads, getTrackedFlagPayload('experiment_grafana_assistant_quick_search_tab_test', true));
+    Object.assign(payloads, getTrackedFlagPayload('experiment_grafana_assistant_quick_search_tab_test'));
   }
 
   // Enrich events with the sort-by-firing-alerts experiment cohort so Odin can correlate KPIs and cohort in a
@@ -250,7 +250,7 @@ export function getExperimentPayloads<E extends keyof Interactions, P extends In
     event === 'firing_alert_metrics_fetched' ||
     isFiringAlertsSortSelected
   ) {
-    Object.assign(payloads, getTrackedFlagPayload('experiment_sort_by_firing_alerts', true));
+    Object.assign(payloads, getTrackedFlagPayload('experiment_sort_by_firing_alerts'));
   }
 
   return payloads;

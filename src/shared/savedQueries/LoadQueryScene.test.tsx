@@ -146,6 +146,15 @@ describe('LoadQueryScene', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  test.each([true, false])('hides local load when the library component is missing (loading=%s)', async (isLoading) => {
+    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading });
+    const scene = new LoadQueryScene();
+    render(<scene.Component model={scene} />);
+    await waitFor(() => expect(getDataSourceInstanceSettingsMock).toHaveBeenCalled());
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   test('Uses the exposed component if available', async () => {
     const component = () => <div>Exposed component</div>;
     jest.mocked(isQueryLibrarySupported).mockReturnValue(true);

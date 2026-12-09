@@ -347,7 +347,6 @@
       "commit-sha": "Commit SHA: {{sha}}",
       "contribute": "Contribute",
       "documentation": "Documentation",
-      "grafana-version": "Grafana {{edition}} ({{env}})",
       "report-issue": "Report an issue"
     }
   },
