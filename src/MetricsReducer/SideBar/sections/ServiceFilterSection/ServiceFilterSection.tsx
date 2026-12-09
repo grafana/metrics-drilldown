@@ -506,6 +506,7 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
    * With `apply`, a selection that has no filter and never had one (e.g. it comes from a URL that carries the
    * selection but not the filter) gets its managed filter written, so that the checked rows filter the metrics.
    * It is only safe once the URL state of the top filters is restored. Before that, the restore would remove the filter.
+   * A label with no selection has its managed filter removed. Filters that the section does not manage stay.
    */
   private reconcile({ apply = false }: { apply?: boolean } = {}) {
     const filtersVariable = this.getFiltersVariable();
@@ -523,6 +524,9 @@ export class ServiceFilterSection extends SceneObjectBase<ServiceFilterSectionSt
         const values = selected[label];
 
         if (!values.length) {
+          // No selection keeps no filter. Browser back to an entry without the selection must remove it, and Scenes
+          // leaves the filters as they are when that entry has no filters in its URL.
+          removeManagedServiceFilter(filtersVariable, label);
           this.applied[label] = false;
           continue;
         }

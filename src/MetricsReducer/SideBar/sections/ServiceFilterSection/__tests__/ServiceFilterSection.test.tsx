@@ -1633,6 +1633,66 @@ describe('ServiceFilterSection', () => {
       expect(section.state.selected.job).toEqual([]);
     });
 
+    describe('a URL that clears the selection, as browser back to an entry from before the selection', () => {
+      const manual: AdHocFilterWithLabels = { key: 'job', operator: '=', value: 'prometheus' };
+      const unrelated: AdHocFilterWithLabels = { key: 'instance', operator: '=', value: 'host-1' };
+
+      it('removes the managed filter when the entry has neither the selection nor the filters, and keeps the other filters', () => {
+        const { section, scene, filtersVariable } = setup([unrelated, manual, restored]);
+        section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
+        expect(managedFilters(filtersVariable.state.filters)).toHaveLength(1);
+
+        sceneUtils.syncStateFromSearchParams(scene, new URLSearchParams(''));
+
+        expect(section.state.selected.job).toEqual([]);
+        expect(filtersVariable.state.filters).toEqual([unrelated, manual]);
+      });
+
+      it('removes the managed filter when the URL holds an empty value', () => {
+        const { section, filtersVariable } = setup([unrelated, restored]);
+        section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
+
+        section.updateFromUrl({ [JOB_URL_KEY]: '' });
+
+        expect(filtersVariable.state.filters).toEqual([unrelated]);
+      });
+
+      it('ends with the filters of the entry when they are restored after the selection', () => {
+        const { section, filtersVariable } = setup([unrelated, restored]);
+        section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
+
+        section.updateFromUrl({ [JOB_URL_KEY]: null });
+        filtersVariable.setState({ filters: [unrelated] });
+
+        expect(section.state.selected.job).toEqual([]);
+        expect(filtersVariable.state.filters).toEqual([unrelated]);
+      });
+
+      it('ends with the filters of the entry when they are restored before the selection', () => {
+        const { section, filtersVariable } = setup([unrelated, restored]);
+        section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
+
+        filtersVariable.setState({ filters: [unrelated] });
+        section.updateFromUrl({ [JOB_URL_KEY]: null });
+
+        expect(section.state.selected.job).toEqual([]);
+        expect(filtersVariable.state.filters).toEqual([unrelated]);
+      });
+
+      it('keeps a filter that the section let go of', () => {
+        const { section, filtersVariable } = setup([restored]);
+        section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
+        const edited = { ...filtersVariable.state.filters[0], value: 'shop/cart' };
+
+        // Editing the managed filter in the top bar drops the selection and leaves the filter to the user
+        filtersVariable.setState({ filters: [edited] });
+        section.updateFromUrl({ [JOB_URL_KEY]: null });
+
+        expect(managedFilters(filtersVariable.state.filters)).toHaveLength(0);
+        expect(filtersVariable.state.filters).toEqual([{ key: 'job', operator: '=~', value: 'shop/cart' }]);
+      });
+    });
+
     it('stops reconciling once it is stopped', () => {
       const { section, filtersVariable, stopWatching } = setup([restored]);
       section.updateFromUrl({ [JOB_URL_KEY]: RESTORED_URL_VALUE });
