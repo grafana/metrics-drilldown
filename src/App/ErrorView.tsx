@@ -87,11 +87,6 @@ function getStyles(theme: GrafanaTheme2) {
         paddingLeft: theme.spacing(1.5),
       }),
 
-      '& button:focus': css({
-        outline: 'none',
-        boxShadow: 'none',
-      }),
-
       '& button > svg': css({
         marginLeft: theme.spacing(-2),
         marginRight: theme.spacing(0.5),
