@@ -18,17 +18,30 @@ export function buildTracesDrilldownExemplarUrl(tempoDatasourceUid: string): str
   return `${TRACES_DRILLDOWN_EXPLORE_PATH}?var-ds=${encodeURIComponent(tempoDatasourceUid)}&traceId=\${__value.raw}&from=\${__from}&to=\${__to}`;
 }
 
-// The Prometheus datasource attaches the "Query with <Tempo>" link to the trace ID field, and the name of that
-// field is set in the datasource configuration. The link is the reliable marker for that field and carries the
-// Tempo data source uid. Other destinations (Jaeger, Zipkin, external URL) are left alone.
-function getTempoDatasourceUid(field: Field): string | undefined {
+type TempoDatasource = { uid: string; name: string };
+
+// For each exemplar row that points at a Tempo data source, the Prometheus datasource attaches a "Query with <Tempo>"
+// link to the trace ID field, and the name of that field is set in the datasource configuration. Those links mark the
+// field and carry the Tempo data source uids, in the order of the rows. Rows for Jaeger, Zipkin or an external URL are
+// left alone, and several rows for the same Tempo data source count once.
+function getTempoDatasources(field: Field): TempoDatasource[] {
+  const checkedUids = new Set<string>();
+  const tempoDatasources: TempoDatasource[] = [];
+
   for (const link of field.config.links ?? []) {
     const uid = link.internal?.datasourceUid;
-    if (uid && getDataSourceSrv().getInstanceSettings(uid)?.type === TEMPO_DATASOURCE_TYPE) {
-      return uid;
+    if (!uid || checkedUids.has(uid)) {
+      continue;
+    }
+    checkedUids.add(uid);
+
+    const settings = getDataSourceSrv().getInstanceSettings(uid);
+    if (settings?.type === TEMPO_DATASOURCE_TYPE) {
+      tempoDatasources.push({ uid, name: settings.name || uid });
     }
   }
-  return undefined;
+
+  return tempoDatasources;
 }
 
 function addLinkToFrame(frame: DataFrame): DataFrame {
@@ -39,27 +52,37 @@ function addLinkToFrame(frame: DataFrame): DataFrame {
   let changed = false;
 
   const fields = frame.fields.map((field) => {
-    const tempoDatasourceUid = getTempoDatasourceUid(field);
-    if (!tempoDatasourceUid) {
+    const tempoDatasources = getTempoDatasources(field);
+    if (!tempoDatasources.length) {
       return field;
     }
 
-    const url = buildTracesDrilldownExemplarUrl(tempoDatasourceUid);
     const links = field.config.links ?? [];
+    const hasSeveralTempoDatasources = tempoDatasources.length > 1;
 
-    // The same frames can pass through again (for example when the transformer re-runs), so the link is added once
-    if (links.some((link) => link.url === url)) {
+    const newLinks = tempoDatasources
+      .map(({ uid, name }) => ({ url: buildTracesDrilldownExemplarUrl(uid), name }))
+      // The same frames can pass through again (for example when the transformer re-runs), so each link is added once
+      .filter(({ url }) => !links.some((link) => link.url === url))
+      .map(({ url, name }): DataLink => ({
+        // The title names the data source only when it has to tell several links apart, like "Query with <Tempo>"
+        title: hasSeveralTempoDatasources
+          ? t(
+              'gmd-viz-panel.exemplars.open-in-traces-drilldown-with-data-source',
+              'Open in Traces Drilldown with {{datasourceName}}',
+              { datasourceName: name }
+            )
+          : t('gmd-viz-panel.exemplars.open-in-traces-drilldown', 'Open in Traces Drilldown'),
+        url,
+        targetBlank: true,
+      }));
+
+    if (!newLinks.length) {
       return field;
     }
-
-    const link: DataLink = {
-      title: t('gmd-viz-panel.exemplars.open-in-traces-drilldown', 'Open in Traces Drilldown'),
-      url,
-      targetBlank: true,
-    };
 
     changed = true;
-    return { ...field, config: { ...field.config, links: [...links, link] } };
+    return { ...field, config: { ...field.config, links: [...links, ...newLinks] } };
   });
 
   return changed ? { ...frame, fields } : frame;

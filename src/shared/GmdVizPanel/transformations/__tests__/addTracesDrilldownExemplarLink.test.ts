@@ -18,6 +18,12 @@ jest.mock('@grafana/runtime', () => ({
 
 const TEMPO_UID = 'tempo-uid';
 
+const DATASOURCE_SETTINGS: Record<string, { type: string; name: string }> = {
+  'tempo-a': { type: 'tempo', name: 'Tempo A' },
+  'tempo-b': { type: 'tempo', name: 'Tempo B' },
+  'jaeger-1': { type: 'jaeger', name: 'Jaeger 1' },
+};
+
 // Same shape as the link the Prometheus datasource attaches to the trace ID field
 function makeExploreLink(datasourceUid: string, title = 'Query with Tempo'): DataLink {
   return {
@@ -65,7 +71,10 @@ describe('addTracesDrilldownExemplarLink', () => {
     mockIsAppPluginInstalled.mockReset();
     mockIsAppPluginInstalled.mockResolvedValue(true);
     mockGetInstanceSettings.mockReset();
-    mockGetInstanceSettings.mockImplementation((uid: string) => ({ uid, type: 'tempo' }));
+    mockGetInstanceSettings.mockImplementation((uid: string) => ({
+      uid,
+      ...(DATASOURCE_SETTINGS[uid] ?? { type: 'tempo', name: uid }),
+    }));
   });
 
   it('runs on the annotations topic, where the Prometheus datasource puts exemplar frames', () => {
@@ -136,16 +145,75 @@ describe('addTracesDrilldownExemplarLink', () => {
       expect(getLinks(frame)).toHaveLength(1);
     });
 
-    it('links to the first Tempo data source when several destinations share the field', async () => {
-      const frame = makeExemplarFrame({
-        links: [makeExploreLink('tempo-a', 'Query with Tempo A'), makeExploreLink('tempo-b', 'Query with Tempo B')],
+    describe('when several Tempo data sources share the field', () => {
+      const exploreA = makeExploreLink('tempo-a', 'Query with Tempo A');
+      const exploreB = makeExploreLink('tempo-b', 'Query with Tempo B');
+
+      it('adds one link per Tempo data source, after the existing links, in their order', async () => {
+        const [result] = await run([makeExemplarFrame({ links: [exploreA, exploreB] })]);
+
+        const links = getLinks(result);
+        expect(links).toHaveLength(4);
+        expect(links[0]).toEqual(exploreA);
+        expect(links[1]).toEqual(exploreB);
+        expect(links[2]).toEqual({
+          title: 'Open in Traces Drilldown with Tempo A',
+          url: buildTracesDrilldownExemplarUrl('tempo-a'),
+          targetBlank: true,
+        });
+        expect(links[3]).toEqual({
+          title: 'Open in Traces Drilldown with Tempo B',
+          url: buildTracesDrilldownExemplarUrl('tempo-b'),
+          targetBlank: true,
+        });
       });
 
-      const [result] = await run([frame]);
+      it('adds the links once when the same frames pass through again', async () => {
+        const [firstPass] = await run([makeExemplarFrame({ links: [exploreA, exploreB] })]);
 
-      const links = getLinks(result);
-      expect(links).toHaveLength(3);
-      expect(links[2].url).toBe(buildTracesDrilldownExemplarUrl('tempo-a'));
+        const [secondPass] = await run([firstPass]);
+
+        expect(getLinks(secondPass)).toHaveLength(4);
+        expect(secondPass).toBe(firstPass);
+      });
+
+      it('adds a single link, with the plain title, when two destinations point at the same Tempo data source', async () => {
+        const [result] = await run([
+          makeExemplarFrame({ links: [exploreA, makeExploreLink('tempo-a', 'Query again')] }),
+        ]);
+
+        const links = getLinks(result);
+        expect(links).toHaveLength(3);
+        expect(links[2]).toEqual({
+          title: 'Open in Traces Drilldown',
+          url: buildTracesDrilldownExemplarUrl('tempo-a'),
+          targetBlank: true,
+        });
+      });
+
+      it('falls back to the data source uid in the title when the data source has no name', async () => {
+        mockGetInstanceSettings.mockImplementation((uid: string) => ({ uid, type: 'tempo' }));
+
+        const [result] = await run([makeExemplarFrame({ links: [exploreA, exploreB] })]);
+
+        const links = getLinks(result);
+        expect(links[2].title).toBe('Open in Traces Drilldown with tempo-a');
+        expect(links[3].title).toBe('Open in Traces Drilldown with tempo-b');
+      });
+
+      it('links only the Tempo data source when a Jaeger destination shares the field', async () => {
+        const exploreJaeger = makeExploreLink('jaeger-1', 'Query with Jaeger 1');
+
+        const [result] = await run([makeExemplarFrame({ links: [exploreJaeger, exploreA] })]);
+
+        const links = getLinks(result);
+        expect(links).toHaveLength(3);
+        expect(links[2]).toEqual({
+          title: 'Open in Traces Drilldown',
+          url: buildTracesDrilldownExemplarUrl('tempo-a'),
+          targetBlank: true,
+        });
+      });
     });
   });
 
