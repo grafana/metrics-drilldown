@@ -183,6 +183,10 @@
       "unavailable": "Exemplars aren't available for this metric",
       "unsupported-panel": "Exemplars aren't available for this panel type"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "Open in Traces Drilldown",
+      "open-in-traces-drilldown-with-data-source": "Open in Traces Drilldown with {{datasourceName}}"
+    },
     "native-histogram": "Native Histogram",
     "variant": {
       "heatmap": "heatmap",

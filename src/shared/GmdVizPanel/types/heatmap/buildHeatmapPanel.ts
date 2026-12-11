@@ -4,6 +4,7 @@ import {
   type HeatmapLegend,
 } from '@grafana/schema/dist/esm/raw/composable/heatmap/panelcfg/x/HeatmapPanelCfg_types.gen';
 
+import { addTracesDrilldownExemplarLink } from 'shared/GmdVizPanel/transformations/addTracesDrilldownExemplarLink';
 import { trailDS } from 'shared/shared';
 
 import { getUnit } from '../../units/getUnit';
@@ -30,7 +31,13 @@ export function buildHeatmapPanel(options: BuildVizPanelOptions): VizPanel {
 
   const $data = new SceneDataTransformer({
     $data: queryRunner,
-    transformations: [filterEmptyFrames, filterZeroBucketFrames],
+    transformations: [
+      filterEmptyFrames,
+      filterZeroBucketFrames,
+      // Gated on the switch and not on the built queries: the metric type can resolve after the panel is built,
+      // and the panel is only rebuilt when the switch or the panel type changes.
+      ...(queryConfig.exemplarsEnabled ? [addTracesDrilldownExemplarLink()] : []),
+    ],
   });
 
   return PanelBuilders.heatmap()
