@@ -499,8 +499,29 @@
       "recent-metrics-description": "Filtrowanie danych na podstawie czasu rozpoczęcia ich pobierania",
       "rules-filters": "Filtry reguł",
       "rules-filters-description": "Filtrowanie wskaźników i reguł rejestrowania",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filtry sufiksów",
       "suffix-filters-description": "Filtrowanie danych na podstawie sufiksu nazwy"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {
