@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/grafana/metrics-drilldown/compare/v3.3.0...v3.4.0) (2026-12-11)
+
+
+### 🎉 Features
+
+* exemplar link to traces drilldown ([#1649](https://github.com/grafana/metrics-drilldown/issues/1649)) ([01b57b1](https://github.com/grafana/metrics-drilldown/commit/01b57b1cbadd226dfbb0c5d67eac8fb17bc66025))
+
 ## [3.3.0](https://github.com/grafana/metrics-drilldown/compare/v3.2.0...v3.3.0) (2026-12-10)
 
 
