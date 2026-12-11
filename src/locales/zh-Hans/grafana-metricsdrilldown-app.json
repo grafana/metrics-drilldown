@@ -475,8 +475,29 @@
       "recent-metrics-description": "根据开始采集的时间筛选指标",
       "rules-filters": "规则筛选条件",
       "rules-filters-description": "筛选指标和录制规则",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "后缀筛选条件",
       "suffix-filters-description": "根据名称后缀筛选指标"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {
