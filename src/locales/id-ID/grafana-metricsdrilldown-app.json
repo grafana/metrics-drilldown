@@ -475,8 +475,29 @@
       "recent-metrics-description": "Filter metrik berdasarkan kapan metrik mulai di-ingest",
       "rules-filters": "Filter aturan",
       "rules-filters-description": "Filter metrik dan aturan pencatatan",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filter akhiran",
       "suffix-filters-description": "Filter metrik berdasarkan akhiran namanya"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

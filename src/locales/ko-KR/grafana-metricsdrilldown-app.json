@@ -475,8 +475,29 @@
       "recent-metrics-description": "메트릭 수집 시작 시점 기준 필터링",
       "rules-filters": "규칙 필터",
       "rules-filters-description": "메트릭 및 기록 규칙 필터링",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "접미사 필터",
       "suffix-filters-description": "접미사 기준으로 메트릭 필터링"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

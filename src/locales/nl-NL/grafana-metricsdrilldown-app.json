@@ -483,8 +483,29 @@
       "recent-metrics-description": "Metrics filteren op basis van wanneer ze zijn gaan binnenkomen",
       "rules-filters": "Regelfilters",
       "rules-filters-description": "Metrics en opnameregels filteren",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Achtervoegselfilters",
       "suffix-filters-description": "Metrics filteren op basis van hun naamachtervoegsel"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {
