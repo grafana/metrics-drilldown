@@ -2,7 +2,7 @@
   "action-bar": {
     "tab": {
       "breakdown": "明细",
-      "query-results": "",
+      "query-results": "查询结果",
       "query-results-description": "表格格式的即时查询数据",
       "related-logs": "相关日志",
       "related-logs-description": "基于当前标签筛选条件和时间范围的相关日志",
@@ -10,47 +10,52 @@
       "related-metrics-description": "基于当前标签筛选条件的相关指标"
     }
   },
+  "App": {
+    "current-error-title": "",
+    "instances-error-title": "",
+    "loading": "正在加载…"
+  },
   "attribute-explorer": {
-    "badge-metric": "",
-    "badge-resource": "",
-    "close-aria-label": "",
-    "close-tooltip": "",
-    "collapse": "",
-    "collapse-extra-fields": "",
-    "description": "",
-    "description-aria-label": "",
-    "description-histogram": "",
-    "detection-error": "",
-    "discovering-fields": "",
-    "error": "",
-    "expand": "",
-    "field-input-placeholder": "",
-    "field-link-label": "",
-    "filter-for-value": "",
-    "filter-out-value": "",
-    "histogram-range-between": "",
-    "histogram-range-over": "",
-    "histogram-range-under": "",
-    "invalid-range": "",
-    "lower-limit": "",
-    "lower-limit-placeholder": "",
-    "lower-limit-unit": "",
-    "no-extra-fields-shown": "",
-    "no-fields-detected": "",
-    "no-more-fields": "",
-    "no-values-found": "",
-    "title": "",
-    "too-many-values": "",
-    "unit-unknown": "",
-    "upper-limit": "",
-    "upper-limit-placeholder": "",
-    "upper-limit-unit": "",
-    "value-tooltip-histogram-no-activity": "",
-    "show-more-fields_other": "",
-    "value-tooltip-histogram_other": ""
+    "badge-metric": "OTel 指标属性",
+    "badge-resource": "OTel 资源属性",
+    "close-aria-label": "关闭",
+    "close-tooltip": "关闭",
+    "collapse": "收起",
+    "collapse-extra-fields": "收起额外字段",
+    "description": "通过探索您的数据如何在关键属性之间细分，发现模式并缩小根本原因的范围。点击任意值以筛选结果。",
+    "description-aria-label": "这些百分比是什么意思？",
+    "description-histogram": "此处显示的是每个值在标签的观测值中所占的比例 {{range}}。没有活动的值排在最后。",
+    "detection-error": "加载此数据集的属性失败。",
+    "discovering-fields": "正在发现属性…",
+    "error": "加载失败",
+    "expand": "展开",
+    "field-input-placeholder": "搜索以添加更多属性",
+    "field-link-label": "查看 {{name}}",
+    "filter-for-value": "筛选值",
+    "filter-out-value": "筛除值",
+    "histogram-range-between": "介于 {{lower}} 和 {{upper}} 之间",
+    "histogram-range-over": "大于 {{value}}",
+    "histogram-range-under": "小于 {{value}}",
+    "invalid-range": "上限必须大于下限",
+    "lower-limit": "下限",
+    "lower-limit-placeholder": "无限制",
+    "lower-limit-unit": "下限 ({{unit}})",
+    "no-extra-fields-shown": "未显示额外字段",
+    "no-fields-detected": "未检测到此数据集的字段。",
+    "no-more-fields": "没有更多字段",
+    "no-values-found": "未找到值",
+    "title": "属性浏览器",
+    "too-many-values": "值过多，无法显示",
+    "unit-unknown": "我们无法根据此指标的名称确定其单位。在相信百分比之前，请仔细核对阈值。",
+    "upper-limit": "上限",
+    "upper-limit-placeholder": "无限制",
+    "upper-limit-unit": "上限 ({{unit}})",
+    "value-tooltip-histogram-no-activity": "此窗口中没有活动。",
+    "show-more-fields_other": "显示另外 {{count}} 个字段",
+    "value-tooltip-histogram_other": "此值占此标签处于 {{range}} 内的观测值的 {{percentage}}%（其自身约 {{total}} 个观测值中的 {{count}} 个）。"
   },
   "binary-ratio-labels-datasource": {
-    "test-success": ""
+    "test-success": "确定"
   },
   "breakdown": {
     "add-to-filters": "添加到筛选条件",
@@ -59,8 +64,8 @@
       "label": "分组方式"
     },
     "histogram-fn": {
-      "default-text": "",
-      "label": ""
+      "default-text": "总和",
+      "label": "直方图功能"
     },
     "label-values-list": {
       "error-title": "加载指标时出错！",
@@ -76,7 +81,10 @@
       "view-label": "查看"
     },
     "section-label": "明细",
-    "select-label": "选择"
+    "select-label": "选择",
+    "sync-y-axis": {
+      "label": "同步 Y 轴"
+    }
   },
   "checkbox-list": {
     "clear": "清除",
@@ -86,9 +94,9 @@
     "selected-count_other": "已选择 {{count}} 个"
   },
   "chunk-load-recovery": {
-    "auto-message": "",
-    "manual-message": "",
-    "reload-button": ""
+    "auto-message": "有更高版本的 Metrics Drilldown 可用 — 正在重新加载…",
+    "manual-message": "有更高版本的 Metrics Drilldown 可用，但无法自动加载。",
+    "reload-button": "立即重新加载"
   },
   "configure-panel": {
     "apply": "应用",
@@ -118,14 +126,14 @@
     "title": "致命错误！"
   },
   "explore-attributes-action": {
-    "label": "",
+    "label": "直方图分布",
     "tooltip": {
-      "description": ""
+      "description": "浏览此指标中标签和属性值的直方图观测值的分布情况。"
     }
   },
   "exposed-component-error-boundary": {
-    "message": "",
-    "title": ""
+    "message": "{{componentName}} 加载失败。请重试或联系您的组织管理员。",
+    "title": "出现错误"
   },
   "extreme-value-filter": {
     "message": "使用了更复杂的查询重新获取面板数据，以处理序列中的极小值"
@@ -139,24 +147,37 @@
     "limit-warning-title": "数据面板使用量排序最多可涵盖 500 个数据面板。"
   },
   "fetch-firing-alert-metrics": {
-    "error": ""
+    "error": "从 Prometheus 规则端点获取触发的警报规则失败"
+  },
+  "fetch-slo-metric-signals": {
+    "error": "获取 SLO 定义失败",
+    "parse-error": "从 SLO 定义中提取指标名称失败"
   },
   "filtered-metrics-variable": {
     "label": "已筛选的指标"
   },
   "firing-alert-badge": {
-    "tooltip_other": ""
+    "tooltip_other": "{{count}} 个触发警报规则引用此指标"
   },
   "firing-alert-chip": {
-    "aria-label-active": "",
-    "aria-label-inactive": "",
-    "tooltip-empty": "",
-    "label_other": ""
+    "aria-label-active": "移除触发中的警报筛选条件",
+    "aria-label-inactive": "按触发中的警报筛选",
+    "tooltip-empty": "当前筛选的集合中没有带触发中警报的指标",
+    "label_other": "有触发中的警报（{{count}} 个）"
   },
   "give-feedback": {
     "button": "提供反馈"
   },
   "gmd-viz-panel": {
+    "enable-exemplars": {
+      "empty": "在当前时间范围内未找到此指标的范例",
+      "error": "由于查询失败，无法加载范例",
+      "label": "显示范例",
+      "off": "显示范例（仅限计数器和直方图）",
+      "on": "正在显示范例",
+      "unavailable": "此指标不支持范本",
+      "unsupported-panel": "此面板类型不支持范本"
+    },
     "native-histogram": "原生直方图",
     "variant": {
       "heatmap": "热图",
@@ -214,17 +235,17 @@
     "search-aria-label": "快速搜索指标"
   },
   "metric-graph": {
-    "explore-attributes": ""
+    "explore-attributes": "直方图分析"
   },
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "没有可加载的已保存查询",
+        "button-no-query-tooltip": "",
         "button-tooltip": "",
         "empty": "没有要显示的已保存查询。",
         "load-error": "此查询包含无法在指标深入分析中表示的表达式。仅支持简单的指标{label}选择器。",
         "load-type-error": "请选择一个 Prometheus 查询。",
-        "modal-title": "加载之前保存的查询",
+        "modal-title": "",
         "remove": "移除",
         "saved-query-button-tooltip": "",
         "select": "选择"
@@ -239,7 +260,7 @@
         "description": "描述",
         "error": "保存此查询时出现意外错误。",
         "modal-alert": "已保存的查询会存储在您的浏览器本地，并且只能在此设备上使用。",
-        "modal-title": "保存当前查询",
+        "modal-title": "",
         "save": "保存",
         "success": "已成功保存查询。",
         "title": "标题"
@@ -272,7 +293,7 @@
       "alphabetical-reversed": "按字母顺序 [Z-A]",
       "dashboard-usage": "数据面板使用量",
       "default": "默认",
-      "firing-alerts": ""
+      "firing-alerts": "触发中的警报"
     }
   },
   "metrics-variable": {
@@ -280,12 +301,12 @@
   },
   "metrics-variable-sort-engine": {
     "error": {
-      "firing-alerts": ""
+      "firing-alerts": "按触发中的警报排序失败"
     }
   },
   "onboarding": {
-    "learn-more": "",
-    "no-datasource": "",
+    "learn-more": "查看<2>我们的文档</2>以了解更多信息，或在 Grafana Play 中<br/><6>在线试用</6>！",
+    "no-datasource": "我们注意到没有配置 Prometheus 数据源。<br/>添加 <4>Prometheus 数据源</4>以查看指标。",
     "title": "欢迎使用 Grafana 指标深入分析"
   },
   "open-assistant": {
@@ -294,9 +315,13 @@
   },
   "panel-menu": {
     "action": {
+      "add-bookmark": "添加书签",
+      "add-to-dashboard": "添加到数据面板",
       "copy-url": "复制 URL",
       "copy-url-success": "URL 已复制到剪贴板",
-      "explore": "探索"
+      "create-alert": "创建警报",
+      "explore": "探索",
+      "remove-bookmark": "移除书签"
     },
     "group": {
       "actions": "操作",
@@ -317,7 +342,7 @@
       "commit-sha": "提交 SHA：{{sha}}",
       "contribute": "贡献",
       "documentation": "文档",
-      "grafana-version": "",
+      "grafana-version": "Grafana {{edition}} ({{env}})",
       "report-issue": "报告问题"
     }
   },
@@ -327,9 +352,9 @@
     "view-by-label": "查看方式"
   },
   "query-options": {
-    "aria-label": "",
-    "title": "",
-    "toggle-insights": ""
+    "aria-label": "查询选项",
+    "title": "查询选项",
+    "toggle-insights": "切换洞察注释"
   },
   "query-results": {
     "aria-label": "即时查询结果",
@@ -354,6 +379,7 @@
   },
   "related-logs": {
     "datasource-description": "如果某些 Loki 数据源的响应时间超过 {{timeout}} 秒，则可能不会显示在下拉列表中。要查看所有 Loki 数据源的日志，请尝试使用日志深入分析功能。",
+    "datasource-discovery-error": "加载相关日志的数据源失败。",
     "datasource-label": "日志数据源",
     "experimental-note": "注意：相关日志是一项实验性功能。",
     "loading": "正在加载…",
@@ -376,13 +402,19 @@
     "metrics-drilldown": "指标深入分析",
     "open-in-drilldown-tooltip": "在指标深入分析中打开"
   },
+  "shared": {
+    "hooks": {
+      "useCurrentPrometheusDataSourceUid": "",
+      "usePrometheusDataSourceInstances": ""
+    }
+  },
   "show-more-button": {
     "text_other": "显示另外 {{count}} 个 ({{current}}/{{total}})"
   },
   "sidebar": {
     "bookmarks": {
       "date-created": "创建日期：",
-      "empty-state": "",
+      "empty-state": "当前数据源尚无书签。<br/>",
       "remove-tooltip": "移除书签"
     },
     "close-aria-label": "关闭",
@@ -394,6 +426,7 @@
       "search-placeholder": "搜索..."
     },
     "filter-type": {
+      "category": "",
       "prefix": "前缀",
       "recent": "最近",
       "rule-group": "规则组",
@@ -404,6 +437,27 @@
       "search-aria-label": "搜索标签",
       "search-placeholder": "搜索..."
     },
+    "metric-category": {
+      "cloud": "",
+      "container": "",
+      "database": "",
+      "deployment": "",
+      "error": "",
+      "exception": "",
+      "frontend": "",
+      "host-os": "",
+      "http": "",
+      "kubernetes": "",
+      "messaging": "",
+      "network": "",
+      "other": "",
+      "process": "",
+      "rpc": "",
+      "runtime": "",
+      "service": "",
+      "telemetry-sdk": "",
+      "url": ""
+    },
     "recent-metrics": {
       "all-time": "所有时间",
       "past-interval": "过去{{interval}}"
@@ -411,6 +465,8 @@
     "section": {
       "bookmarks": "书签",
       "bookmarks-description": "快速访问您保存的指标",
+      "category-filters": "",
+      "category-filters-description": "",
       "group-by-labels": "按标签分组",
       "group-by-labels-description": "按标签值对指标分组",
       "prefix-filters": "前缀筛选条件",
@@ -419,9 +475,39 @@
       "recent-metrics-description": "根据开始采集的时间筛选指标",
       "rules-filters": "规则筛选条件",
       "rules-filters-description": "筛选指标和录制规则",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "后缀筛选条件",
       "suffix-filters-description": "根据名称后缀筛选指标"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
+  },
+  "slo-tracked-badge": {
+    "tooltip_other": "{{count}} 个 SLO 定义引用此指标"
+  },
+  "slo-tracked-chip": {
+    "aria-label-active": "移除 SLO 跟踪的筛选条件",
+    "aria-label-inactive": "按 SLO 跟踪的指标筛选",
+    "tooltip-empty": "当前筛选的集合中没有受 SLO 跟踪的指标",
+    "label_other": "SLO 跟踪（{{count}} 个）"
   },
   "sort-by": {
     "label": "排序方式",
@@ -444,7 +530,6 @@
   },
   "ui-text": {
     "metric-select": {
-      "bookmark": "书签",
       "copy-url": "复制 URL",
       "open-explore": "在探索中打开",
       "select-new-metric-tooltip": "移除现有指标并选择新指标"

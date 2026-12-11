@@ -32,11 +32,11 @@ import { MetricsList } from 'MetricsReducer/MetricsList/MetricsList';
 import { EventFiltersChanged } from 'MetricsReducer/SideBar/sections/MetricsFilterSection/EventFiltersChanged';
 import { getAppBackgroundColor } from 'shared/utils/utils.styles';
 
-import { RelatedListControls } from './RelatedListControls';
 import { actionViews } from '../../MetricScene/MetricActionBar';
 import { MetricScene } from '../../MetricScene/MetricScene';
 import { getTrailFor } from '../../shared/utils/utils';
 import { signalOnQueryComplete } from '../utils/signalOnQueryComplete';
+import { RelatedListControls } from './RelatedListControls';
 
 export function getRelatedMetricsCount(loading: boolean, options: unknown[]): number | undefined {
   return loading ? undefined : options.length;

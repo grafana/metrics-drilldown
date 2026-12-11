@@ -10,13 +10,15 @@ import {
   type SceneObjectState,
 } from '@grafana/scenes';
 import { IconButton, Stack, useStyles2 } from '@grafana/ui';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 
 import { NULL_GROUP_BY_VALUE } from 'MetricsReducer/labels/LabelsDataSource';
 import { LabelsVariable, VAR_WINGMAN_GROUP_BY } from 'MetricsReducer/labels/LabelsVariable';
+import { computeMetricCategoryGroups } from 'MetricsReducer/metrics-variables/computeMetricCategoryGroups';
 import { computeMetricPrefixGroups } from 'MetricsReducer/metrics-variables/computeMetricPrefixGroups';
 import { computeMetricSuffixGroups } from 'MetricsReducer/metrics-variables/computeMetricSuffixGroups';
 import { computeRulesGroups } from 'MetricsReducer/metrics-variables/computeRulesGroups';
+import { getMetricCategoryLabel } from 'MetricsReducer/metrics-variables/metricCategories';
 import { evaluateFeatureFlag } from 'shared/featureFlags/openFeature';
 import { VAR_OTHER_METRIC_FILTERS } from 'shared/shared';
 import { PREF_KEYS } from 'shared/user-preferences/pref-keys';
@@ -24,15 +26,22 @@ import { userStorage } from 'shared/user-preferences/userStorage';
 import { embeddedTrailNamespace, getObjectValues, getTrailFor } from 'shared/utils/utils';
 import { isAdHocFiltersVariable } from 'shared/utils/utils.variables';
 
+import { reportExploreMetrics } from '../../shared/tracking/interactions';
 import { BookmarksList } from './sections/BookmarksList/BookmarksList';
 import { EventSectionValueChanged } from './sections/EventSectionValueChanged';
 import { LabelsBrowser } from './sections/LabelsBrowser/LabelsBrowser';
 import { MetricsFilterSection } from './sections/MetricsFilterSection/MetricsFilterSection';
 import { RecentMetricsSection } from './sections/RecentMetricsSection/RecentMetricsSection';
+import {
+  SERVICE_FILTER_MORE_URL_KEY,
+  SERVICE_FILTER_SECTION_KEY,
+  SERVICE_FILTER_URL_KEYS,
+  ServiceFilterSection,
+} from './sections/ServiceFilterSection/ServiceFilterSection';
+import { splitUrlValues } from './sections/ServiceFilterSection/serviceUrlValues';
 import { CustomIcons, SideBarButton } from './SideBarButton';
-import { reportExploreMetrics } from '../../shared/tracking/interactions';
 
-type Section = MetricsFilterSection | RecentMetricsSection | LabelsBrowser | BookmarksList;
+type Section = MetricsFilterSection | ServiceFilterSection | RecentMetricsSection | LabelsBrowser | BookmarksList;
 
 interface SideBarState extends SceneObjectState {
   sections: Section[];
@@ -56,6 +65,20 @@ function getTranslatedSectionInfo(key: string): { title: string; description: st
     'filters-suffix': {
       title: t('sidebar.section.suffix-filters', 'Suffix filters'),
       description: t('sidebar.section.suffix-filters-description', 'Filter metrics based on their name suffix'),
+    },
+    'filters-category': {
+      title: t('sidebar.section.category-filters', 'Category filters'),
+      description: t(
+        'sidebar.section.category-filters-description',
+        'Group metrics by OpenTelemetry style categories using the start of the metric name. This is a fuzzy match, so a metric can land in a category that does not fit it. Metrics such as node_, kube_ and grpc_ do not match any category and appear under Other.'
+      ),
+    },
+    [SERVICE_FILTER_SECTION_KEY]: {
+      title: t('sidebar.section.service-filters', 'Service filters'),
+      description: t(
+        'sidebar.section.service-filters-description',
+        'Filter metrics by service. Services come from the Knowledge Graph when this stack has one that lists services of this data source, and are read from the job label otherwise. With the Knowledge Graph, you can also list the jobs that it does not list.'
+      ),
     },
     'filters-recent': {
       title: t('sidebar.section.recent-metrics', 'Recent metrics filters'),
@@ -81,6 +104,7 @@ export const metricFilters = {
   rule: 'filters-rule',
   prefix: 'filters-prefix',
   suffix: 'filters-suffix',
+  category: 'filters-category',
   recent: 'filters-recent',
 } as const;
 const metricFiltersVariables = getObjectValues(metricFilters);
@@ -94,6 +118,33 @@ export class SideBar extends SceneObjectBase<SideBarState> {
       key: 'sidebar',
       visibleSection: null,
       sections: [
+        // First in the sidebar, so that users find it
+        new MetricsFilterSection({
+          key: 'filters-category',
+          type: 'metricCategories',
+          title: t('sidebar.section.category-filters', 'Category filters'),
+          description: t(
+            'sidebar.section.category-filters-description',
+            'Group metrics by OpenTelemetry style categories using the start of the metric name. This is a fuzzy match, so a metric can land in a category that does not fit it. Metrics such as node_, kube_ and grpc_ do not match any category and appear under Other.'
+          ),
+          icon: 'open-telemetry',
+          computeGroups: computeMetricCategoryGroups,
+          active: Boolean(sectionValues.get('filters-category')?.length),
+        }),
+        new ServiceFilterSection({
+          key: SERVICE_FILTER_SECTION_KEY,
+          title: t('sidebar.section.service-filters', 'Service filters'),
+          description: t(
+            'sidebar.section.service-filters-description',
+            'Filter metrics by service. Services come from the Knowledge Graph when this stack has one that lists services of this data source, and are read from the job label otherwise. With the Knowledge Graph, you can also list the jobs that it does not list.'
+          ),
+          icon: 'share-alt',
+          active: Boolean(sectionValues.get(SERVICE_FILTER_SECTION_KEY)?.length),
+          // A sidebar that is built again (when the user comes back from a metric) gets no URL state from Scenes, so the
+          // section takes its filter back from what the URL kept
+          urlSelection: sectionValues.get(SERVICE_FILTER_SECTION_KEY),
+          urlShowExtras: SideBar.getServiceShowExtrasFromUrl(),
+        }),
         new MetricsFilterSection({
           key: 'filters-rule',
           type: 'categories',
@@ -169,6 +220,12 @@ export class SideBar extends SceneObjectBase<SideBarState> {
       this.setState({ sectionValues: newSectionValues });
     });
 
+    // The service filter keeps its selection and the top filters consistent, whether or not its section is open.
+    // It runs after the subscription above, so that the button hears of a selection that it restores or drops.
+    const cleanupServiceFilter = this.state.sections
+      .filter((section) => section instanceof ServiceFilterSection)
+      .map((section) => section.watchFilters());
+
     // Open the sidebar to the most recently selected section if the "Default Open Sidebar" experiment is enabled
     if (!this.state.visibleSection?.state.key) {
       evaluateFeatureFlag('drilldown.metrics.default_open_sidebar').then((flagValue) => {
@@ -179,6 +236,7 @@ export class SideBar extends SceneObjectBase<SideBarState> {
     }
 
     return () => {
+      cleanupServiceFilter.forEach((cleanup) => cleanup());
       cleanupOtherMetricsVar();
     };
   }
@@ -193,6 +251,7 @@ export class SideBar extends SceneObjectBase<SideBarState> {
       'filters-rule': t('sidebar.filter-type.rule-group', 'rule group'),
       'filters-prefix': t('sidebar.filter-type.prefix', 'prefix'),
       'filters-suffix': t('sidebar.filter-type.suffix', 'suffix'),
+      'filters-category': t('sidebar.filter-type.category', 'category'),
       'filters-recent': t('sidebar.filter-type.recent', 'recent'),
     };
 
@@ -259,13 +318,48 @@ export class SideBar extends SceneObjectBase<SideBarState> {
     const sectionValues = new Map();
 
     for (const filterKey of metricFiltersVariables) {
-      // Check for both namespaced key (for embedded mode) and raw key (for regular mode)
-      const namespacedKey = `${embeddedTrailNamespace}-${filterKey}`;
-      const filterValueFromUrl = urlSearchParams.get(namespacedKey) || urlSearchParams.get(filterKey);
-      sectionValues.set(filterKey, filterValueFromUrl ? filterValueFromUrl.split(',').map((v) => v.trim()) : []);
+      const values = SideBar.getValuesFromUrl(urlSearchParams, filterKey);
+
+      // The URL stores category ids (e.g. "host-os"), but the chips and tooltips of the sidebar show labels
+      sectionValues.set(
+        filterKey,
+        filterKey === metricFilters.category ? values.map((id) => getMetricCategoryLabel(id)) : values
+      );
     }
 
+    // The service filter has no chip next to the label filters, because its filter shows in the top bar.
+    // The button still needs the selected services, for its active dot and its tooltip.
+    sectionValues.set(
+      SERVICE_FILTER_SECTION_KEY,
+      Object.values(SERVICE_FILTER_URL_KEYS).flatMap((urlKey) =>
+        SideBar.getServiceValuesFromUrl(urlSearchParams, urlKey)
+      )
+    );
+
     return sectionValues;
+  }
+
+  private static getServiceShowExtrasFromUrl() {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    const namespacedKey = `${embeddedTrailNamespace}-${SERVICE_FILTER_MORE_URL_KEY}`;
+
+    return Boolean(urlSearchParams.get(namespacedKey) || urlSearchParams.get(SERVICE_FILTER_MORE_URL_KEY));
+  }
+
+  /** The service filter escapes the commas that its values contain, so it reads its URL values with its own parser */
+  private static getServiceValuesFromUrl(urlSearchParams: URLSearchParams, urlKey: string) {
+    const namespacedKey = `${embeddedTrailNamespace}-${urlKey}`;
+    const valueFromUrl = urlSearchParams.get(namespacedKey) || urlSearchParams.get(urlKey);
+
+    return valueFromUrl ? splitUrlValues(valueFromUrl) : [];
+  }
+
+  private static getValuesFromUrl(urlSearchParams: URLSearchParams, urlKey: string) {
+    // Check for both namespaced key (for embedded mode) and raw key (for regular mode)
+    const namespacedKey = `${embeddedTrailNamespace}-${urlKey}`;
+    const valueFromUrl = urlSearchParams.get(namespacedKey) || urlSearchParams.get(urlKey);
+
+    return valueFromUrl ? valueFromUrl.split(',').map((v) => v.trim()) : [];
   }
 
   private setActiveSection(sectionKey: string) {
@@ -295,8 +389,8 @@ export class SideBar extends SceneObjectBase<SideBarState> {
       reportExploreMetrics('sidebar_prefix_filter_section_clicked', {});
     } else if (sectionKey === 'filters-suffix') {
       reportExploreMetrics('sidebar_suffix_filter_section_clicked', {});
-    } else if (sectionKey === 'filters-recent') {
-      reportExploreMetrics('sidebar_recent_filter_section_clicked', {});
+    } else if (sectionKey === 'filters-category') {
+      reportExploreMetrics('sidebar_category_filter_section_clicked', {});
     }
 
     this.setState({
@@ -312,9 +406,11 @@ export class SideBar extends SceneObjectBase<SideBarState> {
       .findByKeyAndType(model, VAR_WINGMAN_GROUP_BY, LabelsVariable)
       .useState().value;
 
+    const paneId = useId();
+
     // Focus management refs
     const closeButtonRef = useRef<HTMLButtonElement>(null);
-    const buttonRefs = useRef<Record<string, React.RefObject<HTMLButtonElement>>>({});
+    const buttonRefs = useRef<Record<string, React.RefObject<HTMLButtonElement | null>>>({});
     const lastOpenedKeyRef = useRef<string | null>(null);
 
     // Lazily create refs for each section button
@@ -386,6 +482,7 @@ export class SideBar extends SceneObjectBase<SideBarState> {
                       ariaLabel={ariaLabel}
                       disabled={disabled}
                       visible={visible}
+                      paneId={paneId}
                       active={isActive}
                       tooltip={tooltip}
                       onClick={() => model.setActiveSection(key)}
@@ -397,7 +494,7 @@ export class SideBar extends SceneObjectBase<SideBarState> {
             </Stack>
           </div>
           {visibleSection && (
-            <div className={styles.content} data-testid="sidebar-content">
+            <div id={paneId} className={styles.content} data-testid="sidebar-content">
               <IconButton
                 ref={closeButtonRef}
                 className={styles.closeButton}
@@ -409,6 +506,7 @@ export class SideBar extends SceneObjectBase<SideBarState> {
               />
               {/* TODO: find a better way */}
               {visibleSection instanceof MetricsFilterSection && <visibleSection.Component model={visibleSection} />}
+              {visibleSection instanceof ServiceFilterSection && <visibleSection.Component model={visibleSection} />}
               {visibleSection instanceof RecentMetricsSection && <visibleSection.Component model={visibleSection} />}
               {visibleSection instanceof LabelsBrowser && <visibleSection.Component model={visibleSection} />}
               {visibleSection instanceof BookmarksList && <visibleSection.Component model={visibleSection} />}
@@ -430,7 +528,7 @@ function getStyles(theme: GrafanaTheme2) {
     buttonsBar: css({
       width: '42px',
       border: `1px solid ${theme.colors.border.weak}`,
-      borderRadius: theme.shape.radius.default,
+      borderRadius: theme.shape.radius.lg,
       backgroundColor: theme.colors.background.primary,
       position: 'relative',
     }),
@@ -466,7 +564,7 @@ function getStyles(theme: GrafanaTheme2) {
         width: '8px',
         height: '8px',
         backgroundColor: theme.colors.action.selectedBorder,
-        borderRadius: '50%',
+        borderRadius: theme.shape.radius.circle,
         margin: '2px 4px 0 0',
       },
     }),
@@ -476,7 +574,7 @@ function getStyles(theme: GrafanaTheme2) {
       border: `1px solid ${theme.colors.border.weak}`,
       borderLeft: 'none',
       borderRadius: theme.shape.radius.default,
-      backgroundColor: theme.colors.background.canvas,
+      backgroundColor: theme.colors.background.primary,
       padding: theme.spacing(1.5),
     }),
     closeButton: css({

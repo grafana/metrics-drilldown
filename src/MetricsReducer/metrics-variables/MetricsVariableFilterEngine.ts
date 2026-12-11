@@ -2,14 +2,18 @@ import { SceneVariableValueChangedEvent, type QueryVariable, type VariableValueO
 import { cloneDeep, isEqual } from 'lodash';
 
 import { HIERARCHICAL_SEPARATOR } from './computeMetricPrefixSecondLevel';
+import { classifyMetric } from './metricCategories';
 import { type MetricOptions } from './MetricsVariable';
 
 export type MetricFilters = {
   categories: string[];
+  // Ids of the OTel style categories (see metricCategories.ts), not to be confused with the rules regexes in `categories`
+  metricCategories: string[];
   prefixes: string[];
   suffixes: string[];
   names: string[];
   firingAlertMetrics: string[];
+  sloTrackedMetrics: string[];
 };
 
 export class MetricsVariableFilterEngine {
@@ -17,10 +21,12 @@ export class MetricsVariableFilterEngine {
   private initOptions: VariableValueOption[] = [];
   private filters: MetricFilters = {
     categories: [],
+    metricCategories: [],
     prefixes: [],
     suffixes: [],
     names: [],
     firingAlertMetrics: [],
+    sloTrackedMetrics: [],
   };
 
   constructor(variable: QueryVariable) {
@@ -51,6 +57,13 @@ export class MetricsVariableFilterEngine {
       filteredOptions = MetricsVariableFilterEngine.applyCategoryFilters(filteredOptions, filters.categories);
     }
 
+    if (filters.metricCategories.length > 0) {
+      filteredOptions = MetricsVariableFilterEngine.applyMetricCategoryFilters(
+        filteredOptions,
+        filters.metricCategories
+      );
+    }
+
     if (filters.prefixes.length > 0) {
       filteredOptions = MetricsVariableFilterEngine.applyPrefixFilters(filteredOptions, filters.prefixes);
     }
@@ -64,9 +77,16 @@ export class MetricsVariableFilterEngine {
     }
 
     if (filters.firingAlertMetrics.length > 0) {
-      filteredOptions = MetricsVariableFilterEngine.applyFiringAlertMetricsFilter(
+      filteredOptions = MetricsVariableFilterEngine.applyExactMetricNamesFilter(
         filteredOptions,
         filters.firingAlertMetrics
+      );
+    }
+
+    if (filters.sloTrackedMetrics.length > 0) {
+      filteredOptions = MetricsVariableFilterEngine.applyExactMetricNamesFilter(
+        filteredOptions,
+        filters.sloTrackedMetrics
       );
     }
 
@@ -85,10 +105,12 @@ export class MetricsVariableFilterEngine {
 
     if (
       !updatedFilters.categories.length &&
+      !updatedFilters.metricCategories.length &&
       !updatedFilters.prefixes.length &&
       !updatedFilters.suffixes.length &&
       !updatedFilters.names.length &&
-      !updatedFilters.firingAlertMetrics.length
+      !updatedFilters.firingAlertMetrics.length &&
+      !updatedFilters.sloTrackedMetrics.length
     ) {
       this.filters = updatedFilters;
 
@@ -121,6 +143,12 @@ export class MetricsVariableFilterEngine {
     }
 
     return filteredOptions;
+  }
+
+  private static applyMetricCategoryFilters(options: MetricOptions, categoryIds: string[]): MetricOptions {
+    const ids = new Set(categoryIds);
+
+    return options.filter((option) => ids.has(classifyMetric(option.value as string)));
   }
 
   private static applyPrefixFilters(options: MetricOptions, prefixes: string[]): MetricOptions {
@@ -176,11 +204,8 @@ export class MetricsVariableFilterEngine {
     return filteredOptions;
   }
 
-  private static applyFiringAlertMetricsFilter(
-    options: MetricOptions,
-    firingAlertMetrics: string[]
-  ): MetricOptions {
-    const metricsSet = new Set(firingAlertMetrics);
+  private static applyExactMetricNamesFilter(options: MetricOptions, metricNames: string[]): MetricOptions {
+    const metricsSet = new Set(metricNames);
     return options.filter((option) => metricsSet.has(option.value as string));
   }
 
@@ -193,7 +218,7 @@ export class MetricsVariableFilterEngine {
       .filter(Boolean)
       .map((r) => {
         try {
-          return new RegExp(r);
+          return new RegExp(r, 'i');
         } catch {
           return null;
         }

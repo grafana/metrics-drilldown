@@ -61,7 +61,7 @@ export function SaveQueryModal({ dsUid, query, onClose }: Props) {
 
   return (
     <Modal
-      title={t('metrics.metrics-drilldown.save-query.modal-title', 'Save current query')}
+      title={t('metrics.metrics-drilldown.save-query.modal-title', 'Save query')}
       isOpen={true}
       onDismiss={onClose}
     >
@@ -129,6 +129,7 @@ export function SaveQueryModal({ dsUid, query, onClose }: Props) {
 const getStyles = (theme: GrafanaTheme2) => ({
   query: css({
     backgroundColor: theme.colors.background.elevated,
+    borderRadius: theme.shape.radius.lg,
     fontFamily: theme.typography.fontFamilyMonospace,
     fontSize: theme.typography.bodySmall.fontSize,
     padding: theme.spacing(1),

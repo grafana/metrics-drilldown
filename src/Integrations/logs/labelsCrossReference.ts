@@ -1,13 +1,12 @@
 import { type AdHocVariableFilter, type TimeRange } from '@grafana/data';
-// eslint-disable-next-line sonarjs/deprecation -- unavoidable until min Grafana >= 13.1; @grafana/runtime/unstable not on host before then
-import { getDataSourceSrv } from '@grafana/runtime';
+import { getDataSourceInstance } from '@grafana/plugin-compat/datasources';
 import { sceneGraph, type SceneObject } from '@grafana/scenes';
 
-import { createMetricsLogsConnector, type FoundLokiDataSource } from './base';
 import { VAR_FILTERS } from '../../shared/shared';
 import { getTrailFor } from '../../shared/utils/utils';
 import { getDataSourceFetcher } from '../../shared/utils/utils.datasource';
 import { isAdHocFiltersVariable } from '../../shared/utils/utils.variables';
+import { createMetricsLogsConnector, type FoundLokiDataSource } from './base';
 
 const knownLabelNameDiscrepancies = {
   job: 'service_name', // `service.name` is `job` in Mimir and `service_name` in Loki
@@ -30,8 +29,7 @@ function replaceKnownLabelNames(labelName: string): string {
  * Checks if a Loki data source has labels matching the current filters
  */
 async function hasMatchingLabels(datasourceUid: string, filters: AdHocVariableFilter[], timeRange?: TimeRange) {
-  // eslint-disable-next-line @typescript-eslint/no-deprecated, sonarjs/deprecation -- unavoidable until min Grafana >= 13.1
-  const ds = await getDataSourceSrv().get(datasourceUid);
+  const ds = await getDataSourceInstance(datasourceUid);
 
   // Get all available label keys for this data source
   const labelKeys = await ds.getTagKeys?.({

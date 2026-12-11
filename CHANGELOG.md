@@ -1,5 +1,213 @@
 # Changelog
 
+## [3.3.0](https://github.com/grafana/metrics-drilldown/compare/v3.2.0...v3.3.0) (2026-12-10)
+
+
+### 🎉 Features
+
+* **faro:** add route-scoped trace attribution ([#1616](https://github.com/grafana/metrics-drilldown/issues/1616)) ([710bbaf](https://github.com/grafana/metrics-drilldown/commit/710bbaf4036c02513c01a1aacf46be57c26a4533))
+* **faro:** attribute traces to Metrics Drilldown routes ([710bbaf](https://github.com/grafana/metrics-drilldown/commit/710bbaf4036c02513c01a1aacf46be57c26a4533))
+* **sidebar:** OTel/KG filter by service ([#1621](https://github.com/grafana/metrics-drilldown/issues/1621)) ([2d8a154](https://github.com/grafana/metrics-drilldown/commit/2d8a154617b0d03c9335664a97de224f2bbe1fab))
+
+
+### 🐛 Bug Fixes
+
+* align saved query icons, labels, and order with the panel editor ([#1617](https://github.com/grafana/metrics-drilldown/issues/1617)) ([11f3135](https://github.com/grafana/metrics-drilldown/commit/11f31352ca461a2eafcdaf18e01c6e7ad3156375))
+* **deps:** upgrade import-x for patched minimatch ([#1613](https://github.com/grafana/metrics-drilldown/issues/1613)) ([a6d41bb](https://github.com/grafana/metrics-drilldown/commit/a6d41bb204280e4d5b2ee08706e75919ce7b198f))
+* **error-view:** restore the default Collapse toggle focus ring ([#1634](https://github.com/grafana/metrics-drilldown/issues/1634)) ([71bd0b2](https://github.com/grafana/metrics-drilldown/commit/71bd0b2696c47ecb83aa68fcf0de518021c3393b))
+* **explore:** drop the Drilldown legend from Explore links ([#1582](https://github.com/grafana/metrics-drilldown/issues/1582)) ([5da38ac](https://github.com/grafana/metrics-drilldown/commit/5da38aceec344619ac9c7bb6c373560d7afbd600))
+* remove the SceneQueryRunner __name__ patch  ([#1544](https://github.com/grafana/metrics-drilldown/issues/1544)) ([cb7f405](https://github.com/grafana/metrics-drilldown/commit/cb7f40563b14353127b7a6e98b767b9a5b7b0680))
+* remove the SceneQueryRunner __name__ patch now that Scenes 8 skips manual ad hoc filters. Scenes 8.14.0 stopped sending ad hoc variables with applyMode manual as request.filters, and VAR_FILTERS is manual, so nothing injects __name__ into panel queries anymore. ([cb7f405](https://github.com/grafana/metrics-drilldown/commit/cb7f40563b14353127b7a6e98b767b9a5b7b0680))
+* **sidebar:** expose the open pane state with aria-expanded and aria-controls ([#1614](https://github.com/grafana/metrics-drilldown/issues/1614)) ([0242640](https://github.com/grafana/metrics-drilldown/commit/0242640a33ef52dc1e4ce90bafb74eac0b09cfda))
+
+
+### 🧹 Chore
+
+* **ci:** update workflows and automate release approvals ([#1648](https://github.com/grafana/metrics-drilldown/issues/1648)) ([1489c40](https://github.com/grafana/metrics-drilldown/commit/1489c40f1863bc41d7df812359a38eede514e8d7))
+* **deps:** combine Renovate toolchain updates ([#1615](https://github.com/grafana/metrics-drilldown/issues/1615)) ([a49d1b1](https://github.com/grafana/metrics-drilldown/commit/a49d1b13a9e26f373d5e9e71270e6bb82297f2f4))
+* **deps:** Update dependency @grafana/plugin-e2e to v4.1.1 ([#1612](https://github.com/grafana/metrics-drilldown/issues/1612)) ([6b5beac](https://github.com/grafana/metrics-drilldown/commit/6b5beac1522e867cf52f29d976dd8b6010d7e0c2))
+* **deps:** Update dependency @grafana/sign-plugin to v4 ([#1626](https://github.com/grafana/metrics-drilldown/issues/1626)) ([f840680](https://github.com/grafana/metrics-drilldown/commit/f84068008edeb0f46f1fcdec6d81a57e1c72acad))
+* **deps:** Update dependency @playwright/test to v1.65.0 ([#1599](https://github.com/grafana/metrics-drilldown/issues/1599)) ([c788d6b](https://github.com/grafana/metrics-drilldown/commit/c788d6b7106a7ab3a40c6a590deda13c597134d8))
+* **deps:** Update dependency @playwright/test to v1.65.1 ([#1609](https://github.com/grafana/metrics-drilldown/issues/1609)) ([e7abf1d](https://github.com/grafana/metrics-drilldown/commit/e7abf1dcd8df7b52c1aae5ddff72881a06e6a0bd))
+* **deps:** Update dependency @playwright/test to v1.65.2 ([#1637](https://github.com/grafana/metrics-drilldown/issues/1637)) ([79cd432](https://github.com/grafana/metrics-drilldown/commit/79cd432cc6f8224ba0af31562e661ae617140817))
+* **deps:** Update dependency @prometheus-io/lezer-promql to ^0.316.0 ([#1600](https://github.com/grafana/metrics-drilldown/issues/1600)) ([ea23416](https://github.com/grafana/metrics-drilldown/commit/ea23416721091022094fd371a4739234fe3735e5))
+* **deps:** Update dependency @testing-library/jest-dom to v8 ([#1639](https://github.com/grafana/metrics-drilldown/issues/1639)) ([4b42f17](https://github.com/grafana/metrics-drilldown/commit/4b42f17ccce66fb86fa27cc4ba5bd7a4bdeffd41))
+* **deps:** Update dependency dotenv to v18.0.10 ([#1594](https://github.com/grafana/metrics-drilldown/issues/1594)) ([ac730c5](https://github.com/grafana/metrics-drilldown/commit/ac730c5629b2297cf9cfef1da96d8dd1d2f86398))
+* **deps:** Update dependency sass to v1.108.2 ([#1596](https://github.com/grafana/metrics-drilldown/issues/1596)) ([ba269e5](https://github.com/grafana/metrics-drilldown/commit/ba269e56d1a33ecca71f88568fccc044cdbf6008))
+* **deps:** Update docker.io/prom/prometheus Docker tag to v3.16.0 ([#1601](https://github.com/grafana/metrics-drilldown/issues/1601)) ([b498b3e](https://github.com/grafana/metrics-drilldown/commit/b498b3e1cd35139a170866de098ed664e801deab))
+* **deps:** Update GitHub Actions ([#1638](https://github.com/grafana/metrics-drilldown/issues/1638)) ([cfb4e42](https://github.com/grafana/metrics-drilldown/commit/cfb4e42c2edfa0a642d366a40ebd44d4bee44dc5))
+* **deps:** update grafana/plugin-actions/create-plugin-update action to v2.1.1 ([#1625](https://github.com/grafana/metrics-drilldown/issues/1625)) ([c5c5ebe](https://github.com/grafana/metrics-drilldown/commit/c5c5ebee4416b5cf400e4c1ea14f0f35a036bd1c))
+* **deps:** update grafana/plugin-ci-workflows/ci-cd-workflows action to v12.1.1 ([#1603](https://github.com/grafana/metrics-drilldown/issues/1603)) ([3f2ad8a](https://github.com/grafana/metrics-drilldown/commit/3f2ad8a5be3fcff3f3f937475e0776587cc45923))
+* **deps:** Update grafana/shared-workflows digest to 661b226 ([#1608](https://github.com/grafana/metrics-drilldown/issues/1608)) ([af26548](https://github.com/grafana/metrics-drilldown/commit/af26548aa1ddc03894bb252612e17eb7e041946f))
+* **deps:** update grafana/shared-workflows/create-github-app-token action to v1.0 ([#1640](https://github.com/grafana/metrics-drilldown/issues/1640)) ([463a6fb](https://github.com/grafana/metrics-drilldown/commit/463a6fb443fc33f68481a319a3a25353352d866a))
+* **deps:** Update Node.js to v26 ([#1641](https://github.com/grafana/metrics-drilldown/issues/1641)) ([cd42b9f](https://github.com/grafana/metrics-drilldown/commit/cd42b9ffa6827fb861f78c896398deaa8dbbcc7e))
+* **deps:** Update pnpm to v11.29.0 ([#1611](https://github.com/grafana/metrics-drilldown/issues/1611)) ([c0a0d70](https://github.com/grafana/metrics-drilldown/commit/c0a0d702ee70309c82be409b3c115b531c5b79c1))
+* update packages ([#1644](https://github.com/grafana/metrics-drilldown/issues/1644)) ([c8a459c](https://github.com/grafana/metrics-drilldown/commit/c8a459c030e992c5d928a3fd0d243d19096b865b))
+
+## [3.2.0](https://github.com/grafana/metrics-drilldown/compare/v3.1.0...v3.2.0) (2026-11-12)
+
+
+### 🎉 Features
+
+* add sidebar otel filtering by semantic convention categories ([#1536](https://github.com/grafana/metrics-drilldown/issues/1536)) ([7c03a8e](https://github.com/grafana/metrics-drilldown/commit/7c03a8e0bc42ae20e2d776c51bcbed5a6781c50c))
+* replace config.datasources in MetricsDrilldownDataSourceVariable ([#1558](https://github.com/grafana/metrics-drilldown/issues/1558)) ([aab1902](https://github.com/grafana/metrics-drilldown/commit/aab19026448db7cf210e88f96f82c47535a90e98))
+* replace getDatasourceSrv with new apis ([#1538](https://github.com/grafana/metrics-drilldown/issues/1538)) ([2198e69](https://github.com/grafana/metrics-drilldown/commit/2198e69f4a2ad7b49f70130d5b19f90dd0b66f0d))
+
+
+### 🐛 Bug Fixes
+
+* **deps:** remediate glob CVEs ([#1591](https://github.com/grafana/metrics-drilldown/issues/1591)) ([54f1e61](https://github.com/grafana/metrics-drilldown/commit/54f1e6189e290f186cb742f33be03ee18ecab5b0))
+* **loading:** remove top level Suspense from App ([#1578](https://github.com/grafana/metrics-drilldown/issues/1578)) ([8604254](https://github.com/grafana/metrics-drilldown/commit/86042543985ec0ba9ae3c2ec73bb8eef51003fd2))
+
+
+### 🧪 Tests
+
+* add stable selectors for Metrics Drilldown introductions ([#1589](https://github.com/grafana/metrics-drilldown/issues/1589)) ([8a2dfd7](https://github.com/grafana/metrics-drilldown/commit/8a2dfd76757a6d8ecba569ef6141a8a603029e0b))
+
+
+### 🧹 Chore
+
+* **deps:** combine dependency updates ([#1592](https://github.com/grafana/metrics-drilldown/issues/1592)) ([e2bb14f](https://github.com/grafana/metrics-drilldown/commit/e2bb14f8356380a6d860c2e14d25c19c678134da))
+* **deps:** Update Build tools ([#1570](https://github.com/grafana/metrics-drilldown/issues/1570)) ([d2cb3d4](https://github.com/grafana/metrics-drilldown/commit/d2cb3d49d3a96da299d8c9ddcc2328175984f6f1))
+* **deps:** Update Build tools ([#1583](https://github.com/grafana/metrics-drilldown/issues/1583)) ([074a5c0](https://github.com/grafana/metrics-drilldown/commit/074a5c0d563c89087b9fae22ddf55f1acc855463))
+* **deps:** Update dependency @grafana/plugin-e2e to v4 ([#1587](https://github.com/grafana/metrics-drilldown/issues/1587)) ([3d6e738](https://github.com/grafana/metrics-drilldown/commit/3d6e738f1cd0aefa0237e5e2d560a3e40675bb37))
+* **deps:** Update dependency dotenv to v18.0.9 ([#1572](https://github.com/grafana/metrics-drilldown/issues/1572)) ([c17367a](https://github.com/grafana/metrics-drilldown/commit/c17367a6e8d22e9c3bf27301a075f0eaa4b25927))
+* **deps:** Update dependency sass to v1.108.1 ([#1585](https://github.com/grafana/metrics-drilldown/issues/1585)) ([ff68062](https://github.com/grafana/metrics-drilldown/commit/ff68062f7df069d7956da98c0b211aca16afeaab))
+* **deps:** Update pnpm to v11.28.11 ([#1584](https://github.com/grafana/metrics-drilldown/issues/1584)) ([caa7633](https://github.com/grafana/metrics-drilldown/commit/caa763377d2b65c2fb54bc02a3bdcb273abc9a7c))
+* **deps:** Update TypeScript and linting ([#1586](https://github.com/grafana/metrics-drilldown/issues/1586)) ([781eec7](https://github.com/grafana/metrics-drilldown/commit/781eec7cafb104379fd372c5ff568bdd01b8136c))
+
+## [3.1.0](https://github.com/grafana/metrics-drilldown/compare/v3.0.0...v3.1.0) (2026-10-28)
+
+
+### 🎉 Features
+
+* metrics drilldown exemplars to traces ([#1516](https://github.com/grafana/metrics-drilldown/issues/1516)) ([1cb5746](https://github.com/grafana/metrics-drilldown/commit/1cb57468c476c4188a0de64b2ec4bc6f9b58531d))
+* replace config.appSubUrl usages ([#1541](https://github.com/grafana/metrics-drilldown/issues/1541)) ([3df59c2](https://github.com/grafana/metrics-drilldown/commit/3df59c26f5229350a86a1c33d58e8f59a22f69e2))
+* replace config.datasources in kgAnnotations ([#1556](https://github.com/grafana/metrics-drilldown/issues/1556)) ([cf5a18e](https://github.com/grafana/metrics-drilldown/commit/cf5a18e26bde766df6c54ab952a6ba5fbac8c97c))
+* replace usages of config.apps ([#1542](https://github.com/grafana/metrics-drilldown/issues/1542)) ([46f65c1](https://github.com/grafana/metrics-drilldown/commit/46f65c17827248dd87b22a19431eaa8036e237ad))
+* replaces config.datasources with getDataSourceInstanceList ([#1555](https://github.com/grafana/metrics-drilldown/issues/1555)) ([8c14b43](https://github.com/grafana/metrics-drilldown/commit/8c14b435741a689514a3b9817a16d93a95143dee))
+* use OpenFeature providers from `@grafana/runtime` ([#1497](https://github.com/grafana/metrics-drilldown/issues/1497)) ([e02fde3](https://github.com/grafana/metrics-drilldown/commit/e02fde3a86246615c6537d28939e5fa2c0de6cf2))
+
+
+### 🐛 Bug Fixes
+
+* **breakdown:** enumerate complete label values ([#1471](https://github.com/grafana/metrics-drilldown/issues/1471)) ([8431f37](https://github.com/grafana/metrics-drilldown/commit/8431f37f85b1326677c507f82cdb1d24f1adad51))
+* **search:** make metric name search case-insensitive ([#1452](https://github.com/grafana/metrics-drilldown/issues/1452)) ([ffc4840](https://github.com/grafana/metrics-drilldown/commit/ffc48408819bd41c8ff9613d3494d9ba21384c93))
+* **search:** match metric names case-insensitively ([ffc4840](https://github.com/grafana/metrics-drilldown/commit/ffc48408819bd41c8ff9613d3494d9ba21384c93))
+
+
+### ♻️ Code Refactoring
+
+* clean panel UI actions ([#1501](https://github.com/grafana/metrics-drilldown/issues/1501)) ([cf7199d](https://github.com/grafana/metrics-drilldown/commit/cf7199d6039f89b496ea4ee19d16bc3e5bc12978))
+
+
+### 🧹 Chore
+
+* **deps:** bump grafana packages and grafanaDependency ([#1560](https://github.com/grafana/metrics-drilldown/issues/1560)) ([1ba0cfa](https://github.com/grafana/metrics-drilldown/commit/1ba0cfab4e6a10d4048f90a1f260b6aeb9931be6))
+* **deps:** combined dependency updates and pnpm audit fixes ([#1564](https://github.com/grafana/metrics-drilldown/issues/1564)) ([5943f88](https://github.com/grafana/metrics-drilldown/commit/5943f88e072433011a8d6fc84a8238951c7b4b72))
+* **deps:** Update Build tools ([#1522](https://github.com/grafana/metrics-drilldown/issues/1522)) ([40f68a5](https://github.com/grafana/metrics-drilldown/commit/40f68a5b7271b91f7111a2d3058f216c7d75f05a))
+* **deps:** Update dependency @grafana/lezer-logql to ^0.4.0 ([#1525](https://github.com/grafana/metrics-drilldown/issues/1525)) ([4b6d5c2](https://github.com/grafana/metrics-drilldown/commit/4b6d5c2e5f0cae2af5ef4d219dcc5c9d40bf5183))
+* **deps:** Update dependency @grafana/plugin-e2e to v3.15.1 ([#1526](https://github.com/grafana/metrics-drilldown/issues/1526)) ([18eaf4e](https://github.com/grafana/metrics-drilldown/commit/18eaf4e5465062ddaff2d1b42aa795ac239abc4e))
+* **deps:** Update dependency @grafana/scenes to v8 ([#1528](https://github.com/grafana/metrics-drilldown/issues/1528)) ([adbb2b6](https://github.com/grafana/metrics-drilldown/commit/adbb2b609bf5b598bca613cca9cfb7e9d4ddbdd6))
+* **deps:** Update dependency @playwright/test to v1.64.0 ([#1504](https://github.com/grafana/metrics-drilldown/issues/1504)) ([ab24593](https://github.com/grafana/metrics-drilldown/commit/ab245938270f9c51af3664fe7799d5ba77cd6cac))
+* **deps:** Update dependency @playwright/test to v1.64.1 ([#1521](https://github.com/grafana/metrics-drilldown/issues/1521)) ([b8053bd](https://github.com/grafana/metrics-drilldown/commit/b8053bd61422a6576f646cbb041b2f94ce3b77ac))
+* **deps:** Update dependency chokidar@^3 to v5 ([#1506](https://github.com/grafana/metrics-drilldown/issues/1506)) ([2e77b0a](https://github.com/grafana/metrics-drilldown/commit/2e77b0a1e99f85ca337cb3bf349abceca6bb97aa))
+* **deps:** Update dependency dotenv to v18 ([#1508](https://github.com/grafana/metrics-drilldown/issues/1508)) ([47a0b44](https://github.com/grafana/metrics-drilldown/commit/47a0b44c8b8782ad8e3f274a7406f1d3180a4d67))
+* **deps:** Update dependency dotenv to v18.0.8 ([#1523](https://github.com/grafana/metrics-drilldown/issues/1523)) ([2b0a15e](https://github.com/grafana/metrics-drilldown/commit/2b0a15e927a7d3af204239946811b4133ea96769))
+* **deps:** Update dependency eslint-webpack-plugin&gt;micromatch to v4 ([#1509](https://github.com/grafana/metrics-drilldown/issues/1509)) ([4176e98](https://github.com/grafana/metrics-drilldown/commit/4176e98abce3cb2bc7816894cbf36427a0e1a195))
+* **deps:** Update dependency js-yaml@^3 to v5 ([#1510](https://github.com/grafana/metrics-drilldown/issues/1510)) ([6c4f4a9](https://github.com/grafana/metrics-drilldown/commit/6c4f4a9eea1b3e587089a210700cbc2f970b29e5))
+* **deps:** Update GitHub Actions ([#1507](https://github.com/grafana/metrics-drilldown/issues/1507)) ([e4275a1](https://github.com/grafana/metrics-drilldown/commit/e4275a1193696b4619b589f937ffc01ca4b132ae))
+* **deps:** Update Node.js to v24.22.0 ([#1527](https://github.com/grafana/metrics-drilldown/issues/1527)) ([1a76d7a](https://github.com/grafana/metrics-drilldown/commit/1a76d7a9c0150446b9776bfdd881b47d0f9da46a))
+* **deps:** Update pnpm to v11.28.5 ([#1503](https://github.com/grafana/metrics-drilldown/issues/1503)) ([ecbbf1f](https://github.com/grafana/metrics-drilldown/commit/ecbbf1fe5b93b1a9d298b28e5fe402db616a57bb))
+* **deps:** Update pnpm to v11.28.8 ([#1549](https://github.com/grafana/metrics-drilldown/issues/1549)) ([16e45b7](https://github.com/grafana/metrics-drilldown/commit/16e45b78817a0c90e4335202352a6cb0eb6e6c98))
+* **deps:** Update React ecosystem to v19.3.1 ([#1524](https://github.com/grafana/metrics-drilldown/issues/1524)) ([b9db582](https://github.com/grafana/metrics-drilldown/commit/b9db58253887a8259997c7f17425c38ab1bce271))
+* remove docs ([#1520](https://github.com/grafana/metrics-drilldown/issues/1520)) ([b508e10](https://github.com/grafana/metrics-drilldown/commit/b508e10ef8f366ba44ff6eb54be0a76467bc35a5))
+
+## [3.0.0](https://github.com/grafana/metrics-drilldown/compare/v2.5.1...v3.0.0) (2026-10-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* force breaking change bump for #1436 ([#1456](https://github.com/grafana/metrics-drilldown/issues/1456))
+
+### 🎉 Features
+
+* add SLO-tracked metric filtering and indicators ([#1429](https://github.com/grafana/metrics-drilldown/issues/1429)) ([783512e](https://github.com/grafana/metrics-drilldown/commit/783512e97e454b2bf84299695a05cb96a108600f))
+* allow users to turn on and off y axis sync in breakdown ([#1483](https://github.com/grafana/metrics-drilldown/issues/1483)) ([0a0e053](https://github.com/grafana/metrics-drilldown/commit/0a0e0536564c77d6227164ff4d931b6bf701614d))
+* metrics attribute explorer ([#1393](https://github.com/grafana/metrics-drilldown/issues/1393)) ([b80834f](https://github.com/grafana/metrics-drilldown/commit/b80834f4ec19dc5a7c07f82fe563841fcefbf051))
+
+
+### 🐛 Bug Fixes
+
+* avoid PluginPage chrome for embedded trails ([190d5bf](https://github.com/grafana/metrics-drilldown/commit/190d5bfaef1e6e6776adfb5fdf3a32449184c09d))
+* **deps:** align react-router with Grafana runtime ([#1427](https://github.com/grafana/metrics-drilldown/issues/1427)) ([ad233de](https://github.com/grafana/metrics-drilldown/commit/ad233de24c6b0e5a113f547fc8876b75d9ddf905))
+* **deps:** bump pnpm overrides for CVE remediation ([97ec532](https://github.com/grafana/metrics-drilldown/commit/97ec532836f5a28f0c3a58686c359e9a9f070876))
+* **deps:** resolve pnpm audit vulnerabilities ([#1424](https://github.com/grafana/metrics-drilldown/issues/1424)) ([97ec532](https://github.com/grafana/metrics-drilldown/commit/97ec532836f5a28f0c3a58686c359e9a9f070876))
+* **deps:** resolve pnpm audit vulnerabilities ([#1484](https://github.com/grafana/metrics-drilldown/issues/1484)) ([65026f0](https://github.com/grafana/metrics-drilldown/commit/65026f095748e9b7485f12ad0e6d5a4f58f5176f))
+* **deps:** resolve pnpm audit vulnerabilities ([#1496](https://github.com/grafana/metrics-drilldown/issues/1496)) ([53f1166](https://github.com/grafana/metrics-drilldown/commit/53f1166721fc59799d24f8a5f52266ab65a86610))
+* **embedded:** fix incorrect color in embedded app ([#1459](https://github.com/grafana/metrics-drilldown/issues/1459)) ([4e42d0b](https://github.com/grafana/metrics-drilldown/commit/4e42d0bf033788148b396a05c35f6de8960896e4))
+* include Grafana prereleases in dependency range ([#1461](https://github.com/grafana/metrics-drilldown/issues/1461)) ([0b3f6e9](https://github.com/grafana/metrics-drilldown/commit/0b3f6e92cb2f511a3c65de05e55545fc0c25e0bc))
+* remove page chrome from embedded metrics drilldown ([#1432](https://github.com/grafana/metrics-drilldown/issues/1432)) ([190d5bf](https://github.com/grafana/metrics-drilldown/commit/190d5bfaef1e6e6776adfb5fdf3a32449184c09d))
+* sync y axis bug to sync on shown data ([#1482](https://github.com/grafana/metrics-drilldown/issues/1482)) ([d585b47](https://github.com/grafana/metrics-drilldown/commit/d585b47d0db7a73f87c83439d855949b23a65dc2))
+* **theme:** align radius usage with semantic tokens ([#1448](https://github.com/grafana/metrics-drilldown/issues/1448)) ([0c6c1b1](https://github.com/grafana/metrics-drilldown/commit/0c6c1b1f049640068b222fa1e636a4c276512eb0))
+* **theme:** use accent token for secondary actions ([#1446](https://github.com/grafana/metrics-drilldown/issues/1446)) ([c1f9961](https://github.com/grafana/metrics-drilldown/commit/c1f99616af89ec78a4b42d65ef88a5da6bf9bade))
+* **theme:** use page background for configure controls ([#1447](https://github.com/grafana/metrics-drilldown/issues/1447)) ([484e7c3](https://github.com/grafana/metrics-drilldown/commit/484e7c3dc9dbbcfa63dc085ed813477be8572c09))
+* **VisualRefresh:** Fixes background issue in visual refresh ([#1421](https://github.com/grafana/metrics-drilldown/issues/1421)) ([d58510e](https://github.com/grafana/metrics-drilldown/commit/d58510e355e6b0fad310c951c9889b898091f05e))
+* **VisualRefresh:** Fixes for visual refresh ([#1397](https://github.com/grafana/metrics-drilldown/issues/1397)) ([084591d](https://github.com/grafana/metrics-drilldown/commit/084591d04eb5a657e56556aa83dc1c6ccb758f64))
+
+
+### 📝 Documentation
+
+* require signed commits in CONTRIBUTING and UI screenshots ([#1466](https://github.com/grafana/metrics-drilldown/issues/1466)) ([16d300b](https://github.com/grafana/metrics-drilldown/commit/16d300babb21bb1273223757102ae5826a1b48e6))
+
+
+### 🧪 Tests
+
+* add stable onboarding tutorial selector ([#1455](https://github.com/grafana/metrics-drilldown/issues/1455)) ([61ef2f8](https://github.com/grafana/metrics-drilldown/commit/61ef2f859176bb9d2608edace346ba47ecbceade))
+* **theme:** cover visual refresh background selection ([#1449](https://github.com/grafana/metrics-drilldown/issues/1449)) ([7fab816](https://github.com/grafana/metrics-drilldown/commit/7fab816658b7d400b198e286a1b91224d22d4b25))
+
+
+### 🤖 Continuous Integrations
+
+* add local PR checks ([#1472](https://github.com/grafana/metrics-drilldown/issues/1472)) ([8653eb5](https://github.com/grafana/metrics-drilldown/commit/8653eb5e16e035d7e4cedd2463cfdd68e3422380))
+* skip the PR rate limit for Grafana members and collaborators ([#1495](https://github.com/grafana/metrics-drilldown/issues/1495)) ([dd24b5e](https://github.com/grafana/metrics-drilldown/commit/dd24b5ed4f2310bfb435d3398f17416887b090ac))
+* warn when an external author opens more than one pull request in 24 hours ([#1475](https://github.com/grafana/metrics-drilldown/issues/1475)) ([3d7e5b3](https://github.com/grafana/metrics-drilldown/commit/3d7e5b3ce6746daa0e79e356bedb8e595e625af1))
+
+
+### 🧹 Chore
+
+* add frozenLockfile to pnpm workspace ([#1428](https://github.com/grafana/metrics-drilldown/issues/1428)) ([5dd4995](https://github.com/grafana/metrics-drilldown/commit/5dd4995a32214014b35a90feb86251f7c7682ba1))
+* bump @grafana/create-plugin configuration to 7.11.0 ([#1478](https://github.com/grafana/metrics-drilldown/issues/1478)) ([ec3127a](https://github.com/grafana/metrics-drilldown/commit/ec3127a7d6f18b8e3ed59979cddb1d11824654c0))
+* bump grafana dependency to &gt;=13.1 ([#1436](https://github.com/grafana/metrics-drilldown/issues/1436)) ([d5b2d7d](https://github.com/grafana/metrics-drilldown/commit/d5b2d7d97150b57d90b6cbe5617659ab222fc8cd))
+* **ci:** use GitHub App token broker for cp-update workflow ([#1425](https://github.com/grafana/metrics-drilldown/issues/1425)) ([00fe0c0](https://github.com/grafana/metrics-drilldown/commit/00fe0c04d4926542e11010abadc0ad1e38a99a13))
+* cleanup overrides ([#1479](https://github.com/grafana/metrics-drilldown/issues/1479)) ([b97fd31](https://github.com/grafana/metrics-drilldown/commit/b97fd312d8b77c7fb79ccd77fcccd125f4338864))
+* consolidate renovate PRs and fix type issues ([#1470](https://github.com/grafana/metrics-drilldown/issues/1470)) ([06aec12](https://github.com/grafana/metrics-drilldown/commit/06aec12ec13b58d40300913b6c89661fe27f4bbb))
+* **deps:** combine Renovate dependency updates ([#1407](https://github.com/grafana/metrics-drilldown/issues/1407)) ([cd1130b](https://github.com/grafana/metrics-drilldown/commit/cd1130b6f5e0ce197c536c6fcebad6dfee26f78c))
+* **deps:** Update Build tools ([#1486](https://github.com/grafana/metrics-drilldown/issues/1486)) ([8262e60](https://github.com/grafana/metrics-drilldown/commit/8262e608318d3fd918f2a5d67a9386f685291c7c))
+* **deps:** Update dependency @grafana/plugin-e2e to v3.12.0 ([#1431](https://github.com/grafana/metrics-drilldown/issues/1431)) ([5c1b2ea](https://github.com/grafana/metrics-drilldown/commit/5c1b2ea716c4cb4d45af17445d1b880b53558e42))
+* **deps:** Update dependency @grafana/plugin-e2e to v3.14.0 ([#1445](https://github.com/grafana/metrics-drilldown/issues/1445)) ([4a1913d](https://github.com/grafana/metrics-drilldown/commit/4a1913d2c91517f9695a3c4af60e95b182c80473))
+* **deps:** Update dependency @prometheus-io/lezer-promql to ^0.315.0 ([#1489](https://github.com/grafana/metrics-drilldown/issues/1489)) ([bfc77a3](https://github.com/grafana/metrics-drilldown/commit/bfc77a3b2ec8dcaab1f9499b3daba235f962603f))
+* **deps:** Update dependency @types/node to v24.19.1 ([#1490](https://github.com/grafana/metrics-drilldown/issues/1490)) ([e831e5c](https://github.com/grafana/metrics-drilldown/commit/e831e5cb45c0dc9ee049ddf7bc0b79e3de0c42cf))
+* **deps:** update dependency overrides ([#1499](https://github.com/grafana/metrics-drilldown/issues/1499)) ([78b7512](https://github.com/grafana/metrics-drilldown/commit/78b75121e2fc5545669a64a115530c0c6c884ae7))
+* **deps:** Update dependency sass to v1.104.0 ([#1405](https://github.com/grafana/metrics-drilldown/issues/1405)) ([10bac88](https://github.com/grafana/metrics-drilldown/commit/10bac8840e0bb43f3b113983a43e05325a454701))
+* **deps:** Update dependency sass to v1.104.1 ([#1444](https://github.com/grafana/metrics-drilldown/issues/1444)) ([700aae0](https://github.com/grafana/metrics-drilldown/commit/700aae02ea8a8524cf64428349acb7b94fc52467))
+* **deps:** Update dependency sass to v1.105.0 ([#1469](https://github.com/grafana/metrics-drilldown/issues/1469)) ([a1191fc](https://github.com/grafana/metrics-drilldown/commit/a1191fccbb89bc795bf215b478e82c01e06cf474))
+* **deps:** Update docker.io/prom/prometheus Docker tag to v3.15.0 ([#1491](https://github.com/grafana/metrics-drilldown/issues/1491)) ([81405ba](https://github.com/grafana/metrics-drilldown/commit/81405baeed27c7e2ecfa21e29ef755055af20bec))
+* **deps:** Update GitHub Actions ([#1412](https://github.com/grafana/metrics-drilldown/issues/1412)) ([38d6509](https://github.com/grafana/metrics-drilldown/commit/38d6509d0f75337a5c5237f2c103e709ffd3f31e))
+* **deps:** update grafana/plugin-ci-workflows/ci-cd-workflows action to v11.2.0 ([#1430](https://github.com/grafana/metrics-drilldown/issues/1430)) ([179e295](https://github.com/grafana/metrics-drilldown/commit/179e295142dc2fec40c28523ad45256d70778a53))
+* **deps:** update grafana/plugin-ci-workflows/ci-cd-workflows action to v11.3.0 ([#1492](https://github.com/grafana/metrics-drilldown/issues/1492)) ([f20e5ee](https://github.com/grafana/metrics-drilldown/commit/f20e5ee12d09dfd5647d209edbc26b5f83f70b32))
+* **deps:** Update grafana/shared-workflows digest to d8353fd ([#1485](https://github.com/grafana/metrics-drilldown/issues/1485)) ([669148c](https://github.com/grafana/metrics-drilldown/commit/669148c89b482375cfa4b95af42b5655978cc8c3))
+* **deps:** Update Node.js to v24.21.0 ([#1414](https://github.com/grafana/metrics-drilldown/issues/1414)) ([301ae00](https://github.com/grafana/metrics-drilldown/commit/301ae00a6ed3780be40c8bc23f3792d67ba8a020))
+* **deps:** Update pnpm to v11.28.0 ([#1415](https://github.com/grafana/metrics-drilldown/issues/1415)) ([4f3c7fe](https://github.com/grafana/metrics-drilldown/commit/4f3c7fe2d40411d082cd7501cded70aaab3a78a2))
+* **deps:** Update pnpm to v11.28.4 ([#1488](https://github.com/grafana/metrics-drilldown/issues/1488)) ([7d6b369](https://github.com/grafana/metrics-drilldown/commit/7d6b3694cf51eddb0448704dbafb663a21873f02))
+* **deps:** Update Testing tools ([#1493](https://github.com/grafana/metrics-drilldown/issues/1493)) ([76cb4a7](https://github.com/grafana/metrics-drilldown/commit/76cb4a7e1929abe313a66904e646d56615df1ebd))
+* fix color for sidebar and tree filter ([#1460](https://github.com/grafana/metrics-drilldown/issues/1460)) ([32b732f](https://github.com/grafana/metrics-drilldown/commit/32b732f8dc6ca73a3641f7154b2747ebef0f470e))
+* force breaking change bump for [#1436](https://github.com/grafana/metrics-drilldown/issues/1436) ([#1456](https://github.com/grafana/metrics-drilldown/issues/1456)) ([ed0bbda](https://github.com/grafana/metrics-drilldown/commit/ed0bbda167ced776dafbf502f35b5cc7d6cc0bae))
+* move codeowners to whole drilldown squad ([#1426](https://github.com/grafana/metrics-drilldown/issues/1426)) ([206718a](https://github.com/grafana/metrics-drilldown/commit/206718aa6f0fdab7fe694a9944b337de8b76d597))
+* remove unused RudderStack events ([#1465](https://github.com/grafana/metrics-drilldown/issues/1465)) ([6784dff](https://github.com/grafana/metrics-drilldown/commit/6784dff4afaaf184ea43187e2710c8f54c1af86f))
+* **ui:** remove Grafana from extension titles ([#1435](https://github.com/grafana/metrics-drilldown/issues/1435)) ([a5c5ac7](https://github.com/grafana/metrics-drilldown/commit/a5c5ac79d88020749126029d9b0282f72ac7554a))
+* **ui:** removes the superfluous Grafana from extension titles ([a5c5ac7](https://github.com/grafana/metrics-drilldown/commit/a5c5ac79d88020749126029d9b0282f72ac7554a))
+
 ## [2.5.1](https://github.com/grafana/metrics-drilldown/compare/v2.5.0...v2.5.1) (2026-08-24)
 
 

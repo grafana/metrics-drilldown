@@ -14,6 +14,18 @@ function setup() {
 }
 
 describe('MetricsVariableFilterEngine - hierarchical prefix filtering', () => {
+  test('matches metric names case-insensitively', () => {
+    const { engine, setState } = setup();
+    const options = createOptions(['HTTP_Requests_Total', 'http_errors_total', 'cpu_usage']);
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ names: ['http_requests'] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenCalledWith({
+      options: [{ label: 'HTTP_Requests_Total', value: 'HTTP_Requests_Total' }],
+    });
+  });
+
   test('filters metrics by hierarchical prefix (parent:child)', () => {
     const { engine, setState } = setup();
     const options = createOptions([
@@ -237,11 +249,7 @@ describe('MetricsVariableFilterEngine - firingAlertMetrics filtering', () => {
 
   test('composes with prefixes filter — returns intersection', () => {
     const { engine, setState } = setup();
-    const options = createOptions([
-      'http_requests_total',
-      'http_errors_total',
-      'cpu_usage',
-    ]);
+    const options = createOptions(['http_requests_total', 'http_errors_total', 'cpu_usage']);
 
     engine.setInitOptions(options);
     engine.applyFilters(
@@ -278,10 +286,148 @@ describe('MetricsVariableFilterEngine - firingAlertMetrics filtering', () => {
     engine.setInitOptions(options);
     // forceUpdate: true so the reset path runs even though the engine starts with empty filters
     engine.applyFilters(
-      { categories: [], prefixes: [], suffixes: [], names: [], firingAlertMetrics: [] },
+      {
+        categories: [],
+        metricCategories: [],
+        prefixes: [],
+        suffixes: [],
+        names: [],
+        firingAlertMetrics: [],
+        sloTrackedMetrics: [],
+      },
       { forceUpdate: true, notify: false }
     );
 
     expect(setState).toHaveBeenCalledWith({ options });
+  });
+});
+
+describe('MetricsVariableFilterEngine - sloTrackedMetrics filtering', () => {
+  test('filters to exact tracked metric names and ignores unknown names', () => {
+    const { engine, setState } = setup();
+    const options = createOptions(['http_requests_total', 'http_errors_total', 'cpu_usage']);
+
+    engine.setInitOptions(options);
+    engine.applyFilters(
+      { sloTrackedMetrics: ['http_requests_total', 'missing_metric'] },
+      { forceUpdate: false, notify: false }
+    );
+
+    expect(setState).toHaveBeenCalledWith({
+      options: [{ label: 'http_requests_total', value: 'http_requests_total' }],
+    });
+  });
+
+  test('composes with prefix, suffix, search, and firing-alert dimensions', () => {
+    const options = createOptions([
+      'http_api_requests_total',
+      'http_web_requests_total',
+      'http_api_errors_total',
+      'cpu_usage',
+    ]);
+    const filtered = MetricsVariableFilterEngine.getFilteredOptions(options, {
+      categories: [],
+      metricCategories: [],
+      prefixes: ['http'],
+      suffixes: ['total'],
+      names: ['.*api.*'],
+      firingAlertMetrics: ['http_api_requests_total', 'http_web_requests_total'],
+      sloTrackedMetrics: ['http_api_requests_total', 'http_api_errors_total'],
+    });
+
+    expect(filtered).toEqual([{ label: 'http_api_requests_total', value: 'http_api_requests_total' }]);
+  });
+
+  test('clearing the SLO dimension restores the original options', () => {
+    const { engine, setState } = setup();
+    const options = createOptions(['http_requests_total', 'cpu_usage']);
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ sloTrackedMetrics: ['http_requests_total'] }, { forceUpdate: false, notify: false });
+    engine.applyFilters({ sloTrackedMetrics: [] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenLastCalledWith({ options });
+  });
+});
+
+describe('MetricsVariableFilterEngine - metricCategories filtering', () => {
+  const options = createOptions([
+    'go_goroutines',
+    'jvm_memory_used_bytes',
+    'http_requests_total',
+    'prometheus_http_requests_total',
+    'node_cpu_seconds_total',
+  ]);
+
+  test('filters metrics by one category', () => {
+    const { engine, setState } = setup();
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ metricCategories: ['runtime'] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenCalledWith({
+      options: [
+        { label: 'go_goroutines', value: 'go_goroutines' },
+        { label: 'jvm_memory_used_bytes', value: 'jvm_memory_used_bytes' },
+      ],
+    });
+  });
+
+  test('keeps the metrics of any of the selected categories', () => {
+    const { engine, setState } = setup();
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ metricCategories: ['runtime', 'http'] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenCalledWith({
+      options: [
+        { label: 'go_goroutines', value: 'go_goroutines' },
+        { label: 'jvm_memory_used_bytes', value: 'jvm_memory_used_bytes' },
+        { label: 'http_requests_total', value: 'http_requests_total' },
+      ],
+    });
+  });
+
+  test('"other" keeps the metrics that match no category', () => {
+    const { engine, setState } = setup();
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ metricCategories: ['other'] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenCalledWith({
+      options: [
+        { label: 'prometheus_http_requests_total', value: 'prometheus_http_requests_total' },
+        { label: 'node_cpu_seconds_total', value: 'node_cpu_seconds_total' },
+      ],
+    });
+  });
+
+  test('composes with the prefix filter', () => {
+    const { engine, setState } = setup();
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ metricCategories: ['runtime'], prefixes: ['go'] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenCalledWith({ options: [{ label: 'go_goroutines', value: 'go_goroutines' }] });
+  });
+
+  test('does not touch the rules categories filter', () => {
+    const { engine } = setup();
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ metricCategories: ['runtime'] }, { forceUpdate: false, notify: false });
+
+    expect(engine.getFilters().categories).toEqual([]);
+    expect(engine.getFilters().metricCategories).toEqual(['runtime']);
+  });
+
+  test('clearing the categories restores the original options', () => {
+    const { engine, setState } = setup();
+
+    engine.setInitOptions(options);
+    engine.applyFilters({ metricCategories: ['runtime'] }, { forceUpdate: false, notify: false });
+    engine.applyFilters({ metricCategories: [] }, { forceUpdate: false, notify: false });
+
+    expect(setState).toHaveBeenLastCalledWith({ options });
   });
 });

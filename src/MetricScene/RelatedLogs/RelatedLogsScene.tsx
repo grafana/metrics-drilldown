@@ -20,15 +20,14 @@ import {
 import { Spinner, Stack, useStyles2 } from '@grafana/ui';
 import React from 'react';
 
-import { NoRelatedLogs } from './NoRelatedLogsFound';
-import { OpenInLogsDrilldownButton, type LogsDrilldownLinkContext } from './OpenInLogsDrilldownButton';
-import { type RelatedLogsOrchestrator } from './RelatedLogsOrchestrator';
 import { actionViews } from '../../MetricScene/MetricActionBar';
 import { VAR_FILTERS, VAR_LOGS_DATASOURCE, VAR_LOGS_DATASOURCE_EXPR } from '../../shared/shared';
-import { reportExploreMetrics } from '../../shared/tracking/interactions';
 import { DS_HEALTH_CHECK_TIMEOUT_S } from '../../shared/utils/utils.datasource';
 import { isCustomVariable } from '../../shared/utils/utils.variables';
 import { signalOnQueryComplete } from '../utils/signalOnQueryComplete';
+import { NoRelatedLogs } from './NoRelatedLogsFound';
+import { OpenInLogsDrilldownButton, type LogsDrilldownLinkContext } from './OpenInLogsDrilldownButton';
+import { type RelatedLogsOrchestrator } from './RelatedLogsOrchestrator';
 
 interface RelatedLogsSceneProps {
   orchestrator: RelatedLogsOrchestrator;
@@ -71,8 +70,11 @@ export class RelatedLogsScene extends SceneObjectBase<RelatedLogsSceneState> {
     // If data sources have already been loaded, we don't need to fetch them again
     if (!this.state.orchestrator.lokiDataSources.length) {
       this.setState({ loading: true });
-      await this.state.orchestrator.findAndCheckAllDatasources();
-      this.setState({ loading: false });
+      try {
+        await this.state.orchestrator.findAndCheckAllDatasources();
+      } finally {
+        this.setState({ loading: false });
+      }
     } else {
       this.setupLogsPanel();
     }
@@ -155,14 +157,6 @@ export class RelatedLogsScene extends SceneObjectBase<RelatedLogsSceneState> {
       $variables: new SceneVariableSet({ variables: [logsDataSourceVariable] }),
       controls: [new VariableValueSelectors({ layout: 'vertical' })],
     });
-    this._subs.add(
-      logsDataSourceVariable.subscribeToState((newState, prevState) => {
-        if (newState.value !== prevState.value) {
-          reportExploreMetrics('related_logs_action_clicked', { action: 'logs_data_source_changed' });
-        }
-      })
-    );
-
     // Update Loki query
     this.updateLokiQuery();
   }

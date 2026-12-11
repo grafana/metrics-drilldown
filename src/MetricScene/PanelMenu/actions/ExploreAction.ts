@@ -1,13 +1,12 @@
-import { type PanelMenuItem } from '@grafana/data';
+import { locationUtil, type PanelMenuItem } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { config } from '@grafana/runtime';
-import { getExploreURL, sceneGraph, VizPanel } from '@grafana/scenes';
+import { getExploreURL, sceneGraph, VizPanel, type SceneObject } from '@grafana/scenes';
 
 import { reportExploreMetrics } from 'shared/tracking/interactions';
-import { removeIgnoreUsageLabel } from 'shared/utils/utils.queries';
+import { toExploreQuery } from 'shared/utils/utils.queries';
 
 export class ExploreAction {
-  static create(panelMenuInstance: any): PanelMenuItem {
+  static create(panelMenuInstance: SceneObject): PanelMenuItem {
     let exploreUrl: Promise<string | undefined> | undefined;
 
     try {
@@ -20,16 +19,7 @@ export class ExploreAction {
       // when used in the metric select scene case,
       // this will get the explore url with interpolated variables and include the labels __ignore_usage__, this is a known issue
       // in the metric scene we do not get use the __ignore_usage__ labels in the explore url
-      exploreUrl = getExploreURL(panelData, panelMenuInstance, panelData.timeRange, (query) => {
-        if ('expr' in query && typeof query.expr === 'string') {
-          return {
-            ...query,
-            expr: removeIgnoreUsageLabel(query.expr),
-          };
-        }
-
-        return query;
-      });
+      exploreUrl = getExploreURL(panelData, panelMenuInstance, panelData.timeRange, toExploreQuery);
     } catch {}
 
     return {
@@ -39,7 +29,7 @@ export class ExploreAction {
         reportExploreMetrics('selected_metric_action_clicked', { action: 'panel_menu_explore' });
         return exploreUrl?.then((url) => {
           if (url) {
-            window.open(`${config.appSubUrl}${url}`, '_blank');
+            window.open(locationUtil.assureBaseUrl(url), '_blank');
           }
         });
       },

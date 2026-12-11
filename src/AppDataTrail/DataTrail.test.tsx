@@ -1,18 +1,27 @@
 import { dateTime, LoadingState, urlUtil } from '@grafana/data';
-import { locationService, setDataSourceSrv, setRunRequest } from '@grafana/runtime';
-import { sceneGraph, sceneUtils } from '@grafana/scenes';
+import { locationService, LocationServiceProvider, setDataSourceSrv, setRunRequest } from '@grafana/runtime';
+import { sceneGraph, sceneUtils, UrlSyncContextProvider } from '@grafana/scenes';
+import { act, render, waitFor } from '@testing-library/react';
+import React from 'react';
+import { Router } from 'react-router-dom';
 import { of } from 'rxjs';
 
+import { LabelsDataSource } from 'MetricsReducer/labels/LabelsDataSource';
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { MetricsReducer } from 'MetricsReducer/MetricsReducer';
 import { type PanelDataRequestPayload } from 'shared/GmdVizPanel/components/addToDashboard/addToDashboard';
+import { EventOpenCreateAlert } from 'shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
+import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
+import { PREF_KEYS } from 'shared/user-preferences/pref-keys';
+import { userStorage } from 'shared/user-preferences/userStorage';
 
-import { DataTrail } from './DataTrail';
 import { MetricScene } from '../MetricScene/MetricScene';
 import { MetricSelectedEvent, VAR_FILTERS } from '../shared/shared';
 import { activateFullSceneTree } from '../shared/utils/utils.testing';
 import { isAdHocFiltersVariable } from '../shared/utils/utils.variables';
 import { DataSourceType, MockDataSourceSrv } from '../test/mocks/datasource';
+import { DataTrail } from './DataTrail';
+import { MetricsDrilldownDataSourceVariable } from './MetricsDrilldownDataSourceVariable';
 
 function getFilterVar(trail: DataTrail) {
   const variable = sceneGraph.lookupVariable(VAR_FILTERS, trail);
@@ -30,7 +39,12 @@ describe('DataTrail', () => {
         type: DataSourceType.Prometheus,
         uid: 'ds',
       },
+      labels: {
+        uid: LabelsDataSource.uid,
+      },
     });
+    const labelsDataSource = await dataSourceSrv.get(LabelsDataSource.uid);
+    labelsDataSource.metricFindQuery = async () => [];
     setDataSourceSrv(dataSourceSrv);
     setRunRequest(() =>
       of({
@@ -383,6 +397,94 @@ describe('DataTrail - URL serialization of KG overrides', () => {
   });
 });
 
+describe('DataTrail datasource URL synchronization', () => {
+  beforeEach(() => {
+    locationService.push('/');
+    userStorage.clear();
+  });
+
+  afterEach(() => {
+    userStorage.clear();
+  });
+
+  it('should preserve a validated standalone UID during initial URL sync', () => {
+    const trail = new DataTrail({ initialDS: 'ds' });
+
+    sceneUtils.syncStateFromSearchParams(trail, new URLSearchParams('var-ds=deleted-uid'));
+
+    expect(sceneGraph.lookupVariable('ds', trail)?.getValue()).toBe('ds');
+  });
+
+  it('should retain embedded namespaced datasource selection', () => {
+    const trail = new DataTrail({ initialDS: 'ds', embedded: true });
+
+    sceneUtils.syncStateFromSearchParams(trail, new URLSearchParams('var-ds=host-ds&gmd-var-ds=embedded-ds'), {
+      namespace: 'gmd',
+    });
+
+    expect(sceneGraph.lookupVariable('ds', trail)?.getValue()).toBe('embedded-ds');
+  });
+
+  it('should ignore the host datasource URL when the embedded namespace is absent', () => {
+    const trail = new DataTrail({ initialDS: 'embedded-ds', embedded: true });
+
+    sceneUtils.syncStateFromSearchParams(trail, new URLSearchParams('var-ds=host-ds'), { namespace: 'gmd' });
+
+    expect(sceneGraph.lookupVariable('ds', trail)?.getValue()).toBe('embedded-ds');
+  });
+
+  describe('with an activated datasource', () => {
+    let trail: DataTrail;
+    let variable: MetricsDrilldownDataSourceVariable;
+    let deactivate: () => void;
+    let rerender: ReturnType<typeof render>['rerender'];
+
+    const renderScene = () => (
+      <LocationServiceProvider service={locationService}>
+        <Router location={locationService.getLocation()} navigator={locationService.getHistory()}>
+          <UrlSyncContextProvider scene={trail} updateUrlOnInit={true} createBrowserHistorySteps={true}>
+            <span />
+          </UrlSyncContextProvider>
+        </Router>
+      </LocationServiceProvider>
+    );
+
+    beforeEach(() => {
+      locationService.push('/?var-ds=deleted-uid');
+      trail = new DataTrail({ initialDS: 'ds' });
+      variable = sceneGraph.findByKeyAndType(trail, 'ds', MetricsDrilldownDataSourceVariable);
+      ({ rerender } = render(renderScene()));
+      act(() => {
+        deactivate = variable.activate();
+      });
+    });
+
+    afterEach(() => {
+      act(() => deactivate());
+    });
+
+    it('should retain the validated UID after provider initialization and activation', () => {
+      expect(variable.getValue()).toBe('ds');
+      expect(locationService.getSearchObject()['var-ds']).toBe('ds');
+    });
+
+    it('should update the URL and stored preference when the picker changes', () => {
+      act(() => variable.changeValueTo('embedded-ds', 'Embedded Prometheus', true));
+
+      expect(locationService.getSearchObject()['var-ds']).toBe('embedded-ds');
+      expect(userStorage.getItem(PREF_KEYS.DATASOURCE)).toBe('embedded-ds');
+    });
+
+    it('should update the datasource and stored preference when navigating', async () => {
+      act(() => locationService.push('/?var-ds=embedded-ds'));
+      rerender(renderScene());
+
+      await waitFor(() => expect(variable.getValue()).toBe('embedded-ds'));
+      expect(userStorage.getItem(PREF_KEYS.DATASOURCE)).toBe('embedded-ds');
+    });
+  });
+});
+
 describe('DataTrail - Add to Dashboard', () => {
   let dataTrail: DataTrail;
 
@@ -424,5 +526,181 @@ describe('DataTrail - Add to Dashboard', () => {
 
     expect(dataTrail.state.isAddToDashboardModalOpen).toBe(false);
     expect(dataTrail.state.addToDashboardPanelData).toBeUndefined();
+  });
+});
+
+describe('DataTrail - Create Alert', () => {
+  let dataTrail: DataTrail;
+
+  beforeAll(() => {
+    const dataSourceSrv = new MockDataSourceSrv({
+      prom: {
+        name: 'Prometheus',
+        type: DataSourceType.Prometheus,
+        uid: 'ds',
+      },
+    });
+    setDataSourceSrv(dataSourceSrv);
+    setRunRequest(() =>
+      of({
+        state: LoadingState.Done,
+        series: [],
+        timeRange: {
+          from: dateTime(),
+          to: dateTime(),
+          raw: { from: '', to: '' },
+        },
+      })
+    );
+  });
+
+  beforeEach(() => {
+    dataTrail = new DataTrail({});
+  });
+
+  it('should initialize with modal closed and component unavailable', () => {
+    expect(dataTrail.state.isCreateAlertModalOpen).toBe(false);
+    expect(dataTrail.state.isCreateAlertAvailable).toBe(false);
+    expect(dataTrail.state.createAlertPanelData).toBeUndefined();
+  });
+
+  it('should open modal with panel data', () => {
+    const mockPanelData: PanelDataRequestPayload = {
+      panel: {
+        type: 'timeseries',
+        title: 'Test',
+        targets: [],
+        datasource: { type: 'prometheus', uid: 'test' },
+      },
+      range: { from: 'now-1h', to: 'now', raw: { from: 'now-1h', to: 'now' } },
+    } as any;
+
+    dataTrail.openCreateAlertModal(mockPanelData);
+
+    expect(dataTrail.state.isCreateAlertModalOpen).toBe(true);
+    expect(dataTrail.state.createAlertPanelData).toBe(mockPanelData);
+  });
+
+  it('should close modal and clear panel data', () => {
+    const mockPanelData: PanelDataRequestPayload = {
+      panel: { type: 'timeseries', title: 'Test', targets: [], datasource: null },
+      range: { from: 'now-1h', to: 'now', raw: { from: 'now-1h', to: 'now' } },
+    } as any;
+
+    dataTrail.openCreateAlertModal(mockPanelData);
+    dataTrail.closeCreateAlertModal();
+
+    expect(dataTrail.state.isCreateAlertModalOpen).toBe(false);
+    expect(dataTrail.state.createAlertPanelData).toBeUndefined();
+  });
+
+  it('should open the modal with the event payload when EventOpenCreateAlert is published', () => {
+    dataTrail.activate();
+
+    const mockPanelData: PanelDataRequestPayload = {
+      panel: { type: 'timeseries', title: 'Test', targets: [], datasource: { type: 'prometheus', uid: 'test' } },
+      range: { from: 'now-1h', to: 'now', raw: { from: 'now-1h', to: 'now' } },
+    } as any;
+
+    dataTrail.publishEvent(new EventOpenCreateAlert({ panelData: mockPanelData }), true);
+
+    expect(dataTrail.state.isCreateAlertModalOpen).toBe(true);
+    expect(dataTrail.state.createAlertPanelData).toBe(mockPanelData);
+  });
+});
+
+describe('DataTrail - exemplars url param', () => {
+  let trail: DataTrail;
+
+  beforeAll(() => {
+    setDataSourceSrv(
+      new MockDataSourceSrv({
+        prom: { name: 'Prometheus', type: DataSourceType.Prometheus, uid: 'ds' },
+      })
+    );
+  });
+
+  beforeEach(() => {
+    trail = new DataTrail({});
+  });
+
+  function getMainPanel() {
+    const metricScene = trail.state.topScene as MetricScene;
+    return sceneGraph.findDescendents(metricScene.state.body, GmdVizPanel)[0];
+  }
+
+  it('emits exemplars=true in the url state only while enabled', () => {
+    trail.updateFromUrl({ metric: 'http_requests_total', exemplars: 'true' });
+    expect(trail.getUrlState().exemplars).toBe('true');
+
+    trail.updateFromUrl({ metric: 'http_requests_total' });
+    expect(trail.getUrlState().exemplars).toBeUndefined();
+  });
+
+  it('turns exemplars on from the url and starts the main panel with them enabled', () => {
+    trail.updateFromUrl({ metric: 'http_requests_total', exemplars: 'true' });
+
+    expect(trail.state.exemplarsEnabled).toBe(true);
+    expect(getMainPanel().state.queryConfig.exemplarsEnabled).toBe(true);
+  });
+
+  it('keeps exemplars off unless the url explicitly says true', () => {
+    trail.updateFromUrl({ metric: 'http_requests_total', exemplars: 'false' });
+
+    expect(trail.state.exemplarsEnabled).toBe(false);
+    expect(getMainPanel().state.queryConfig.exemplarsEnabled).toBeFalsy();
+  });
+
+  it('resets exemplars when another metric is selected, so the param does not carry over', () => {
+    trail.updateFromUrl({ metric: 'http_requests_total', exemplars: 'true' });
+
+    trail.updateFromUrl({ metric: 'go_goroutines' });
+
+    expect(trail.state.exemplarsEnabled).toBe(false);
+    expect(trail.getUrlState().exemplars).toBeUndefined();
+    expect(getMainPanel().state.queryConfig.exemplarsEnabled).toBeFalsy();
+  });
+
+  it('keeps the same metric scene when only the exemplars param changes', () => {
+    trail.updateFromUrl({ metric: 'http_requests_total' });
+    const topScene = trail.state.topScene;
+
+    trail.updateFromUrl({ metric: 'http_requests_total', exemplars: 'true' });
+
+    expect(trail.state.topScene).toBe(topScene);
+    expect(trail.state.exemplarsEnabled).toBe(true);
+  });
+
+  it('ignores the param when there is no metric to show exemplars for', () => {
+    trail.updateFromUrl({ exemplars: 'true' });
+
+    expect(trail.state.exemplarsEnabled).toBe(false);
+    expect(trail.getUrlState().exemplars).toBeUndefined();
+  });
+
+  it('pushes a change of the trail state into the live main panel', () => {
+    trail.updateFromUrl({ metric: 'http_requests_total' });
+    const metricScene = trail.state.topScene as MetricScene;
+    jest.spyOn(trail, 'getMetadataForMetric').mockResolvedValue(undefined);
+    metricScene.state.body.activate();
+
+    trail.setState({ exemplarsEnabled: true });
+    expect(getMainPanel().state.queryConfig.exemplarsEnabled).toBe(true);
+
+    trail.setState({ exemplarsEnabled: false });
+    expect(getMainPanel().state.queryConfig.exemplarsEnabled).toBe(false);
+  });
+
+  it('syncs the main panel when it activates after the trail changed since the metric scene was built', () => {
+    // Opening a bookmark saved with exemplars on builds the metric scene first, then applies the
+    // bookmark's url values to the trail, before the scene has activated and subscribed to the trail.
+    trail.updateFromUrl({ metric: 'http_requests_total' });
+    trail.updateFromUrl({ metric: 'http_requests_total', exemplars: 'true' });
+    const metricScene = trail.state.topScene as MetricScene;
+    jest.spyOn(trail, 'getMetadataForMetric').mockResolvedValue(undefined);
+
+    metricScene.state.body.activate();
+
+    expect(getMainPanel().state.queryConfig.exemplarsEnabled).toBe(true);
   });
 });

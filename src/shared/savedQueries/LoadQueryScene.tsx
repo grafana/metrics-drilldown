@@ -1,9 +1,9 @@
 import { css } from '@emotion/css';
 import { AppEvents, type GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
+import { getDataSourceInstanceSettings } from '@grafana/plugin-compat/datasources';
 import { type PromQuery } from '@grafana/prometheus';
-// eslint-disable-next-line sonarjs/deprecation -- unavoidable until min Grafana >= 13.1; @grafana/runtime/unstable not on host before then
-import { getAppEvents, getDataSourceSrv, locationService, usePluginComponent } from '@grafana/runtime';
+import { getAppEvents, locationService, usePluginComponent } from '@grafana/runtime';
 import { sceneGraph, SceneObjectBase, type SceneComponentProps, type SceneObjectState } from '@grafana/scenes';
 import { ToolbarButton, useStyles2 } from '@grafana/ui';
 import React, { useCallback, useMemo } from 'react';
@@ -11,6 +11,7 @@ import React, { useCallback, useMemo } from 'react';
 import { MetricsDrilldownDataSourceVariable } from 'AppDataTrail/MetricsDrilldownDataSourceVariable';
 import { buildNavigateToMetricsParams, createAppUrl, createPromURLObject, parsePromQLQuery } from 'extensions/links';
 import { ROUTES } from 'shared/constants/routes';
+import { logger } from 'shared/logger/logger';
 import { VAR_DATASOURCE } from 'shared/shared';
 import { reportExploreMetrics } from 'shared/tracking/interactions';
 import { getTrailFor } from 'shared/utils/utils';
@@ -26,6 +27,8 @@ export interface LoadQuerySceneState extends SceneObjectState {
 }
 
 export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
+  private datasourceStateGeneration = 0;
+
   constructor(state: Partial<LoadQuerySceneState> = {}) {
     super({
       dsUid: undefined,
@@ -42,20 +45,12 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
     const dsVar = sceneGraph.findByKeyAndType(trail, VAR_DATASOURCE, MetricsDrilldownDataSourceVariable);
 
     const uid = dsVar.getValue().toString();
-    this.setState({
-      dsUid: uid,
-      // eslint-disable-next-line @typescript-eslint/no-deprecated, sonarjs/deprecation -- unavoidable until min Grafana >= 13.1
-      dsName: getDataSourceSrv().getInstanceSettings(uid)?.name ?? '',
-    });
+    void this.updateDataSourceState(uid);
 
     this._subs.add(
       dsVar.subscribeToState((newState) => {
         const uid = newState.value.toString();
-        this.setState({
-          dsUid: uid,
-          // eslint-disable-next-line @typescript-eslint/no-deprecated, sonarjs/deprecation
-          dsName: getDataSourceSrv().getInstanceSettings(uid)?.name ?? '',
-        });
+        void this.updateDataSourceState(uid);
       })
     );
   };
@@ -71,6 +66,22 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
       isOpen: false,
     });
   };
+
+  private async updateDataSourceState(dsUid: string) {
+    const generation = ++this.datasourceStateGeneration;
+    this.setState({ dsUid, dsName: '' });
+
+    const settings = await getDataSourceInstanceSettings(dsUid).catch(() => {
+      logger.debug(`getDataSourceInstanceSettings lookup failed`, { dsUid });
+      return undefined;
+    });
+    if (generation !== this.datasourceStateGeneration) {
+      return;
+    }
+
+    const dsName = settings?.name ?? '';
+    this.setState({ dsName });
+  }
 
   static readonly Component = ({ model }: SceneComponentProps<LoadQueryScene>) => {
     const { dsName, dsUid, isOpen } = model.useState();
@@ -130,21 +141,21 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
       return (
         <>
           <ToolbarButton
-            icon="folder-open"
+            icon="book-open"
             variant="canvas"
             disabled={!hasSavedQueries}
             onClick={model.toggleOpen}
             className={styles.button}
             tooltip={
               hasSavedQueries
-                ? t('metrics.metrics-drilldown.load-query.button-tooltip', 'Load Saved query')
-                : t('metrics.metrics-drilldown.load-query.button-no-query-tooltip', 'No saved queries to load')
+                ? t('metrics.metrics-drilldown.load-query.button-tooltip', 'Use saved query')
+                : t('metrics.metrics-drilldown.load-query.button-no-query-tooltip', 'No saved queries')
             }
           />
           {isOpen && <LoadQueryModal sceneRef={model} onClose={model.toggleClosed} />}
         </>
       );
-    } else if (isLoadingExposedComponent || !OpenQueryLibraryComponent) {
+    } else if (isLoadingExposedComponent || !OpenQueryLibraryComponent || !dsName) {
       return null;
     }
 
@@ -158,9 +169,9 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
           className={styles.button}
           context="drilldown"
           datasourceFilters={[dsName]}
-          icon="folder-open"
+          icon="book-open"
           onSelectQuery={onSelectQuery}
-          tooltip={t('metrics.metrics-drilldown.load-query.saved-query-button-tooltip', 'Load Saved query')}
+          tooltip={t('metrics.metrics-drilldown.load-query.saved-query-button-tooltip', 'Use saved query')}
         />
       </div>
     );

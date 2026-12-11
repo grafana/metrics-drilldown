@@ -1,11 +1,12 @@
 import { getWebInstrumentations, initializeFaro, type Faro } from '@grafana/faro-web-sdk';
+import { TracingInstrumentation } from '@grafana/faro-web-tracing';
 import { config } from '@grafana/runtime';
 
-import { getFaroEnvironment } from './getFaroEnvironment';
-import { registerFaroInteractionEchoBackend } from './interactionEchoBackend';
 import { GIT_COMMIT } from '../../../version';
 import { PLUGIN_BASE_URL } from '../../constants/plugin';
 import { getPluginVersion } from '../../utils/getPluginVersion';
+import { getFaroEnvironment } from './getFaroEnvironment';
+import { registerFaroInteractionEchoBackend } from './interactionEchoBackend';
 
 let faro: Faro | null = null;
 
@@ -53,6 +54,15 @@ export async function initFaro() {
       instrumentations: [
         ...getWebInstrumentations({
           captureConsole: false,
+        }),
+        new TracingInstrumentation({
+          mode: 'routing',
+          pageRouteMatchers: [
+            {
+              pattern: new RegExp(`^${PLUGIN_BASE_URL}(?:/|$)`),
+              target: 'pathname',
+            },
+          ],
         }),
       ],
       isolate: true,

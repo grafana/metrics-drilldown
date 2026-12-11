@@ -1,5 +1,5 @@
-// eslint-disable-next-line sonarjs/deprecation -- unavoidable until min Grafana >= 13.1
-import { getDataSourceSrv, usePluginComponent } from '@grafana/runtime';
+import { useDataSourceInstance } from '@grafana/plugin-compat/datasources';
+import { usePluginComponent } from '@grafana/runtime';
 import { sceneGraph } from '@grafana/scenes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
@@ -15,7 +15,7 @@ jest.mock('./savedQuery');
 jest.mock('./SaveQueryModal', () => ({
   SaveQueryModal: ({ onClose }: { onClose(): void }) => (
     <div data-testid="save-query-modal">
-      Save current query
+      Save query
       <button onClick={onClose}>Cancel</button>
     </div>
   ),
@@ -25,16 +25,17 @@ jest.mock('@grafana/prometheus', () => ({
   utf8Support: (key: string) => key,
 }));
 
+jest.mock('@grafana/plugin-compat/datasources', () => ({
+  useDataSourceInstance: jest.fn(),
+}));
+
+const useDataSourceInstanceMock = jest.mocked(useDataSourceInstance);
+
 describe('SaveQueryButton', () => {
   const mockSceneRef = {} as any;
 
   beforeEach(() => {
     jest.clearAllMocks();
-
-    // eslint-disable-next-line @typescript-eslint/no-deprecated, sonarjs/deprecation -- unavoidable until min Grafana >= 13.1
-    jest.mocked(getDataSourceSrv).mockReturnValue({
-      getInstanceSettings: () => ({ name: 'Test Datasource' }),
-    } as any);
 
     const mockTrail = { state: { embedded: false } } as unknown as DataTrail;
     jest.spyOn(sceneGraph, 'getAncestor').mockImplementation((_ref, type) => {
@@ -68,20 +69,25 @@ describe('SaveQueryButton', () => {
 
     jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading: false });
     jest.mocked(isQueryLibrarySupported).mockReturnValue(false);
+    useDataSourceInstanceMock.mockReturnValue({
+      isLoading: false,
+      error: undefined,
+      dataSource: { uid: 'test-datasource-uid', name: 'Test Datasource' } as any,
+    });
   });
 
   test('Opens the modal when the button is clicked', () => {
     render(<SaveQueryButton sceneRef={mockSceneRef} />);
 
-    expect(screen.queryByText('Save current query')).not.toBeInTheDocument();
+    expect(screen.queryByText('Save query')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Save/i }));
 
-    expect(screen.getByText('Save current query')).toBeInTheDocument();
+    expect(screen.getByText('Save query')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
 
-    expect(screen.queryByText('Save current query')).not.toBeInTheDocument();
+    expect(screen.queryByText('Save query')).not.toBeInTheDocument();
   });
 
   test('Returns null when the scene is embedded', () => {
@@ -130,7 +136,7 @@ describe('SaveQueryButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Save/i }));
 
-    expect(screen.getByText('Save current query')).toBeInTheDocument();
+    expect(screen.getByText('Save query')).toBeInTheDocument();
   });
 
   test('Uses the exposed component if available', () => {
@@ -141,5 +147,25 @@ describe('SaveQueryButton', () => {
     render(<SaveQueryButton sceneRef={mockSceneRef} />);
 
     expect(screen.getByText('Exposed component')).toBeInTheDocument();
+  });
+
+  test('should hide the save action until the selected datasource settings arrive', () => {
+    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(usePluginComponent).mockReturnValue({
+      component: () => <button>Save query</button>,
+      isLoading: false,
+    });
+    useDataSourceInstanceMock.mockReturnValueOnce({
+      isLoading: false,
+      dataSource: { uid: 'previous-datasource-uid', name: 'Previous Datasource' } as any,
+    });
+
+    const { rerender } = render(<SaveQueryButton sceneRef={mockSceneRef} />);
+
+    expect(screen.queryByRole('button', { name: 'Save query' })).not.toBeInTheDocument();
+
+    rerender(<SaveQueryButton sceneRef={mockSceneRef} />);
+
+    expect(screen.getByRole('button', { name: 'Save query' })).toBeInTheDocument();
   });
 });

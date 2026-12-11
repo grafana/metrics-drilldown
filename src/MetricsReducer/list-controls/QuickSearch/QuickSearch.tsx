@@ -58,12 +58,14 @@ export class QuickSearch extends SceneObjectBase<QuickSearchState> {
   }
 
   public constructor({
+    key = 'quick-search',
     urlSearchParamName,
     targetName,
     countsProvider,
     displayCounts,
     ariaLabel,
   }: {
+    key?: string;
     urlSearchParamName: QuickSearchState['urlSearchParamName'];
     targetName: QuickSearchState['targetName'];
     countsProvider: QuickSearchState['countsProvider'];
@@ -71,7 +73,7 @@ export class QuickSearch extends SceneObjectBase<QuickSearchState> {
     ariaLabel: QuickSearchState['ariaLabel'];
   }) {
     super({
-      key: 'quick-search',
+      key,
       urlSearchParamName,
       targetName,
       countsProvider,
@@ -103,14 +105,6 @@ export class QuickSearch extends SceneObjectBase<QuickSearchState> {
   }, NOTIFY_VALUE_CHANGE_DELAY);
 
   private updateValue(value: string) {
-    const wasEmpty = this.state.value === '';
-    const isNewSearch = wasEmpty && value !== '';
-
-    // Only report search usage when not in question mode
-    if (isNewSearch && !this.state.isQuestionMode) {
-      reportExploreMetrics('quick_search_used', {});
-    }
-
     this.setState({ value });
 
     // Only notify for filtering when not in question mode
@@ -244,6 +238,7 @@ export class QuickSearch extends SceneObjectBase<QuickSearchState> {
     return (
       <Input
         ref={inputRef}
+        data-testid="quick-search-input"
         aria-label={ariaLabel}
         value={value}
         onChange={handleChange}
@@ -269,6 +264,7 @@ export class QuickSearch extends SceneObjectBase<QuickSearchState> {
             )}
             <IconButton
               name="times"
+              data-testid="quick-search-clear"
               variant="secondary"
               tooltip={t('quick-search.clear-search-tooltip', 'Clear search')}
               aria-label={t('quick-search.clear-search-tooltip', 'Clear search')}
@@ -285,7 +281,7 @@ export class QuickSearch extends SceneObjectBase<QuickSearchState> {
 const getStyles = (theme: GrafanaTheme2) => ({
   counts: css`
     margin-right: ${theme.spacing(1)};
-    border-radius: 11px;
+    border-radius: ${theme.shape.radius.pill};
     padding: 2px ${theme.spacing(1)};
     color: ${theme.colors.text.primary};
     background-color: ${theme.colors.background.secondary};
