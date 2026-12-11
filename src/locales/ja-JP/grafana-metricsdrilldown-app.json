@@ -475,8 +475,29 @@
       "recent-metrics-description": "取り込み開始時期に基づいてメトリクスをフィルタリング",
       "rules-filters": "ルールフィルター",
       "rules-filters-description": "メトリクスとレコーディングルールをフィルタリング",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "サフィックスフィルター",
       "suffix-filters-description": "名前のサフィックスに基づいてメトリクスをフィルタリング"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

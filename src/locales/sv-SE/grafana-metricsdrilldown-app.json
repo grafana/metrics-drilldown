@@ -483,8 +483,29 @@
       "recent-metrics-description": "Filtrera mätvärden baserat på när insamlingen påbörjades",
       "rules-filters": "Regelfilter",
       "rules-filters-description": "Filtrera mätvärden och registreringsregler",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Suffixfilter",
       "suffix-filters-description": "Filtrera mätvärden baserat på deras namnsuffix"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

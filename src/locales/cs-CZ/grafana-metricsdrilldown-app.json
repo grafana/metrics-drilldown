@@ -499,8 +499,29 @@
       "recent-metrics-description": "Filtrovat metriky na základě toho, kdy začaly být přijímány",
       "rules-filters": "Filtry pravidel",
       "rules-filters-description": "Filtrovat metriky a pravidla nahrávání",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filtry přípon",
       "suffix-filters-description": "Filtrovat metriky na základě jejich přípony názvu"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

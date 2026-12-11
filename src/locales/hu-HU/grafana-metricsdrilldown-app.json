@@ -483,8 +483,29 @@
       "recent-metrics-description": "Metrikák szűrése a feldolgozásuk kezdete alapján",
       "rules-filters": "Szabályszűrők",
       "rules-filters-description": "Szűrési metrikák és felvételkészítési szabályok",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Utótagszűrők",
       "suffix-filters-description": "Metrikák szűrése a névutótagjuk alapján"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {
