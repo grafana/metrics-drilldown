@@ -183,6 +183,10 @@
       "unavailable": "Temsilî veriler bu metrik için kullanılamıyor",
       "unsupported-panel": "Temsilî veriler bu panel türü için kullanılamıyor"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Yerel Histogram",
     "variant": {
       "heatmap": "ısı haritası",

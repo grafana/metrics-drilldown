@@ -178,6 +178,10 @@
       "unavailable": "このメトリクスではエグザンプラーを利用できません",
       "unsupported-panel": "このパネルタイプではエグザンプラーを利用できません"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "ネイティブヒストグラム",
     "variant": {
       "heatmap": "ヒートマップ",

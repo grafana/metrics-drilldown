@@ -178,6 +178,10 @@
       "unavailable": "이 메트릭에는 예시가 제공되지 않습니다",
       "unsupported-panel": "이 패널 유형에서는 예시가 제공되지 않습니다"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "기본 히스토그램",
     "variant": {
       "heatmap": "히트맵",

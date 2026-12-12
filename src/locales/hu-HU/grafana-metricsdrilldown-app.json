@@ -183,6 +183,10 @@
       "unavailable": "Ehhez a mutatóhoz nem érhetők el mintapéldányok",
       "unsupported-panel": "Ehhez a paneltípushoz nem érhetők el mintapéldányok"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Natív hisztogram",
     "variant": {
       "heatmap": "hőtérkép",

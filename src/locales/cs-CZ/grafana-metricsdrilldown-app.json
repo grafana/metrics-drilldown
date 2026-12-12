@@ -193,6 +193,10 @@
       "unavailable": "Vzory nejsou pro tuto metriku k dispozici",
       "unsupported-panel": "Příklady nejsou pro tento typ panelu k dispozici"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Nativní histogram",
     "variant": {
       "heatmap": "teplotní mapa",
