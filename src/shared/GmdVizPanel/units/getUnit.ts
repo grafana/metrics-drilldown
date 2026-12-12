@@ -37,8 +37,9 @@ const UNIT_LIST = Object.keys(UNIT_MAP); // used to check if a metric name conta
 
 const RATE_UNIT_MAP: Record<string, string> = {
   [UNIT_BYTES]: RATE_BYTES_PER_SECOND,
-  // seconds per second is unitless
+  // Display duration rates without a unit suffix.
   [UNIT_SECONDS]: DEFAULT_UNIT,
+  [UNIT_MILLISECONDS]: DEFAULT_UNIT,
   [UNIT_COUNT]: DEFAULT_RATE_UNIT,
   [UNIT_PERCENT]: UNIT_PERCENT,
   // hertz is already "per second", so rate is meaningless

@@ -102,6 +102,10 @@ describe('getPerSecondRateUnit', () => {
     expect(getPerSecondRateUnit('seconds')).toBe('none');
   });
 
+  it('should display millisecond counter rates without a unit suffix', () => {
+    expect(getPerSecondRateUnit('x_milliseconds_total')).toBe(DEFAULT_UNIT);
+  });
+
   it('should return the default rate unit if the metric part is an empty string', () => {
     expect(getPerSecondRateUnit('')).toBe(DEFAULT_RATE_UNIT);
   });
