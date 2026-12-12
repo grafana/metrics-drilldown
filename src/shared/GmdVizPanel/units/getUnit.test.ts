@@ -99,11 +99,13 @@ describe('getUnit', () => {
 describe('getPerSecondRateUnit', () => {
   it('should return the mapped rate unit for a valid metric part', () => {
     expect(getPerSecondRateUnit('bytes')).toBe(RATE_BYTES_PER_SECOND);
-    expect(getPerSecondRateUnit('seconds')).toBe('none');
   });
 
-  it('should display millisecond counter rates without a unit suffix', () => {
-    expect(getPerSecondRateUnit('x_milliseconds_total')).toBe(DEFAULT_UNIT);
+  it.each([
+    ['x_seconds_total', 'suffix:s/s'],
+    ['x_milliseconds_total', 'suffix:ms/s'],
+  ])('should label rates for %s with %s', (metric, unit) => {
+    expect(getPerSecondRateUnit(metric)).toBe(unit);
   });
 
   it('should return the default rate unit if the metric part is an empty string', () => {
