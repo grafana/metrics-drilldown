@@ -183,6 +183,10 @@
       "unavailable": "Für diese Metrik sind keine Exemplare verfügbar",
       "unsupported-panel": "Für diesen Panel-Typ sind keine Exemplare verfügbar"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Natives Histogramm",
     "variant": {
       "heatmap": "Heatmap",
