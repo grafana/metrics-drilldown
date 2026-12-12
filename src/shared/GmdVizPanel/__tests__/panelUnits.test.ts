@@ -28,10 +28,10 @@ const millisecondsHistogram = 'rpc_server_duration_milliseconds_bucket';
 describe('Heatmap panel units', () => {
   test('formats color legend values as counts per second', () => {
     const panel = buildPanel('heatmap', { name: secondsHistogram, type: 'classic-histogram' });
-    const { options, fieldConfig } = panel.state;
+    const { options } = panel.state;
     const heatmapOptions = options as Partial<HeatmapOptions> | undefined;
 
-    expect(heatmapOptions?.cellValues?.unit ?? fieldConfig?.defaults.unit).toBe('cps');
+    expect(heatmapOptions?.cellValues?.unit).toBe('cps');
   });
 
   test.each([
