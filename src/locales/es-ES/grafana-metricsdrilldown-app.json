@@ -13,7 +13,7 @@
   "App": {
     "current-error-title": "",
     "instances-error-title": "",
-    "loading": ""
+    "loading": "Cargando..."
   },
   "attribute-explorer": {
     "badge-metric": "Atributo de métrica de OTel",
@@ -85,7 +85,7 @@
     "section-label": "Desglose",
     "select-label": "Seleccionar",
     "sync-y-axis": {
-      "label": ""
+      "label": "Sincronizar eje y"
     }
   },
   "checkbox-list": {
@@ -175,13 +175,13 @@
   },
   "gmd-viz-panel": {
     "enable-exemplars": {
-      "empty": "",
-      "error": "",
-      "label": "",
-      "off": "",
-      "on": "",
-      "unavailable": "",
-      "unsupported-panel": ""
+      "empty": "No se han encontrado ejemplos para esta métrica en el intervalo de tiempo actual",
+      "error": "No se han podido cargar los ejemplos porque la consulta ha fallado",
+      "label": "Mostrar ejemplos",
+      "off": "Mostrar ejemplos (solo contadores e histogramas)",
+      "on": "Mostrando ejemplos",
+      "unavailable": "No hay ejemplos disponibles para esta métrica",
+      "unsupported-panel": "No hay ejemplos disponibles para este tipo de panel"
     },
     "native-histogram": "Histograma nativo",
     "variant": {
@@ -245,14 +245,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "No hay consultas guardadas para cargar",
-        "button-tooltip": "Cargar una consulta guardada",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "No hay consultas guardadas para mostrar.",
         "load-error": "Esta consulta contiene expresiones que no se pueden representar en Metrics Drilldown. Solo se admiten selectores de {label} de métricas simples.",
         "load-type-error": "Selecciona una consulta de Prometheus.",
-        "modal-title": "Carga una consulta guardada anteriormente",
+        "modal-title": "",
         "remove": "Eliminar",
-        "saved-query-button-tooltip": "Cargar una consulta guardada",
+        "saved-query-button-tooltip": "",
         "select": "Seleccionar"
       },
       "save-query": {
@@ -260,12 +260,12 @@
           "alert": "Hay una consulta guardada anteriormente con la misma expresión: {{title}}"
         },
         "button-tooltip": "Guardar la consulta",
-        "button-tooltip-saved-queries": "Guardar en Consultas guardadas",
+        "button-tooltip-saved-queries": "",
         "cancel": "Cancelar",
         "description": "Descripción",
         "error": "Se ha producido un error inesperado al guardar esta consulta.",
         "modal-alert": "Las consultas guardadas se almacenan localmente en tu navegador y solo estarán disponibles en este dispositivo.",
-        "modal-title": "Guardar la consulta actual",
+        "modal-title": "",
         "save": "Guardar",
         "success": "Consulta guardada correctamente.",
         "title": "Título"
@@ -320,13 +320,13 @@
   },
   "panel-menu": {
     "action": {
-      "add-bookmark": "",
-      "add-to-dashboard": "",
+      "add-bookmark": "Añadir marcador",
+      "add-to-dashboard": "Añadir al dashboard",
       "copy-url": "Copiar URL",
       "copy-url-success": "URL copiada al portapapeles",
-      "create-alert": "",
+      "create-alert": "Crear alerta",
       "explore": "Explorar",
-      "remove-bookmark": ""
+      "remove-bookmark": "Eliminar marcador"
     },
     "group": {
       "actions": "Acciones",
@@ -386,7 +386,7 @@
   },
   "related-logs": {
     "datasource-description": "Es posible que falten algunas fuentes de datos de Loki en el menú desplegable si tardaron más de {{timeout}} segundos en responder. Para ver los logs de todas las fuentes de datos de Loki, prueba a usar Logs Drilldown.",
-    "datasource-discovery-error": "",
+    "datasource-discovery-error": "Error al cargar las fuentes de datos para los logs relacionados.",
     "datasource-label": "Fuente de datos de logs",
     "experimental-note": "Nota: Los logs relacionados son una característica experimental.",
     "loading": "Cargando...",
@@ -434,6 +434,7 @@
       "search-placeholder": "Buscar…"
     },
     "filter-type": {
+      "category": "",
       "prefix": "prefijo",
       "recent": "reciente",
       "rule-group": "grupo de reglas",
@@ -444,6 +445,27 @@
       "search-aria-label": "Buscar etiquetas",
       "search-placeholder": "Buscar…"
     },
+    "metric-category": {
+      "cloud": "",
+      "container": "",
+      "database": "",
+      "deployment": "",
+      "error": "",
+      "exception": "",
+      "frontend": "",
+      "host-os": "",
+      "http": "",
+      "kubernetes": "",
+      "messaging": "",
+      "network": "",
+      "other": "",
+      "process": "",
+      "rpc": "",
+      "runtime": "",
+      "service": "",
+      "telemetry-sdk": "",
+      "url": ""
+    },
     "recent-metrics": {
       "all-time": "Todo el tiempo",
       "past-interval": "Últimos {{interval}}"
@@ -451,6 +473,8 @@
     "section": {
       "bookmarks": "Marcadores",
       "bookmarks-description": "Accede a tus métricas guardadas para obtener una referencia rápida.",
+      "category-filters": "",
+      "category-filters-description": "",
       "group-by-labels": "Agrupar por etiquetas",
       "group-by-labels-description": "Agrupa métricas por sus valores de etiqueta.",
       "prefix-filters": "Filtros de prefijos",
@@ -459,8 +483,29 @@
       "recent-metrics-description": "Filtra las métricas en función del inicio de la importación.",
       "rules-filters": "Filtros de reglas",
       "rules-filters-description": "Filtra métricas y reglas de registro.",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filtros de sufijos",
       "suffix-filters-description": "Filtra las métricas en función de su sufijo de nombre."
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

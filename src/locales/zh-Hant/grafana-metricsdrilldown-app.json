@@ -240,14 +240,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "No saved queries to load",
-        "button-tooltip": "載入已儲存的查詢",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "No saved queries to display.",
         "load-error": "This query contains expressions that cannot be represented in Metrics Drilldown. Only simple metric{label} selectors are supported.",
         "load-type-error": "Please select a Prometheus query.",
-        "modal-title": "Load a previously saved query",
+        "modal-title": "",
         "remove": "Remove",
-        "saved-query-button-tooltip": "載入已儲存的查詢",
+        "saved-query-button-tooltip": "",
         "select": "Select"
       },
       "save-query": {
@@ -255,12 +255,12 @@
           "alert": "There is a previously saved query with the same expression: {{title}}"
         },
         "button-tooltip": "Save query",
-        "button-tooltip-saved-queries": "儲存在「已儲存的查詢」中",
+        "button-tooltip-saved-queries": "",
         "cancel": "Cancel",
         "description": "Description",
         "error": "Unexpected error saving this query.",
         "modal-alert": "Saved queries are stored locally in your browser and will only be available on this device.",
-        "modal-title": "Save current query",
+        "modal-title": "",
         "save": "Save",
         "success": "Query successfully saved.",
         "title": "Title"
@@ -426,6 +426,7 @@
       "search-placeholder": "搜尋…"
     },
     "filter-type": {
+      "category": "",
       "prefix": "前綴",
       "recent": "最近",
       "rule-group": "規則群組",
@@ -436,6 +437,27 @@
       "search-aria-label": "Search labels",
       "search-placeholder": "搜尋…"
     },
+    "metric-category": {
+      "cloud": "",
+      "container": "",
+      "database": "",
+      "deployment": "",
+      "error": "",
+      "exception": "",
+      "frontend": "",
+      "host-os": "",
+      "http": "",
+      "kubernetes": "",
+      "messaging": "",
+      "network": "",
+      "other": "",
+      "process": "",
+      "rpc": "",
+      "runtime": "",
+      "service": "",
+      "telemetry-sdk": "",
+      "url": ""
+    },
     "recent-metrics": {
       "all-time": "所有時間",
       "past-interval": "過去 {{interval}}"
@@ -443,6 +465,8 @@
     "section": {
       "bookmarks": "書籤",
       "bookmarks-description": "存取已儲存的指標以供快速參考",
+      "category-filters": "",
+      "category-filters-description": "",
       "group-by-labels": "按標籤分組",
       "group-by-labels-description": "按標籤值將指標分組",
       "prefix-filters": "前綴篩選條件",
@@ -451,8 +475,29 @@
       "recent-metrics-description": "根據開始擷取的時間篩選指標",
       "rules-filters": "規則篩選條件",
       "rules-filters-description": "篩選指標和錄製規則",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "後綴篩選條件",
       "suffix-filters-description": "根據其名稱後綴篩選指標"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

@@ -13,7 +13,7 @@
   "App": {
     "current-error-title": "",
     "instances-error-title": "",
-    "loading": ""
+    "loading": "Načítání…"
   },
   "attribute-explorer": {
     "badge-metric": "Atribut metriky OTel",
@@ -89,7 +89,7 @@
     "section-label": "Rozpis",
     "select-label": "Vybrat",
     "sync-y-axis": {
-      "label": ""
+      "label": "Synchronizovat osu y"
     }
   },
   "checkbox-list": {
@@ -185,13 +185,13 @@
   },
   "gmd-viz-panel": {
     "enable-exemplars": {
-      "empty": "",
-      "error": "",
-      "label": "",
-      "off": "",
-      "on": "",
-      "unavailable": "",
-      "unsupported-panel": ""
+      "empty": "V aktuálním časovém rozsahu nebyly pro tuto metriku nalezeny žádné vzorové hodnoty",
+      "error": "Příklady se nepodařilo načíst, protože dotaz selhal",
+      "label": "Zobrazit příklady",
+      "off": "Zobrazit příklady (pouze čítače a histogramy)",
+      "on": "Zobrazují se příklady",
+      "unavailable": "Vzory nejsou pro tuto metriku k dispozici",
+      "unsupported-panel": "Příklady nejsou pro tento typ panelu k dispozici"
     },
     "native-histogram": "Nativní histogram",
     "variant": {
@@ -255,14 +255,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "Žádné uložené dotazy k načtení",
-        "button-tooltip": "Načíst uložený dotaz",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "Žádné uložené dotazy k zobrazení.",
         "load-error": "Tento dotaz obsahuje výrazy, které nelze zastoupit v Podrobném rozpisu metrik Grafana. Podporovány jsou pouze jednoduché výběry metrik {label}.",
         "load-type-error": "Vyberte dotaz Prometheus.",
-        "modal-title": "Načíst dříve uložený dotaz",
+        "modal-title": "",
         "remove": "Odebrat",
-        "saved-query-button-tooltip": "Načíst uložený dotaz",
+        "saved-query-button-tooltip": "",
         "select": "Vybrat"
       },
       "save-query": {
@@ -270,12 +270,12 @@
           "alert": "Existuje dříve uložený dotaz se stejným výrazem: {{title}}"
         },
         "button-tooltip": "Uložit dotaz",
-        "button-tooltip-saved-queries": "Uložit do uložených dotazů",
+        "button-tooltip-saved-queries": "",
         "cancel": "Zrušit",
         "description": "Popis",
         "error": "Při ukládání tohoto dotazu došlo k neočekávané chybě.",
         "modal-alert": "Uložené dotazy se ukládají místně do vašeho prohlížeče a budou k dispozici pouze na tomto zařízení.",
-        "modal-title": "Uložit aktuální dotaz",
+        "modal-title": "",
         "save": "Uložit",
         "success": "Dotaz byl úspěšně uložen.",
         "title": "Název"
@@ -330,13 +330,13 @@
   },
   "panel-menu": {
     "action": {
-      "add-bookmark": "",
-      "add-to-dashboard": "",
+      "add-bookmark": "Přidat záložku",
+      "add-to-dashboard": "Přidat na dashboard",
       "copy-url": "Kopírovat adresu URL",
       "copy-url-success": "Adresa URL byla zkopírována do schránky",
-      "create-alert": "",
+      "create-alert": "Vytvořit výstrahu",
       "explore": "Prozkoumat",
-      "remove-bookmark": ""
+      "remove-bookmark": "Odebrat záložku"
     },
     "group": {
       "actions": "Akce",
@@ -400,7 +400,7 @@
   },
   "related-logs": {
     "datasource-description": "Některé zdroje dat Loki mohou v rozevírací nabídce chybět, pokud jejich odezva trvala déle než {{timeout}} sek. Chcete-li zobrazit protokoly pro všechny zdroje dat Loki, zkuste použít Podrobný rozpis protokolů.",
-    "datasource-discovery-error": "",
+    "datasource-discovery-error": "Zdroje dat pro související protokoly se nepodařilo načíst.",
     "datasource-label": "Zdroj dat protokolů",
     "experimental-note": "Poznámka: Související protokoly je experimentální funkce.",
     "loading": "Načítání…",
@@ -450,6 +450,7 @@
       "search-placeholder": "Vyhledávání…"
     },
     "filter-type": {
+      "category": "",
       "prefix": "předpona",
       "recent": "nedávné",
       "rule-group": "skupina pravidel",
@@ -460,6 +461,27 @@
       "search-aria-label": "Hledat štítky",
       "search-placeholder": "Vyhledávání…"
     },
+    "metric-category": {
+      "cloud": "",
+      "container": "",
+      "database": "",
+      "deployment": "",
+      "error": "",
+      "exception": "",
+      "frontend": "",
+      "host-os": "",
+      "http": "",
+      "kubernetes": "",
+      "messaging": "",
+      "network": "",
+      "other": "",
+      "process": "",
+      "rpc": "",
+      "runtime": "",
+      "service": "",
+      "telemetry-sdk": "",
+      "url": ""
+    },
     "recent-metrics": {
       "all-time": "Kdykoliv",
       "past-interval": "Minulý {{interval}}"
@@ -467,6 +489,8 @@
     "section": {
       "bookmarks": "Záložky",
       "bookmarks-description": "Přístup k uloženým metrikám pro rychlou referenci",
+      "category-filters": "",
+      "category-filters-description": "",
       "group-by-labels": "Seřadit podle štítků",
       "group-by-labels-description": "Seřadit metriky podle hodnot štítků",
       "prefix-filters": "Filtry předpon",
@@ -475,8 +499,29 @@
       "recent-metrics-description": "Filtrovat metriky na základě toho, kdy začaly být přijímány",
       "rules-filters": "Filtry pravidel",
       "rules-filters-description": "Filtrovat metriky a pravidla nahrávání",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filtry přípon",
       "suffix-filters-description": "Filtrovat metriky na základě jejich přípony názvu"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

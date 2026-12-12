@@ -5,6 +5,7 @@ import { SortOrder, TooltipDisplayMode, type LegendPlacement } from '@grafana/sc
 import { extremeValueFilterBehavior } from 'shared/GmdVizPanel/behaviors/extremeValueFilterBehavior/extremeValueFilterBehavior';
 import { type PanelConfig } from 'shared/GmdVizPanel/GmdVizPanel';
 import { type Metric } from 'shared/GmdVizPanel/matchers/getMetricType';
+import { addTracesDrilldownExemplarLink } from 'shared/GmdVizPanel/transformations/addTracesDrilldownExemplarLink';
 import { trailDS } from 'shared/shared';
 import { getColorByIndex } from 'shared/utils/utils';
 
@@ -43,13 +44,19 @@ export function buildTimeseriesPanel(options: BuildVizPanelOptions): VizPanel {
   const queryParams = getTimeseriesQueryRunnerParams({ metric, queryConfig });
   const unit = queryParams.isRateQuery ? getPerSecondRateUnit(metric.name) : getUnit(metric.name);
 
-  const $data =
+  const queryRunner =
     queryConfig.data ||
     new SceneQueryRunner({
       datasource: trailDS,
       maxDataPoints: queryParams.maxDataPoints,
       queries: queryParams.queries,
     });
+
+  // Gated on the switch and not on the built queries: the metric type can resolve after the panel is built,
+  // and the panel is only rebuilt when the switch or the panel type changes.
+  const $data = queryConfig.exemplarsEnabled
+    ? new SceneDataTransformer({ $data: queryRunner, transformations: [addTracesDrilldownExemplarLink()] })
+    : queryRunner;
 
   const vizPanelBuilder = applyCommonPanelOptions(PanelBuilders.timeseries(), metric, panelConfig)
     .setData($data)

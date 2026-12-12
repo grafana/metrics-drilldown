@@ -1,13 +1,14 @@
-import { PanelBuilders, SceneQueryRunner } from '@grafana/scenes';
+import { PanelBuilders, SceneDataTransformer, SceneQueryRunner } from '@grafana/scenes';
 import { SortOrder, TooltipDisplayMode, type LegendPlacement } from '@grafana/schema';
 
+import { addTracesDrilldownExemplarLink } from 'shared/GmdVizPanel/transformations/addTracesDrilldownExemplarLink';
 import { getPerSecondRateUnit, getUnit } from 'shared/GmdVizPanel/units/getUnit';
 import { trailDS } from 'shared/shared';
 import { getColorByIndex } from 'shared/utils/utils';
 
 import { type BuildVizPanelOptions } from '../panelBuilder';
-import { getPercentilesQueryRunnerParams } from './getPercentilesQueryRunnerParams';
 import { updateColorsWhenQueriesChange } from '../timeseries/behaviors/updateColorsWhenQueriesChange';
+import { getPercentilesQueryRunnerParams } from './getPercentilesQueryRunnerParams';
 
 export function buildPercentilesPanel(options: BuildVizPanelOptions) {
   const { metric, panelConfig, queryConfig } = options;
@@ -17,13 +18,19 @@ export function buildPercentilesPanel(options: BuildVizPanelOptions) {
   const unit =
     queryParams.isRateQuery && metric.type === 'counter' ? getPerSecondRateUnit(metric.name) : getUnit(metric.name);
 
-  const $data =
+  const queryRunner =
     queryConfig.data ||
     new SceneQueryRunner({
       datasource: trailDS,
       maxDataPoints: queryParams.maxDataPoints,
       queries: queryParams.queries,
     });
+
+  // Gated on the switch and not on the built queries: the metric type can resolve after the panel is built,
+  // and the panel is only rebuilt when the switch or the panel type changes.
+  const $data = queryConfig.exemplarsEnabled
+    ? new SceneDataTransformer({ $data: queryRunner, transformations: [addTracesDrilldownExemplarLink()] })
+    : queryRunner;
 
   const startColorIndex = panelConfig.fixedColorIndex || 0;
 

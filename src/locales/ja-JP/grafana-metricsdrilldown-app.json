@@ -13,7 +13,7 @@
   "App": {
     "current-error-title": "",
     "instances-error-title": "",
-    "loading": ""
+    "loading": "読み込み中..."
   },
   "attribute-explorer": {
     "badge-metric": "OTelメトリクス属性",
@@ -83,7 +83,7 @@
     "section-label": "内訳",
     "select-label": "選択",
     "sync-y-axis": {
-      "label": ""
+      "label": "Y軸を同期"
     }
   },
   "checkbox-list": {
@@ -170,13 +170,13 @@
   },
   "gmd-viz-panel": {
     "enable-exemplars": {
-      "empty": "",
-      "error": "",
-      "label": "",
-      "off": "",
-      "on": "",
-      "unavailable": "",
-      "unsupported-panel": ""
+      "empty": "現在の時間範囲では、このメトリクスのエグザンプラーが見つかりませんでした",
+      "error": "クエリに失敗したため、エグゼンプラーを読み込めませんでした",
+      "label": "エグゼンプラーを表示",
+      "off": "エグゼンプラーを表示（カウンターとヒストグラムのみ）",
+      "on": "エグゼンプラーを表示中",
+      "unavailable": "このメトリクスではエグザンプラーを利用できません",
+      "unsupported-panel": "このパネルタイプではエグザンプラーを利用できません"
     },
     "native-histogram": "ネイティブヒストグラム",
     "variant": {
@@ -240,14 +240,14 @@
   "metrics": {
     "metrics-drilldown": {
       "load-query": {
-        "button-no-query-tooltip": "読み込む保存されたクエリがありません",
-        "button-tooltip": "保存済みクエリを読み込む",
+        "button-no-query-tooltip": "",
+        "button-tooltip": "",
         "empty": "表示する保存されたクエリがありません。",
         "load-error": "このクエリには、Metrics Drilldownで表現できない式が含まれています。サポートされているのは、単純なメトリクス{label}セレクターのみです。",
         "load-type-error": "Prometheusクエリを選択してください。",
-        "modal-title": "以前に保存したクエリを読み込む",
+        "modal-title": "",
         "remove": "削除",
-        "saved-query-button-tooltip": "保存済みクエリを読み込む",
+        "saved-query-button-tooltip": "",
         "select": "選択"
       },
       "save-query": {
@@ -255,12 +255,12 @@
           "alert": "同じ式を使用した、以前に保存したクエリが存在します：{{title}}"
         },
         "button-tooltip": "クエリを保存",
-        "button-tooltip-saved-queries": "保存済みクエリに保存",
+        "button-tooltip-saved-queries": "",
         "cancel": "キャンセル",
         "description": "説明",
         "error": "このクエリの保存中に予期しないエラーが発生しました。",
         "modal-alert": "保存したクエリはブラウザーのローカルデータに保存され、このデバイスでのみ利用できます。",
-        "modal-title": "現在のクエリを保存",
+        "modal-title": "",
         "save": "保存",
         "success": "クエリが正常に保存されました。",
         "title": "タイトル"
@@ -315,13 +315,13 @@
   },
   "panel-menu": {
     "action": {
-      "add-bookmark": "",
-      "add-to-dashboard": "",
+      "add-bookmark": "ブックマークを追加",
+      "add-to-dashboard": "ダッシュボードに追加",
       "copy-url": "URLをコピー",
       "copy-url-success": "URLをクリップボードにコピーしました",
-      "create-alert": "",
+      "create-alert": "アラートを作成",
       "explore": "探索",
-      "remove-bookmark": ""
+      "remove-bookmark": "ブックマークを削除"
     },
     "group": {
       "actions": "操作",
@@ -379,7 +379,7 @@
   },
   "related-logs": {
     "datasource-description": "応答に{{timeout}}秒以上かかった場合、一部のLokiデータソースがドロップダウンに表示されないことがあります。すべてのLokiデータソースのログを表示するには、ログドリルダウンを使用してみてください。",
-    "datasource-discovery-error": "",
+    "datasource-discovery-error": "関連ログのデータソースを読み込めませんでした。",
     "datasource-label": "ログデータソース",
     "experimental-note": "注：関連ログは実験的な機能です。",
     "loading": "読み込み中...",
@@ -426,6 +426,7 @@
       "search-placeholder": "検索..."
     },
     "filter-type": {
+      "category": "",
       "prefix": "プレフィックス",
       "recent": "最近",
       "rule-group": "ルールグループ",
@@ -436,6 +437,27 @@
       "search-aria-label": "ラベルを検索",
       "search-placeholder": "検索..."
     },
+    "metric-category": {
+      "cloud": "",
+      "container": "",
+      "database": "",
+      "deployment": "",
+      "error": "",
+      "exception": "",
+      "frontend": "",
+      "host-os": "",
+      "http": "",
+      "kubernetes": "",
+      "messaging": "",
+      "network": "",
+      "other": "",
+      "process": "",
+      "rpc": "",
+      "runtime": "",
+      "service": "",
+      "telemetry-sdk": "",
+      "url": ""
+    },
     "recent-metrics": {
       "all-time": "全期間",
       "past-interval": "過去{{interval}}"
@@ -443,6 +465,8 @@
     "section": {
       "bookmarks": "ブックマーク",
       "bookmarks-description": "保存したメトリクスにアクセスして素早く参照",
+      "category-filters": "",
+      "category-filters-description": "",
       "group-by-labels": "ラベルでグループ化",
       "group-by-labels-description": "ラベル値でメトリクスをグループ化",
       "prefix-filters": "プレフィックスフィルター",
@@ -451,8 +475,29 @@
       "recent-metrics-description": "取り込み開始時期に基づいてメトリクスをフィルタリング",
       "rules-filters": "ルールフィルター",
       "rules-filters-description": "メトリクスとレコーディングルールをフィルタリング",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "サフィックスフィルター",
       "suffix-filters-description": "名前のサフィックスに基づいてメトリクスをフィルタリング"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {
