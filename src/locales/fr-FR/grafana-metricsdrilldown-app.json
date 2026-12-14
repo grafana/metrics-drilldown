@@ -183,6 +183,10 @@
       "unavailable": "Les exemplaires ne sont pas disponibles pour cette métrique",
       "unsupported-panel": "Les exemplaires ne sont pas disponibles pour ce type de panneau"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Histogramme natif",
     "variant": {
       "heatmap": "carte thermique",
