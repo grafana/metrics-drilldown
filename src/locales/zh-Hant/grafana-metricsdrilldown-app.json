@@ -178,6 +178,10 @@
       "unavailable": "此指標不支援範例",
       "unsupported-panel": "此面板類型不支援範例"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "原生直方圖",
     "variant": {
       "heatmap": "熱度圖",

@@ -183,6 +183,10 @@
       "unavailable": "Os exemplares não estão disponíveis para esta métrica",
       "unsupported-panel": "Os exemplares não estão disponíveis para este tipo de painel"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Histograma nativo",
     "variant": {
       "heatmap": "mapa de calor",

@@ -183,6 +183,10 @@
       "unavailable": "Voorbeelden zijn niet beschikbaar voor deze metric",
       "unsupported-panel": "Voorbeelden zijn niet beschikbaar voor dit paneeltype"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Native Histogram",
     "variant": {
       "heatmap": "heatmap",
