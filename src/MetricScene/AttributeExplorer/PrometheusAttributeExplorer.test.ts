@@ -1,3 +1,5 @@
+import { getUnitFromMetric } from 'shared/GmdVizPanel/units/getUnit';
+
 import { type DatasetContext } from './AttributeDistribution';
 import { type ActiveFilter } from './attributeDistributionState';
 import {
@@ -573,6 +575,16 @@ describe('getHistogramValueTooltip', () => {
     );
     expect(tooltip).toContain('2 bytes');
     expect(tooltip).not.toContain('2s');
+  });
+
+  it('labels both bounds of a millisecond histogram range with their original unit', () => {
+    const tooltip = getHistogramValueTooltip(
+      { value: 'api', count: 5, impliedTotal: 40, percentage: 12 },
+      { lowerSeconds: 250, upperSeconds: 500 },
+      getUnitFromMetric('x_milliseconds_bucket')
+    );
+
+    expect(tooltip).toContain('between 250 milliseconds and 500 milliseconds');
   });
 
   it('falls back to a bare number with no unit word when the unit is unknown', () => {
