@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.4.0](https://github.com/grafana/metrics-drilldown/compare/v3.3.0...v3.4.0) (2026-12-15)
+
+
+### 🎉 Features
+
+* exemplar link to traces drilldown ([#1649](https://github.com/grafana/metrics-drilldown/issues/1649)) ([01b57b1](https://github.com/grafana/metrics-drilldown/commit/01b57b1cbadd226dfbb0c5d67eac8fb17bc66025))
+
+
+### 🐛 Bug Fixes
+
+* correct histogram display units ([#1636](https://github.com/grafana/metrics-drilldown/issues/1636)) ([4bee003](https://github.com/grafana/metrics-drilldown/commit/4bee003484e0843f1fab84f5b2e7d322036de5a2))
+* **deps:** patch seven pnpm audit findings ([#1654](https://github.com/grafana/metrics-drilldown/issues/1654)) ([0c7cf53](https://github.com/grafana/metrics-drilldown/commit/0c7cf53bb8684aab35de76f2ce60301b0b3ee196))
+* **deps:** patch seven pnpm audit findings and defer React Router ([0c7cf53](https://github.com/grafana/metrics-drilldown/commit/0c7cf53bb8684aab35de76f2ce60301b0b3ee196))
+
 ## [3.3.0](https://github.com/grafana/metrics-drilldown/compare/v3.2.0...v3.3.0) (2026-12-10)
 
 
