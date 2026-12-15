@@ -8,7 +8,7 @@ import { DataTrail } from 'AppDataTrail/DataTrail';
 import { type MetricsDrilldownDataSourceVariable } from 'AppDataTrail/MetricsDrilldownDataSourceVariable';
 import { MetricScene } from 'MetricScene/MetricScene';
 
-import { isQueryLibrarySupported } from './savedQuery';
+import { useIsQueryLibrarySupported } from './savedQuery';
 import { SaveQueryButton } from './SaveQueryButton';
 
 jest.mock('./savedQuery');
@@ -68,7 +68,7 @@ describe('SaveQueryButton', () => {
     } as any);
 
     jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading: false });
-    jest.mocked(isQueryLibrarySupported).mockReturnValue(false);
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(false);
     useDataSourceInstanceMock.mockReturnValue({
       isLoading: false,
       error: undefined,
@@ -140,7 +140,7 @@ describe('SaveQueryButton', () => {
   });
 
   test.each([true, false])('hides local save when the library component is missing (loading=%s)', (isLoading) => {
-    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(true);
     jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading });
     render(<SaveQueryButton sceneRef={mockSceneRef} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
@@ -148,7 +148,7 @@ describe('SaveQueryButton', () => {
 
   test('Uses the exposed component if available', () => {
     const component = () => <div>Exposed component</div>;
-    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(true);
     jest.mocked(usePluginComponent).mockReturnValue({ component, isLoading: false });
 
     render(<SaveQueryButton sceneRef={mockSceneRef} />);
@@ -157,7 +157,7 @@ describe('SaveQueryButton', () => {
   });
 
   test('should hide the save action until the selected datasource settings arrive', () => {
-    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(true);
     jest.mocked(usePluginComponent).mockReturnValue({
       component: () => <button>Save query</button>,
       isLoading: false,

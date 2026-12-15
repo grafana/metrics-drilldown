@@ -327,6 +327,7 @@
       "add-bookmark": "Add bookmark",
       "add-to-dashboard": "Add to dashboard",
       "copy-url": "Copy URL",
+      "copy-url-error": "Failed to copy URL to clipboard",
       "copy-url-success": "URL copied to clipboard",
       "create-alert": "Create alert",
       "explore": "Explore",

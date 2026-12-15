@@ -1,9 +1,12 @@
 // The app and exposed components can be loaded independently (or concurrently).
-// Finish registering the host's already-initialized flag providers before constructing any scenes.
+// Share Scenes translations and the plugin's flag provider across entry points.
 let ready: Promise<void> | undefined;
 
 export function initializeDrilldown(): Promise<void> {
-  ready ??= initialize();
+  ready ??= initialize().catch((error) => {
+    ready = undefined;
+    throw error;
+  });
   return ready;
 }
 

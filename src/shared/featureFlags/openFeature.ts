@@ -1,4 +1,4 @@
-import { createOpenFeatureLocalStorageProvider, createOpenFeatureOFREPWebProvider } from '@grafana/runtime';
+import { config, createOpenFeatureLocalStorageProvider, createOpenFeatureOFREPWebProvider } from '@grafana/runtime';
 import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents, type Client, type JsonValue } from '@openfeature/web-sdk';
 
 import { logger } from '../logger/logger';
@@ -119,7 +119,12 @@ const hostFlagDefaults = {
 };
 
 export function getHostFeatureFlag(key: keyof typeof hostFlagDefaults): boolean {
-  return OpenFeature.getClient(OPEN_FEATURE_DOMAIN).getBooleanValue(key, hostFlagDefaults[key]);
+  // Grafana's core OpenFeature client isn't public, and the plugin provider can't see host toggles.
+  return config.featureToggles[key] ?? hostFlagDefaults[key];
+}
+
+export function useHostFeatureFlag(key: keyof typeof hostFlagDefaults): boolean {
+  return getHostFeatureFlag(key);
 }
 
 /**

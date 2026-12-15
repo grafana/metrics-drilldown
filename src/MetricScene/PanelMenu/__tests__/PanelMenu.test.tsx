@@ -1,9 +1,11 @@
 import { isAssistantAvailable, openAssistant } from '@grafana/assistant';
 import { locationUtil, type PanelMenuItem } from '@grafana/data';
 import { sceneGraph, VizPanel } from '@grafana/scenes';
+import { copyTextToClipboard } from '@grafana/ui';
 import { act } from '@testing-library/react';
 import { of, Subject } from 'rxjs';
 
+import { displayError, displaySuccess } from '../../../MetricsReducer/helpers/displayStatus';
 import { getPanelData } from '../../../shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenAddToDashboard } from '../../../shared/GmdVizPanel/components/addToDashboard/EventOpenAddToDashboard';
 import { EventOpenCreateAlert } from '../../../shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
@@ -23,6 +25,12 @@ jest.mock('@grafana/assistant', () => ({
   openAssistant: jest.fn(),
   createAssistantContextItem: jest.fn((type: string, data: unknown) => ({ type, data })),
 }));
+
+jest.mock('@grafana/ui', () => ({
+  ...jest.requireActual('@grafana/ui'),
+  copyTextToClipboard: jest.fn(),
+}));
+jest.mock('../../../MetricsReducer/helpers/displayStatus');
 
 // Only getAncestor is replaced. The action handlers under test call it directly with no
 // try/catch, and the real implementation throws when there's no VizPanel ancestor to find.
@@ -144,9 +152,8 @@ describe('PanelMenu', () => {
     expect(itemTexts(menu)).toEqual(['Navigation', 'Explore', 'Actions', 'Add bookmark', 'Copy URL']);
   });
 
-  it.each(['', '/grafana'])('copies an absolute URL with the trail state (subpath: %j)', (subpath) => {
-    const writeText = jest.fn();
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  it.each(['', '/grafana'])('copies an absolute URL with the trail state (subpath: %j)', async (subpath) => {
+    jest.mocked(copyTextToClipboard).mockResolvedValue(undefined);
     const baseUrl = jest.spyOn(locationUtil, 'assureBaseUrl').mockImplementation((path) => `${subpath}${path}`);
     try {
       const trail = createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false });
@@ -155,15 +162,32 @@ describe('PanelMenu', () => {
       jest.mocked(getUrlForTrail).mockReturnValue(route);
       const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
       menu.activate();
-      findItem(menu, 'Copy URL').onClick?.({} as any);
+      const copy = findItem(menu, 'Copy URL').onClick?.({} as any);
+      expect(displaySuccess).not.toHaveBeenCalled();
+      await copy;
       expect(getUrlForTrail).toHaveBeenCalledWith(trail);
-      expect(writeText).toHaveBeenCalledWith(
+      expect(copyTextToClipboard).toHaveBeenCalledWith(
         `${window.location.origin}${subpath}/a/grafana-metricsdrilldown-app/${route}`
       );
+      expect(displaySuccess).toHaveBeenCalledWith(['URL copied to clipboard']);
     } finally {
       baseUrl.mockRestore();
-      Reflect.deleteProperty(navigator, 'clipboard');
     }
+  });
+
+  it('shows an error instead of success when copying the URL fails', async () => {
+    const error = new Error('Clipboard access denied');
+    jest.mocked(copyTextToClipboard).mockRejectedValue(error);
+    const trail = createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false });
+    mockGetTrailFor.mockReturnValue(trail);
+    jest.mocked(getUrlForTrail).mockReturnValue('drilldown?metric=requests_total');
+    const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+    menu.activate();
+
+    await findItem(menu, 'Copy URL').onClick?.({} as any);
+
+    expect(displayError).toHaveBeenCalledWith(error, ['Failed to copy URL to clipboard']);
+    expect(displaySuccess).not.toHaveBeenCalled();
   });
 
   it('adds Add to dashboard and Create alert once the trail reports them available', () => {

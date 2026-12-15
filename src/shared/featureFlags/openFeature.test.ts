@@ -1,7 +1,4 @@
-import {
-  createOpenFeatureLocalStorageProvider,
-  createOpenFeatureOFREPWebProvider,
-} from '@grafana/runtime';
+import { config, createOpenFeatureLocalStorageProvider, createOpenFeatureOFREPWebProvider } from '@grafana/runtime';
 import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents } from '@openfeature/web-sdk';
 
 import { evaluateFeatureFlag, getHostFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './openFeature';
@@ -117,25 +114,23 @@ describe('evaluateFeatureFlag', () => {
     expect(getStringValue).toHaveBeenCalledWith('drilldown.metrics.sort_by_firing_alerts', 'excluded');
     expect(result).toBe('treatment');
   });
-
 });
 
 describe('getHostFeatureFlag', () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it.each([
     ['enableScopesInMetricsExplore', false],
     ['scopeFilters', false],
     ['queryLibrary', false],
     ['feedbackButton', true],
-  ] as const)('evaluates %s synchronously with fallback %s', (flag, fallback) => {
-    // Use the actual SDK client without a provider to exercise missing-flag behavior.
-    const client = jest.requireActual('@openfeature/web-sdk').OpenFeature.getClient(OPEN_FEATURE_DOMAIN);
-    (OpenFeature.getClient as jest.Mock).mockReturnValue(client);
+  ] as const)('reads %s from Grafana and defaults to %s only when missing', (flag, fallback) => {
+    jest.replaceProperty(config, 'featureToggles', {});
     expect(getHostFeatureFlag(flag)).toBe(fallback);
-    expect(OpenFeature.getClient).toHaveBeenCalledWith(OPEN_FEATURE_DOMAIN);
-    const getBooleanValue = jest.fn().mockReturnValue(!fallback);
-    (OpenFeature.getClient as jest.Mock).mockReturnValue({ getBooleanValue });
+
+    config.featureToggles[flag] = !fallback;
     expect(getHostFeatureFlag(flag)).toBe(!fallback);
-    expect(getBooleanValue).toHaveBeenCalledWith(flag, fallback);
+    expect(OpenFeature.getClient).not.toHaveBeenCalled();
   });
 });
 

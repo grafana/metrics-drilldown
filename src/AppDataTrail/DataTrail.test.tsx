@@ -1,7 +1,6 @@
 import { dateTime, LoadingState, urlUtil } from '@grafana/data';
-import { locationService, LocationServiceProvider, setDataSourceSrv, setRunRequest } from '@grafana/runtime';
+import { config, locationService, LocationServiceProvider, setDataSourceSrv, setRunRequest } from '@grafana/runtime';
 import { sceneGraph, sceneUtils, ScopesVariable, UrlSyncContextProvider } from '@grafana/scenes';
-import { OpenFeature, TypedInMemoryProvider } from '@openfeature/web-sdk';
 import { act, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
@@ -10,7 +9,6 @@ import { of } from 'rxjs';
 import { LabelsDataSource } from 'MetricsReducer/labels/LabelsDataSource';
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { MetricsReducer } from 'MetricsReducer/MetricsReducer';
-import { OPEN_FEATURE_DOMAIN } from 'shared/featureFlags/openFeature';
 import { type PanelDataRequestPayload } from 'shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenCreateAlert } from 'shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
 import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
@@ -147,20 +145,18 @@ describe('DataTrail', () => {
   });
 
   describe('scope flags', () => {
-    afterEach(() => OpenFeature.clearProviders());
+    afterEach(() => jest.restoreAllMocks());
 
     it.each([
       [true, true],
       [true, false],
       [false, true],
       [false, false],
-    ])('gates the selector and refresh (scopeFilters=%s, enableScopesInMetricsExplore=%s)', async (filters, refresh) => {
-      const flag = (value: boolean) => ({ variants: { value }, defaultVariant: 'value' as const, disabled: false });
-      const provider = new TypedInMemoryProvider({
-        scopeFilters: flag(filters),
-        enableScopesInMetricsExplore: flag(refresh),
+    ])('gates the selector and refresh (scopeFilters=%s, enableScopesInMetricsExplore=%s)', (filters, refresh) => {
+      jest.replaceProperty(config, 'featureToggles', {
+        scopeFilters: filters,
+        enableScopesInMetricsExplore: refresh,
       });
-      await OpenFeature.setProviderAndWait(OPEN_FEATURE_DOMAIN, provider);
       const metric = new MetricScene({ metric: 'requests_total' });
       const trail = new DataTrail({ topScene: metric });
       expect(trail.state.$variables!.state.variables[0] instanceof ScopesVariable).toBe(filters && refresh);

@@ -4,7 +4,7 @@ import { t } from '@grafana/i18n';
 import { Dropdown, Menu, ToolbarButton, useStyles2 } from '@grafana/ui';
 import React from 'react';
 
-import { getHostFeatureFlag } from 'shared/featureFlags/openFeature';
+import { useHostFeatureFlag } from 'shared/featureFlags/openFeature';
 import { reportExploreMetrics } from 'shared/tracking/interactions';
 import { GIT_COMMIT } from 'version';
 
@@ -37,7 +37,7 @@ function InfoMenuHeader() {
 }
 
 function InfoMenu() {
-  const feedbackButtonEnabled = getHostFeatureFlag('feedbackButton');
+  const feedbackButtonEnabled = useHostFeatureFlag('feedbackButton');
 
   const isDev = pluginCommitSha === 'dev';
   const shortCommitSha = isDev ? pluginCommitSha : pluginCommitSha.slice(0, 8);

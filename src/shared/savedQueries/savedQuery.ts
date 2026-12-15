@@ -2,7 +2,7 @@ import { type DataQuery } from '@grafana/schema';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import pluginJson from '../../plugin.json';
-import { getHostFeatureFlag } from '../featureFlags/openFeature';
+import { useHostFeatureFlag } from '../featureFlags/openFeature';
 import { logger } from '../logger/logger';
 import { narrowSavedQueries } from './narrowSavedQuery';
 
@@ -14,8 +14,8 @@ function notifySavedQueryChanges() {
   }
 }
 
-export function isQueryLibrarySupported() {
-  return getHostFeatureFlag('queryLibrary');
+export function useIsQueryLibrarySupported() {
+  return useHostFeatureFlag('queryLibrary');
 }
 
 export function findExistingQuery(queries: SavedQuery[], query: string) {

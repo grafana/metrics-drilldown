@@ -1,18 +1,18 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 
-import { getHostFeatureFlag } from '../featureFlags/openFeature';
+import { useHostFeatureFlag } from '../featureFlags/openFeature';
 import { narrowSavedQueries } from './narrowSavedQuery';
 import {
   findExistingQuery,
-  isQueryLibrarySupported,
   SAVED_QUERIES_KEY,
   useHasSavedQueries,
+  useIsQueryLibrarySupported,
   useSavedQueries,
   type SavedQuery,
 } from './savedQuery';
 
-jest.mock('../featureFlags/openFeature', () => ({ getHostFeatureFlag: jest.fn() }));
+jest.mock('../featureFlags/openFeature', () => ({ useHostFeatureFlag: jest.fn() }));
 
 const localQueries = [
   {
@@ -139,10 +139,11 @@ describe('useHasSavedQueries', () => {
   });
 });
 
-describe('isQueryLibrarySupported', () => {
+describe('useIsQueryLibrarySupported', () => {
   it.each([true, false])('respects the queryLibrary flag (%s)', (enabled) => {
-    jest.mocked(getHostFeatureFlag).mockReturnValue(enabled);
-    expect(isQueryLibrarySupported()).toBe(enabled);
-    expect(getHostFeatureFlag).toHaveBeenCalledWith('queryLibrary');
+    jest.mocked(useHostFeatureFlag).mockReturnValue(enabled);
+    const { result } = renderHook(useIsQueryLibrarySupported);
+    expect(result.current).toBe(enabled);
+    expect(useHostFeatureFlag).toHaveBeenCalledWith('queryLibrary');
   });
 });
