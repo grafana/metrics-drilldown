@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "無法載入目前的 Prometheus 資料來源",
+    "instances-error-title": "無法載入資料來源",
     "loading": "正在載入…"
   },
   "attribute-explorer": {
@@ -177,6 +177,10 @@
       "on": "正在顯示範例",
       "unavailable": "此指標不支援範例",
       "unsupported-panel": "此面板類型不支援範例"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "原生直方圖",
     "variant": {
@@ -404,8 +408,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "無法取得目前 Prometheus 資料來源的 UID",
+      "usePrometheusDataSourceInstances": "無法載入資料來源執行個體"
     }
   },
   "show-more-button": {
@@ -426,7 +430,7 @@
       "search-placeholder": "搜尋…"
     },
     "filter-type": {
-      "category": "",
+      "category": "類別",
       "prefix": "前綴",
       "recent": "最近",
       "rule-group": "規則群組",
@@ -438,25 +442,25 @@
       "search-placeholder": "搜尋…"
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "雲端",
+      "container": "容器",
+      "database": "資料庫",
+      "deployment": "部署",
+      "error": "錯誤",
+      "exception": "例外",
+      "frontend": "前端",
+      "host-os": "主機／作業系統",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "訊息中心",
+      "network": "網路",
+      "other": "其他",
+      "process": "流程",
+      "rpc": "RPC",
+      "runtime": "執行階段專用",
+      "service": "服務",
+      "telemetry-sdk": "遙測 SDK",
+      "url": "網址"
     },
     "recent-metrics": {
       "all-time": "所有時間",
@@ -465,8 +469,8 @@
     "section": {
       "bookmarks": "書籤",
       "bookmarks-description": "存取已儲存的指標以供快速參考",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "類別篩選條件",
+      "category-filters-description": "根據指標名稱的開頭，依照 OpenTelemetry 的分類方式將指標分組。此方式採用模糊比對，因此指標可能會被歸入不適合的類別。以 node_、kube_ 和 grpc_ 等為開頭的指標不符合任何類別，因此會顯示在「其他」類別下。",
       "group-by-labels": "按標籤分組",
       "group-by-labels-description": "按標籤值將指標分組",
       "prefix-filters": "前綴篩選條件",
@@ -475,8 +479,29 @@
       "recent-metrics-description": "根據開始擷取的時間篩選指標",
       "rules-filters": "規則篩選條件",
       "rules-filters-description": "篩選指標和錄製規則",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "後綴篩選條件",
       "suffix-filters-description": "根據其名稱後綴篩選指標"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

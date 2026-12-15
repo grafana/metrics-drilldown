@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "현재 Prometheus 데이터 소스를 불러오지 못했습니다",
+    "instances-error-title": "데이터 소스를 불러오지 못했습니다",
     "loading": "로딩 중..."
   },
   "attribute-explorer": {
@@ -177,6 +177,10 @@
       "on": "예시 표시 중",
       "unavailable": "이 메트릭에는 예시가 제공되지 않습니다",
       "unsupported-panel": "이 패널 유형에서는 예시가 제공되지 않습니다"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "기본 히스토그램",
     "variant": {
@@ -404,8 +408,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "현재 Prometheus 데이터 소스의 UID를 가져오지 못했습니다",
+      "usePrometheusDataSourceInstances": "데이터 소스 인스턴스를 불러오지 못했습니다"
     }
   },
   "show-more-button": {
@@ -426,7 +430,7 @@
       "search-placeholder": "검색..."
     },
     "filter-type": {
-      "category": "",
+      "category": "카테고리",
       "prefix": "접두사",
       "recent": "최근",
       "rule-group": "규칙 그룹",
@@ -438,25 +442,25 @@
       "search-placeholder": "검색..."
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "클라우드",
+      "container": "컨테이너",
+      "database": "데이터베이스",
+      "deployment": "배포",
+      "error": "오류",
+      "exception": "예외",
+      "frontend": "프런트엔드",
+      "host-os": "호스트/OS",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "메시징",
+      "network": "네트워크",
+      "other": "기타",
+      "process": "프로세스",
+      "rpc": "RPC",
+      "runtime": "런타임별",
+      "service": "서비스",
+      "telemetry-sdk": "Telemetry SDK",
+      "url": "URL"
     },
     "recent-metrics": {
       "all-time": "전체 기간",
@@ -465,8 +469,8 @@
     "section": {
       "bookmarks": "북마크",
       "bookmarks-description": "빠른 참조를 위해 저장된 메트릭에 접근하세요",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "카테고리 필터",
+      "category-filters-description": "메트릭 이름의 시작 부분을 사용하여 OpenTelemetry 스타일 카테고리별로 메트릭을 그룹화합니다. 이것은 퍼지 매칭이므로 메트릭이 적합하지 않은 카테고리에 속할 수 있습니다. node_, kube_, grpc_와 같은 지표는 어떤 카테고리와도 일치하지 않으며 '기타' 아래에 표시됩니다.",
       "group-by-labels": "라벨별로 그룹화",
       "group-by-labels-description": "라벨 값별로 메트릭 그룹화",
       "prefix-filters": "접두사 필터",
@@ -475,8 +479,29 @@
       "recent-metrics-description": "메트릭 수집 시작 시점 기준 필터링",
       "rules-filters": "규칙 필터",
       "rules-filters-description": "메트릭 및 기록 규칙 필터링",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "접미사 필터",
       "suffix-filters-description": "접미사 기준으로 메트릭 필터링"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

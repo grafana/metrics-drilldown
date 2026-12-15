@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "Falha ao carregar a fonte de dados atual do Prometheus",
+    "instances-error-title": "Falha ao carregar as fontes de dados",
     "loading": "Carregando…"
   },
   "attribute-explorer": {
@@ -182,6 +182,10 @@
       "on": "Mostrando exemplares",
       "unavailable": "Os exemplares não estão disponíveis para esta métrica",
       "unsupported-panel": "Os exemplares não estão disponíveis para este tipo de painel"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "Histograma nativo",
     "variant": {
@@ -411,8 +415,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "Falha ao obter o UID da fonte de dados atual do Prometheus",
+      "usePrometheusDataSourceInstances": "Erro ao carregar as instâncias de fonte de dados"
     }
   },
   "show-more-button": {
@@ -434,7 +438,7 @@
       "search-placeholder": "Buscar…"
     },
     "filter-type": {
-      "category": "",
+      "category": "categoria",
       "prefix": "prefixo",
       "recent": "recente",
       "rule-group": "grupo de regras",
@@ -446,25 +450,25 @@
       "search-placeholder": "Buscar…"
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "Nuvem",
+      "container": "Contêiner",
+      "database": "Banco de dados",
+      "deployment": "Implementação",
+      "error": "Erro",
+      "exception": "Exceção",
+      "frontend": "Front-end",
+      "host-os": "Host/sistema operacional",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "Mensagens",
+      "network": "Rede",
+      "other": "Outro",
+      "process": "Processo",
+      "rpc": "RPC",
+      "runtime": "Específico do tempo de execução",
+      "service": "Serviço",
+      "telemetry-sdk": "SDK de telemetria",
+      "url": "URL"
     },
     "recent-metrics": {
       "all-time": "Todo o tempo",
@@ -473,8 +477,8 @@
     "section": {
       "bookmarks": "Favoritos",
       "bookmarks-description": "Acesse suas métricas salvas para realizar uma consulta rápida",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "Filtros de categoria",
+      "category-filters-description": "Agrupe as métricas por categorias no estilo OpenTelemetry usando o início do nome da métrica. Esta é uma correspondência aproximada, portanto, uma métrica pode acabar em uma categoria que não é adequada para ela. Métricas como node_, kube_ e grpc_ não correspondem a nenhuma categoria e aparecem em Outros.",
       "group-by-labels": "Agrupar por rótulos",
       "group-by-labels-description": "Agrupar métricas por seus valores de rótulo",
       "prefix-filters": "Filtros de prefixo",
@@ -483,8 +487,29 @@
       "recent-metrics-description": "Filtrar métricas com base em quando começaram a ser registradas",
       "rules-filters": "Filtros de regras",
       "rules-filters-description": "Filtrar métricas e regras de registro",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filtros de sufixo",
       "suffix-filters-description": "Filtrar métricas com base no sufixo de nome delas"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

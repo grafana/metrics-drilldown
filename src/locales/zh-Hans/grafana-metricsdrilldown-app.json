@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "加载当前 Prometheus 数据源失败",
+    "instances-error-title": "加载数据源失败",
     "loading": "正在加载…"
   },
   "attribute-explorer": {
@@ -177,6 +177,10 @@
       "on": "正在显示范例",
       "unavailable": "此指标不支持范本",
       "unsupported-panel": "此面板类型不支持范本"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "原生直方图",
     "variant": {
@@ -404,8 +408,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "获取当前 Prometheus 数据源 UID 失败",
+      "usePrometheusDataSourceInstances": "加载数据源实例失败"
     }
   },
   "show-more-button": {
@@ -426,7 +430,7 @@
       "search-placeholder": "搜索..."
     },
     "filter-type": {
-      "category": "",
+      "category": "类别",
       "prefix": "前缀",
       "recent": "最近",
       "rule-group": "规则组",
@@ -438,25 +442,25 @@
       "search-placeholder": "搜索..."
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "Cloud",
+      "container": "容器",
+      "database": "数据库",
+      "deployment": "部署",
+      "error": "错误",
+      "exception": "异常",
+      "frontend": "前端",
+      "host-os": "主机/操作系统",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "消息传递",
+      "network": "网络",
+      "other": "其他",
+      "process": "进程",
+      "rpc": "RPC",
+      "runtime": "特定于运行时",
+      "service": "服务",
+      "telemetry-sdk": "遥测 SDK",
+      "url": "URL"
     },
     "recent-metrics": {
       "all-time": "所有时间",
@@ -465,8 +469,8 @@
     "section": {
       "bookmarks": "书签",
       "bookmarks-description": "快速访问您保存的指标",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "类别筛选器",
+      "category-filters-description": "使用指标名称的开头，按 OpenTelemetry 风格的类别对指标进行分组。这是模糊匹配，因此某个指标可能会被归入与其实际含义不符的类别。node_、kube_ 和 grpc_ 等指标与任何类别都不匹配，并显示在“其他”下。",
       "group-by-labels": "按标签分组",
       "group-by-labels-description": "按标签值对指标分组",
       "prefix-filters": "前缀筛选条件",
@@ -475,8 +479,29 @@
       "recent-metrics-description": "根据开始采集的时间筛选指标",
       "rules-filters": "规则筛选条件",
       "rules-filters-description": "筛选指标和录制规则",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "后缀筛选条件",
       "suffix-filters-description": "根据名称后缀筛选指标"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

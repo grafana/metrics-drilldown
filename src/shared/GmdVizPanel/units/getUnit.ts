@@ -4,6 +4,7 @@ export const DEFAULT_RATE_UNIT = 'cps'; // Count per second
 // Unit constants
 export const UNIT_BYTES = 'bytes';
 export const UNIT_SECONDS = 'seconds';
+const UNIT_MILLISECONDS = 'milliseconds';
 const UNIT_PERCENT = 'percent';
 const UNIT_COUNT = 'count';
 const UNIT_HERTZ = 'hertz';
@@ -20,6 +21,7 @@ export const RATE_BYTES_PER_SECOND = 'Bps';
 const UNIT_MAP: Record<string, string> = {
   [UNIT_BYTES]: UNIT_BYTES,
   [UNIT_SECONDS]: 's',
+  [UNIT_MILLISECONDS]: 'ms',
   [UNIT_PERCENT]: UNIT_PERCENT,
   [UNIT_COUNT]: DEFAULT_UNIT,
   [UNIT_HERTZ]: 'hertz',
@@ -35,8 +37,8 @@ const UNIT_LIST = Object.keys(UNIT_MAP); // used to check if a metric name conta
 
 const RATE_UNIT_MAP: Record<string, string> = {
   [UNIT_BYTES]: RATE_BYTES_PER_SECOND,
-  // seconds per second is unitless
-  [UNIT_SECONDS]: DEFAULT_UNIT,
+  [UNIT_SECONDS]: 'suffix:s/s',
+  [UNIT_MILLISECONDS]: 'suffix:ms/s',
   [UNIT_COUNT]: DEFAULT_RATE_UNIT,
   [UNIT_PERCENT]: UNIT_PERCENT,
   // hertz is already "per second", so rate is meaningless

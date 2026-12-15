@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "Geçerli Prometheus veri kaynağı yüklenemedi",
+    "instances-error-title": "Veri kaynakları yüklenemedi",
     "loading": "Yükleniyor..."
   },
   "attribute-explorer": {
@@ -182,6 +182,10 @@
       "on": "Temsilî veriler gösteriliyor",
       "unavailable": "Temsilî veriler bu metrik için kullanılamıyor",
       "unsupported-panel": "Temsilî veriler bu panel türü için kullanılamıyor"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "Yerel Histogram",
     "variant": {
@@ -411,8 +415,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "Geçerli Prometheus veri kaynağının UID'si alınamadı",
+      "usePrometheusDataSourceInstances": "Veri kaynağı örnekleri yüklenemedi"
     }
   },
   "show-more-button": {
@@ -434,7 +438,7 @@
       "search-placeholder": "Ara..."
     },
     "filter-type": {
-      "category": "",
+      "category": "kategori",
       "prefix": "ön ek",
       "recent": "son",
       "rule-group": "kural grubu",
@@ -446,25 +450,25 @@
       "search-placeholder": "Ara..."
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "Bulut",
+      "container": "Kapsayıcı",
+      "database": "Veritabanı",
+      "deployment": "Dağıtım",
+      "error": "Hata",
+      "exception": "Özel durum",
+      "frontend": "Ön uç",
+      "host-os": "Ana bilgisayar/İşletim sistemi",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "Mesajlaşma",
+      "network": "Ağ",
+      "other": "Diğer",
+      "process": "İşlem",
+      "rpc": "RPC",
+      "runtime": "Çalışma zamanına özgü",
+      "service": "Hizmet",
+      "telemetry-sdk": "Telemetri SDK'sı",
+      "url": "URL"
     },
     "recent-metrics": {
       "all-time": "Tüm zamanlar",
@@ -473,8 +477,8 @@
     "section": {
       "bookmarks": "Yer imleri",
       "bookmarks-description": "Hızlı erişim için kaydedilen metriklere erişin",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "Kategori filtreleri",
+      "category-filters-description": "Metrikleri, metrik adlarının başlangıçlarına göre OpenTelemetry tarzı kategoriler altında gruplandırın. Bu işlem bulanık eşleştirme kullandığından bir metrik, kendisine uygun olmayan bir kategori altında yer alabilir. node_, kube_ ve grpc_ gibi metrikler hiçbir kategoriyle eşleşmez ve Diğer kategorisi altında gösterilir.",
       "group-by-labels": "Etiketlere göre grupla",
       "group-by-labels-description": "Metrikleri etiket değerlerine göre gruplandırın",
       "prefix-filters": "Ön ek filtreleri",
@@ -483,8 +487,29 @@
       "recent-metrics-description": "Metrikleri, alınmaya başladıkları zamana göre filtreleyin",
       "rules-filters": "Kural filtreleri",
       "rules-filters-description": "Metrikleri ve kayıt kurallarını filtreleyin",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Son ek filtreleri",
       "suffix-filters-description": "Metrikleri ad son eklerine göre filtreleyin"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

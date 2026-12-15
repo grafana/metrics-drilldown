@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "Det gick inte att läsa in den aktuella Prometheus-datakällan",
+    "instances-error-title": "Kunde inte läsa in datakällor",
     "loading": "Läser in …"
   },
   "attribute-explorer": {
@@ -182,6 +182,10 @@
       "on": "Visar exemplar",
       "unavailable": "Exemplar är inte tillgängliga för det här mätvärdet",
       "unsupported-panel": "Exemplar är inte tillgängliga för den här paneltypen"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "Inbyggt histogram",
     "variant": {
@@ -411,8 +415,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "Det gick inte att hämta uid för den aktuella Prometheus-datakällan",
+      "usePrometheusDataSourceInstances": "Kunde inte läsa in datakälleinstanser"
     }
   },
   "show-more-button": {
@@ -434,7 +438,7 @@
       "search-placeholder": "Sök …"
     },
     "filter-type": {
-      "category": "",
+      "category": "kategori",
       "prefix": "prefix",
       "recent": "senaste",
       "rule-group": "regelgrupp",
@@ -446,25 +450,25 @@
       "search-placeholder": "Sök …"
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "Moln",
+      "container": "Behållare",
+      "database": "Databas",
+      "deployment": "Utplacering",
+      "error": "Fel",
+      "exception": "Undantag",
+      "frontend": "Frontend",
+      "host-os": "Värd/operativsystem",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "Meddelanden",
+      "network": "Nätverk",
+      "other": "Annat",
+      "process": "Process",
+      "rpc": "RPC",
+      "runtime": "Körningstidspecifik",
+      "service": "Service",
+      "telemetry-sdk": "Telemetri-SDK",
+      "url": "URL"
     },
     "recent-metrics": {
       "all-time": "Hela tiden",
@@ -473,8 +477,8 @@
     "section": {
       "bookmarks": "Bokmärken",
       "bookmarks-description": "Få åtkomst till dina sparade mätvärden för snabb referens",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "Kategorifilter",
+      "category-filters-description": "Gruppera mätvärden efter OpenTelemetry-liknande kategorier utifrån början av mätvärdesnamnet. Det här är en ungefärlig matchning, så ett mätvärde kan hamna i en kategori som inte passar. Mätvärden som node_, kube_ och grpc_ matchar inte någon kategori och visas under Övrigt.",
       "group-by-labels": "Gruppera efter etiketter",
       "group-by-labels-description": "Gruppera mätvärden efter deras etikettvärden",
       "prefix-filters": "Prefixfilter",
@@ -483,8 +487,29 @@
       "recent-metrics-description": "Filtrera mätvärden baserat på när insamlingen påbörjades",
       "rules-filters": "Regelfilter",
       "rules-filters-description": "Filtrera mätvärden och registreringsregler",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Suffixfilter",
       "suffix-filters-description": "Filtrera mätvärden baserat på deras namnsuffix"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

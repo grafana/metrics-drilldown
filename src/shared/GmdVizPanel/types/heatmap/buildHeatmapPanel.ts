@@ -4,9 +4,10 @@ import {
   type HeatmapLegend,
 } from '@grafana/schema/dist/esm/raw/composable/heatmap/panelcfg/x/HeatmapPanelCfg_types.gen';
 
+import { addTracesDrilldownExemplarLink } from 'shared/GmdVizPanel/transformations/addTracesDrilldownExemplarLink';
 import { trailDS } from 'shared/shared';
 
-import { getUnit } from '../../units/getUnit';
+import { DEFAULT_RATE_UNIT, getUnit } from '../../units/getUnit';
 import { type BuildVizPanelOptions } from '../panelBuilder';
 import { getHeatmapQueryRunnerParams } from './getHeatmapQueryRunnerParams';
 import { filterEmptyFrames } from './transformations/filterEmptyFrames';
@@ -18,7 +19,6 @@ export function buildHeatmapPanel(options: BuildVizPanelOptions): VizPanel {
     metric,
     queryConfig,
   });
-  const unit = getUnit(metric.name);
 
   const queryRunner =
     queryConfig.data ||
@@ -30,7 +30,13 @@ export function buildHeatmapPanel(options: BuildVizPanelOptions): VizPanel {
 
   const $data = new SceneDataTransformer({
     $data: queryRunner,
-    transformations: [filterEmptyFrames, filterZeroBucketFrames],
+    transformations: [
+      filterEmptyFrames,
+      filterZeroBucketFrames,
+      // Gated on the switch and not on the built queries: the metric type can resolve after the panel is built,
+      // and the panel is only rebuilt when the switch or the panel type changes.
+      ...(queryConfig.exemplarsEnabled ? [addTracesDrilldownExemplarLink()] : []),
+    ],
   });
 
   return PanelBuilders.heatmap()
@@ -40,7 +46,8 @@ export function buildHeatmapPanel(options: BuildVizPanelOptions): VizPanel {
     .setMenu(panelConfig.menu?.({ metric, panelConfig }))
     .setShowMenuAlways(Boolean(panelConfig.menu))
     .setData($data)
-    .setUnit(unit)
+    .setOption('cellValues', { unit: DEFAULT_RATE_UNIT })
+    .setOption('yAxis', { unit: getUnit(metric.name) })
     .setOption('calculate', false)
     .setOption('color', {
       mode: HeatmapColorMode.Scheme,

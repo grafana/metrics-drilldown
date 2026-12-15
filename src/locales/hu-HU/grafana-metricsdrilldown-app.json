@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "Nem sikerült betölteni az aktuális Prometheus-adatforrást",
+    "instances-error-title": "Nem sikerült betölteni az adatforrásokat",
     "loading": "Betöltés…"
   },
   "attribute-explorer": {
@@ -182,6 +182,10 @@
       "on": "Mintapéldányok megjelenítése",
       "unavailable": "Ehhez a mutatóhoz nem érhetők el mintapéldányok",
       "unsupported-panel": "Ehhez a paneltípushoz nem érhetők el mintapéldányok"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "Natív hisztogram",
     "variant": {
@@ -411,8 +415,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "Nem sikerült lekérni az aktuális Prometheus-adatforrás UID-azonosítóját",
+      "usePrometheusDataSourceInstances": "Az adatforráspéldányok betöltése nem sikerült"
     }
   },
   "show-more-button": {
@@ -434,7 +438,7 @@
       "search-placeholder": "Keresés…"
     },
     "filter-type": {
-      "category": "",
+      "category": "kategória",
       "prefix": "előtag",
       "recent": "legújabb",
       "rule-group": "szabálycsoport",
@@ -446,25 +450,25 @@
       "search-placeholder": "Keresés…"
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "Felhő",
+      "container": "Konténer",
+      "database": "Adatbázis",
+      "deployment": "Telepítés",
+      "error": "Hiba",
+      "exception": "Kivétel",
+      "frontend": "Frontend",
+      "host-os": "Gazdagép/operációs rendszer",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "Üzenetkezelés",
+      "network": "Hálózat",
+      "other": "Egyéb",
+      "process": "Feldolgozás",
+      "rpc": "RPC",
+      "runtime": "Futtatókörnyezet-specifikus",
+      "service": "Szolgáltatás",
+      "telemetry-sdk": "Telemetriai SDK",
+      "url": "URL-cím"
     },
     "recent-metrics": {
       "all-time": "Összes idő",
@@ -473,8 +477,8 @@
     "section": {
       "bookmarks": "Könyvjelzők",
       "bookmarks-description": "Hozzáférés a mentett metrikákhoz gyors áttekintés céljából",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "Kategóriaszűrők",
+      "category-filters-description": "A metrikák csoportosítása az OpenTelemetry kategóriái szerint, a metrikanevek eleje alapján. A kategóriák meghatározása nem teljesen pontos, ezért előfordulhat, hogy egy metrika nem a megfelelő kategóriába kerül. Az olyan metrikák, mint a node_, kube_ és grpc_ kezdetűek, egyik kategóriába sem illeszkednek, ezért az Egyéb kategóriában jelennek meg.",
       "group-by-labels": "Csoportosítás címkék szerint",
       "group-by-labels-description": "Metrikák csoportosítása a címkeértékeik szerint",
       "prefix-filters": "Előtagszűrők",
@@ -483,8 +487,29 @@
       "recent-metrics-description": "Metrikák szűrése a feldolgozásuk kezdete alapján",
       "rules-filters": "Szabályszűrők",
       "rules-filters-description": "Szűrési metrikák és felvételkészítési szabályok",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Utótagszűrők",
       "suffix-filters-description": "Metrikák szűrése a névutótagjuk alapján"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {

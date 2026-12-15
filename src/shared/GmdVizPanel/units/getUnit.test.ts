@@ -19,6 +19,10 @@ describe('getUnitFromMetric', () => {
     expect(getUnitFromMetric('go_gc_duration_seconds')).toBe(UNIT_SECONDS);
   });
 
+  it('should recognize milliseconds before the histogram bucket suffix', () => {
+    expect(getUnitFromMetric('x_milliseconds_bucket')).toBe('milliseconds');
+  });
+
   it('should return null if no valid unit is found', () => {
     expect(getUnitFromMetric('ALERTS')).toBeNull();
     expect(getUnitFromMetric('utf8 metric with.dot')).toBeNull();
@@ -60,6 +64,7 @@ describe('getUnit', () => {
   it('should return the mapped unit for a valid metric part', () => {
     expect(getUnit('bytes')).toBe('bytes');
     expect(getUnit('seconds')).toBe('s');
+    expect(getUnit('x_milliseconds')).toBe('ms');
   });
 
   it('should return the default unit if the metric part is an empty string', () => {
@@ -99,7 +104,13 @@ describe('getUnit', () => {
 describe('getPerSecondRateUnit', () => {
   it('should return the mapped rate unit for a valid metric part', () => {
     expect(getPerSecondRateUnit('bytes')).toBe(RATE_BYTES_PER_SECOND);
-    expect(getPerSecondRateUnit('seconds')).toBe('none');
+  });
+
+  it.each([
+    ['x_seconds_total', 'suffix:s/s'],
+    ['x_milliseconds_total', 'suffix:ms/s'],
+  ])('should label rates for %s with %s', (metric, unit) => {
+    expect(getPerSecondRateUnit(metric)).toBe(unit);
   });
 
   it('should return the default rate unit if the metric part is an empty string', () => {

@@ -11,8 +11,8 @@
     }
   },
   "App": {
-    "current-error-title": "",
-    "instances-error-title": "",
+    "current-error-title": "Aktuální zdroj dat Prometheus se nepodařilo načíst",
+    "instances-error-title": "Zdroje dat se nepodařilo načíst",
     "loading": "Načítání…"
   },
   "attribute-explorer": {
@@ -192,6 +192,10 @@
       "on": "Zobrazují se příklady",
       "unavailable": "Vzory nejsou pro tuto metriku k dispozici",
       "unsupported-panel": "Příklady nejsou pro tento typ panelu k dispozici"
+    },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
     },
     "native-histogram": "Nativní histogram",
     "variant": {
@@ -425,8 +429,8 @@
   },
   "shared": {
     "hooks": {
-      "useCurrentPrometheusDataSourceUid": "",
-      "usePrometheusDataSourceInstances": ""
+      "useCurrentPrometheusDataSourceUid": "Nepodařilo se získat UID aktuálního zdroje dat Prometheus",
+      "usePrometheusDataSourceInstances": "Instance zdroje dat se nepodařilo načíst"
     }
   },
   "show-more-button": {
@@ -450,7 +454,7 @@
       "search-placeholder": "Vyhledávání…"
     },
     "filter-type": {
-      "category": "",
+      "category": "kategorie",
       "prefix": "předpona",
       "recent": "nedávné",
       "rule-group": "skupina pravidel",
@@ -462,25 +466,25 @@
       "search-placeholder": "Vyhledávání…"
     },
     "metric-category": {
-      "cloud": "",
-      "container": "",
-      "database": "",
-      "deployment": "",
-      "error": "",
-      "exception": "",
-      "frontend": "",
-      "host-os": "",
-      "http": "",
-      "kubernetes": "",
-      "messaging": "",
-      "network": "",
-      "other": "",
-      "process": "",
-      "rpc": "",
-      "runtime": "",
-      "service": "",
-      "telemetry-sdk": "",
-      "url": ""
+      "cloud": "Cloud",
+      "container": "Kontejner",
+      "database": "Databáze",
+      "deployment": "Nasazení",
+      "error": "Chyba",
+      "exception": "Výjimka",
+      "frontend": "Frontend",
+      "host-os": "Hostitel/OS",
+      "http": "HTTP",
+      "kubernetes": "Kubernetes",
+      "messaging": "Předávání zpráv",
+      "network": "Síť",
+      "other": "Ostatní",
+      "process": "Zpracování",
+      "rpc": "RPC",
+      "runtime": "Specifické pro běhové prostředí",
+      "service": "Služba",
+      "telemetry-sdk": "Sada SDK pro telemetrii",
+      "url": "Adresa URL"
     },
     "recent-metrics": {
       "all-time": "Kdykoliv",
@@ -489,8 +493,8 @@
     "section": {
       "bookmarks": "Záložky",
       "bookmarks-description": "Přístup k uloženým metrikám pro rychlou referenci",
-      "category-filters": "",
-      "category-filters-description": "",
+      "category-filters": "Filtry kategorií",
+      "category-filters-description": "Seskupte metriky podle začátku názvu do kategorií inspirovaných OpenTelemetry. Přiřazení je přibližné, takže se metrika může objevit i v kategorii, do které ve skutečnosti nepatří. Metriky s předponami jako node_, kube_ nebo grpc_ neodpovídají žádné kategorii a zobrazují se v kategorii Ostatní.",
       "group-by-labels": "Seřadit podle štítků",
       "group-by-labels-description": "Seřadit metriky podle hodnot štítků",
       "prefix-filters": "Filtry předpon",
@@ -499,8 +503,29 @@
       "recent-metrics-description": "Filtrovat metriky na základě toho, kdy začaly být přijímány",
       "rules-filters": "Filtry pravidel",
       "rules-filters-description": "Filtrovat metriky a pravidla nahrávání",
+      "service-filters": "",
+      "service-filters-description": "",
       "suffix-filters": "Filtry přípon",
       "suffix-filters-description": "Filtrovat metriky na základě jejich přípony názvu"
+    },
+    "service-filter": {
+      "extras-heading": "",
+      "help-job": "",
+      "help-jobs": "",
+      "help-kg": "",
+      "help-limit": "",
+      "help-otel": "",
+      "hidden-heading": "",
+      "include-jobs": "",
+      "include-jobs-description": "",
+      "kg-truncated": "",
+      "manual-filter-notice": "",
+      "selected-count": "",
+      "source-help-label": "",
+      "source-job": "",
+      "source-job-no-services": "",
+      "source-kg": "",
+      "source-no-jobs": ""
     }
   },
   "slo-tracked-badge": {
