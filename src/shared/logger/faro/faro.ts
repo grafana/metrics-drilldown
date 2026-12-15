@@ -1,6 +1,5 @@
 import { getWebInstrumentations, initializeFaro, type Faro } from '@grafana/faro-web-sdk';
 import { TracingInstrumentation } from '@grafana/faro-web-tracing';
-import { config } from '@grafana/runtime';
 
 import { GIT_COMMIT } from '../../../version';
 import { PLUGIN_BASE_URL } from '../../constants/plugin';
@@ -35,8 +34,6 @@ export async function initFaro() {
 
   const { environment, faroUrl, appName } = faroEnvironment;
   const appRelease = await getPluginVersion();
-  const { bootData } = config;
-  const userEmail = bootData.user.email;
 
   setFaro(
     initializeFaro({
@@ -46,9 +43,6 @@ export async function initFaro() {
         release: appRelease ?? undefined,
         version: GIT_COMMIT,
         environment,
-      },
-      user: {
-        email: userEmail,
       },
       ignoreErrors: ignoreErrorPatterns,
       instrumentations: [

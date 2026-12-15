@@ -19,7 +19,6 @@ jest.mock('shared/utils/utils.trail', () => ({ newMetricsTrail: jest.fn() }));
 jest.mock('../shared/logger/faro/faro', () => ({ initFaro: jest.fn() }));
 jest.mock('../shared/featureFlags/openFeature', () => ({
   evaluateExperimentFlagsEarly: jest.fn(),
-  initOpenFeatureProvider: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('../shared/utils/utils.styles', () => ({ getAppBackgroundColor: jest.fn() }));
 jest.mock('./Onboarding', () => ({

@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { urlUtil, VariableHide, type AdHocVariableFilter, type GrafanaTheme2, type TimeRange } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { config, useChromeHeaderHeight, usePluginComponent } from '@grafana/runtime';
+import { useChromeHeaderHeight, usePluginComponent } from '@grafana/runtime';
 import {
   AdHocFiltersVariable,
   SceneControlsSpacer,
@@ -37,7 +37,7 @@ import { addRecentMetric } from 'MetricsReducer/list-controls/MetricsSorter/Metr
 import { AdHocFiltersForMetricsVariable } from 'MetricsReducer/metrics-variables/AdHocFiltersForMetricsVariable';
 import { MetricsVariable, VAR_METRICS_VARIABLE } from 'MetricsReducer/metrics-variables/MetricsVariable';
 import { MetricsReducer } from 'MetricsReducer/MetricsReducer';
-import { evaluateFeatureFlag } from 'shared/featureFlags/openFeature';
+import { evaluateFeatureFlag, getHostFeatureFlag } from 'shared/featureFlags/openFeature';
 import {
   ADD_TO_DASHBOARD_COMPONENT_ID,
   getAddToDashboardLabel,
@@ -729,7 +729,7 @@ function getVariableSet({ initialDS = '', metric, initialFilters, embedded = fal
     new LabelsVariable(),
   ];
 
-  if (isScopesSupported()) {
+  if (getHostFeatureFlag('scopeFilters') && getHostFeatureFlag('enableScopesInMetricsExplore')) {
     variables.unshift(new ScopesVariable({ enable: true }));
   }
 
@@ -778,14 +778,4 @@ function updateAppControlsHeight() {
 
   const { height } = appControls.getBoundingClientRect();
   document.documentElement.style.setProperty('--app-controls-height', `${height}px`);
-}
-
-function isScopesSupported(): boolean {
-  return Boolean(
-    config.featureToggles.scopeFilters &&
-    config.featureToggles.enableScopesInMetricsExplore &&
-    // Scopes support in Grafana appears to begin with Grafana 12.0.0.
-    // TODO(2026-10-18): grafanaDependency is now >=13.1.0, so this is always true. Remove.
-    !config.buildInfo.version.startsWith('11.')
-  );
 }

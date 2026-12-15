@@ -12,7 +12,7 @@ import { VAR_DATASOURCE, VAR_FILTERS } from 'shared/shared';
 import { reportExploreMetrics } from 'shared/tracking/interactions';
 import { getTrailFor } from 'shared/utils/utils';
 
-import { isQueryLibrarySupported, type OpenQueryLibraryComponentProps } from './savedQuery';
+import { useIsQueryLibrarySupported, type OpenQueryLibraryComponentProps } from './savedQuery';
 import { SaveQueryModal } from './SaveQueryModal';
 
 interface Props {
@@ -21,6 +21,7 @@ interface Props {
 
 export function SaveQueryButton({ sceneRef }: Props) {
   const [saving, setSaving] = useState(false);
+  const isQueryLibrarySupported = useIsQueryLibrarySupported();
   const { component: OpenQueryLibraryComponent, isLoading: isLoadingExposedComponent } =
     usePluginComponent<OpenQueryLibraryComponentProps>('grafana/query-library-context/v1');
 
@@ -81,7 +82,7 @@ export function SaveQueryButton({ sceneRef }: Props) {
     return null;
   }
 
-  if (!isQueryLibrarySupported() || !promql) {
+  if (!isQueryLibrarySupported || !promql) {
     return (
       <>
         <ToolbarButton

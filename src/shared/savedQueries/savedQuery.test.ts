@@ -1,28 +1,18 @@
-import { config } from '@grafana/runtime';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 
+import { useHostFeatureFlag } from '../featureFlags/openFeature';
 import { narrowSavedQueries } from './narrowSavedQuery';
 import {
   findExistingQuery,
-  isQueryLibrarySupported,
   SAVED_QUERIES_KEY,
   useHasSavedQueries,
+  useIsQueryLibrarySupported,
   useSavedQueries,
   type SavedQuery,
 } from './savedQuery';
 
-jest.mock('@grafana/runtime', () => ({
-  ...jest.requireActual('@grafana/runtime'),
-  config: {
-    buildInfo: {
-      version: '12.4.0',
-    },
-    featureToggles: {
-      queryLibrary: true,
-    },
-  },
-}));
+jest.mock('../featureFlags/openFeature', () => ({ useHostFeatureFlag: jest.fn() }));
 
 const localQueries = [
   {
@@ -149,27 +139,11 @@ describe('useHasSavedQueries', () => {
   });
 });
 
-describe('isQueryLibrarySupported', () => {
-  const originalVersion = config.buildInfo.version;
-  const originalQueryLibrary = config.featureToggles.queryLibrary;
-
-  afterEach(() => {
-    config.buildInfo.version = originalVersion;
-    config.featureToggles.queryLibrary = originalQueryLibrary;
-  });
-
-  test('Returns true when supported', () => {
-    expect(isQueryLibrarySupported()).toBe(true);
-  });
-
-  test('Returns false if the feature is not enabled', () => {
-    config.featureToggles.queryLibrary = false;
-    expect(isQueryLibrarySupported()).toBe(false);
-  });
-
-  test('Returns false if the Grafana version is not supported', () => {
-    config.featureToggles.queryLibrary = true;
-    config.buildInfo.version = '12.3.0';
-    expect(isQueryLibrarySupported()).toBe(false);
+describe('useIsQueryLibrarySupported', () => {
+  it.each([true, false])('respects the queryLibrary flag (%s)', (enabled) => {
+    jest.mocked(useHostFeatureFlag).mockReturnValue(enabled);
+    const { result } = renderHook(useIsQueryLibrarySupported);
+    expect(result.current).toBe(enabled);
+    expect(useHostFeatureFlag).toHaveBeenCalledWith('queryLibrary');
   });
 });

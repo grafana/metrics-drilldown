@@ -1,6 +1,4 @@
 import { AppPlugin } from '@grafana/data';
-import { config } from '@grafana/runtime';
-import { compare } from 'compare-versions';
 import { lazy } from 'react';
 
 import { entityMetricsConfig } from 'exposedComponents/EntityMetrics/config';
@@ -11,21 +9,12 @@ import { datasourceConfigLinkConfigs } from 'extensions/datasourceConfigLinks';
 import { linkConfigs } from 'extensions/links';
 
 import pluginJson from './plugin.json';
+import { initializeDrilldown } from './shared/initializeDrilldown';
 
 const App = lazy(async () => {
+  await initializeDrilldown();
   const { initPluginTranslations } = await import('@grafana/i18n');
-
-  // Initialize i18n for scenes library
-  const { loadResources: scenesLoadResources } = await import('@grafana/scenes');
-  await initPluginTranslations('grafana-scenes', [scenesLoadResources]);
-
-  // Initialize i18n for this plugin
-  // Before Grafana 12.1.0, plugins must load their own resources
-  // After 12.1.0, Grafana handles resource loading
-  // TODO(2026-10-18): grafanaDependency is now >=13.1.0, so this is always the "after" case. Remove the conditional and the loadResources import.
-  const { loadResources } = await import('./i18n/loadResources');
-  const pluginLoaders = compare(config.buildInfo.version ?? '0.0.0', '12.1.0', '<') ? [loadResources] : [];
-  await initPluginTranslations(pluginJson.id, pluginLoaders);
+  await initPluginTranslations(pluginJson.id);
 
   // Initialize WASM-based outlier detection
   const { wasmSupported } = await import('./shared/services/sorting');

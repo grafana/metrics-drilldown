@@ -18,7 +18,7 @@ import { getTrailFor } from 'shared/utils/utils';
 import { getResponsiveBreakpoints } from 'shared/utils/utils.styles';
 
 import { LoadQueryModal } from './LoadQueryModal';
-import { isQueryLibrarySupported, useHasSavedQueries, type OpenQueryLibraryComponentProps } from './savedQuery';
+import { useHasSavedQueries, useIsQueryLibrarySupported, type OpenQueryLibraryComponentProps } from './savedQuery';
 
 export interface LoadQuerySceneState extends SceneObjectState {
   dsName: string;
@@ -87,6 +87,7 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
     const { dsName, dsUid, isOpen } = model.useState();
     const styles = useStyles2(getStyles);
     const hasSavedQueries = useHasSavedQueries(dsUid);
+    const isQueryLibrarySupported = useIsQueryLibrarySupported();
 
     const { component: OpenQueryLibraryComponent, isLoading: isLoadingExposedComponent } =
       usePluginComponent<OpenQueryLibraryComponentProps>('grafana/query-library-context/v1');
@@ -137,7 +138,7 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
       return null;
     }
 
-    if (!isQueryLibrarySupported()) {
+    if (!isQueryLibrarySupported) {
       return (
         <>
           <ToolbarButton

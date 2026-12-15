@@ -1,5 +1,3 @@
-import { config } from '@grafana/runtime';
-
 import { featureFlagTrackingKeys, type FlagTrackingKey } from './openFeature';
 
 import type { EvaluationDetails, FlagValue, Hook, HookContext } from '@openfeature/web-sdk';
@@ -28,25 +26,11 @@ export class TrackingHook implements Hook {
   }
 }
 
-/**
- * Returns the analytics payload for a tracked feature flag, optionally including the open feature context.
- *
- * @param flagTrackingKey - The `trackingKey` of the feature flag to track, as defined in the `goffFeatureFlags` object.
- * @param addOpenFeatureContext - Whether to include the open feature context in the payload.
- * @returns The analytics payload for the tracked flag, as a record with the flag tracking key as the key and the flag value as the value.
- */
+/** Include only the evaluated cohort in analytics, not host or user context. */
 export function getTrackedFlagPayload(
-  flagTrackingKey: FlagTrackingKey,
-  addOpenFeatureContext = false
+  flagTrackingKey: FlagTrackingKey
 ): Partial<Record<FlagTrackingKey, unknown>> | null {
   const trackedFlagItem = TRACKED_FLAG_VALUES[flagTrackingKey];
 
-  if (!trackedFlagItem) {
-    return null;
-  }
-
-  return {
-    [flagTrackingKey]: trackedFlagItem,
-    ...(addOpenFeatureContext ? config.openFeatureContext : {}),
-  };
+  return trackedFlagItem == null ? null : { [flagTrackingKey]: trackedFlagItem };
 }

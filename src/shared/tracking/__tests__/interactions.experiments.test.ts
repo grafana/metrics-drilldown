@@ -1,4 +1,4 @@
-import { getTrackedFlagPayload } from '../../featureFlags/tracking';
+import { TRACKED_FLAG_VALUES } from '../../featureFlags/tracking';
 
 import type * as InteractionsModule from '../interactions';
 
@@ -9,33 +9,28 @@ jest.mock('@grafana/runtime', () => ({
   getAppPluginVersion: jest.fn().mockResolvedValue(null),
 }));
 
-jest.mock('../../featureFlags/tracking', () => ({
-  getTrackedFlagPayload: jest.fn(),
-}));
-
 // jest.config.js maps every "*/interactions" import to a no-op mock (regex `^.+/interactions$`). The explicit
 // `.ts` extension dodges that mapper so we load the real module and exercise the real enrichment logic.
 // getExperimentPayloads is a pure function, so we can assert on its return directly without going through
 // reportInteraction (which would pull in the real @grafana/runtime).
 const { getExperimentPayloads } = jest.requireActual('../interactions.ts') as typeof InteractionsModule;
 
-const mockGetTrackedFlagPayload = getTrackedFlagPayload as jest.Mock;
-
 const FIRING_ALERTS_KEY = 'experiment_sort_by_firing_alerts';
 const COHORT = { [FIRING_ALERTS_KEY]: 'control' };
 
 describe('getExperimentPayloads — sort-by-firing-alerts experiment enrichment', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    // Simulate the flag having been evaluated: the cohort is available for the firing-alerts tracking key only.
-    mockGetTrackedFlagPayload.mockImplementation((key: string) => (key === FIRING_ALERTS_KEY ? COHORT : null));
+    TRACKED_FLAG_VALUES[FIRING_ALERTS_KEY] = 'control';
+  });
+
+  afterEach(() => {
+    TRACKED_FLAG_VALUES[FIRING_ALERTS_KEY] = null;
   });
 
   it('enriches metric_selected (the both-arms primary KPI) with the cohort', () => {
     const payload = getExperimentPayloads('metric_selected', { from: 'metric_list', searchTermCount: null });
 
-    expect(payload).toMatchObject(COHORT);
-    expect(mockGetTrackedFlagPayload).toHaveBeenCalledWith(FIRING_ALERTS_KEY, true);
+    expect(payload).toEqual(COHORT);
   });
 
   it('enriches the firing-alert adoption/guardrail events with the cohort', () => {
@@ -66,7 +61,7 @@ describe('getExperimentPayloads — sort-by-firing-alerts experiment enrichment'
   });
 
   it('omits the cohort when it has not been recorded yet (null payload)', () => {
-    mockGetTrackedFlagPayload.mockReturnValue(null);
+    TRACKED_FLAG_VALUES[FIRING_ALERTS_KEY] = null;
 
     expect(
       getExperimentPayloads('metric_selected', { from: 'metric_list', searchTermCount: null })[FIRING_ALERTS_KEY]

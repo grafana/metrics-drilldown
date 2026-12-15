@@ -10,7 +10,7 @@ import { type MetricsDrilldownDataSourceVariable } from 'AppDataTrail/MetricsDri
 import { buildNavigateToMetricsParams, createAppUrl, createPromURLObject, parsePromQLQuery } from 'extensions/links';
 
 import { LoadQueryScene } from './LoadQueryScene';
-import { isQueryLibrarySupported, useHasSavedQueries } from './savedQuery';
+import { useHasSavedQueries, useIsQueryLibrarySupported } from './savedQuery';
 
 jest.mock('./savedQuery');
 jest.mock('./LoadQueryModal', () => ({
@@ -87,7 +87,7 @@ describe('LoadQueryScene', () => {
     jest.mocked(createAppUrl).mockReturnValue('/a/grafana-metricsdrilldown-app/drilldown');
 
     jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading: false });
-    jest.mocked(isQueryLibrarySupported).mockReturnValue(false);
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(false);
   });
 
   test('Disables button when there are no saved queries', async () => {
@@ -146,9 +146,18 @@ describe('LoadQueryScene', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  test.each([true, false])('hides local load when the library component is missing (loading=%s)', async (isLoading) => {
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(usePluginComponent).mockReturnValue({ component: undefined, isLoading });
+    const scene = new LoadQueryScene();
+    render(<scene.Component model={scene} />);
+    await waitFor(() => expect(getDataSourceInstanceSettingsMock).toHaveBeenCalled());
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   test('Uses the exposed component if available', async () => {
     const component = () => <div>Exposed component</div>;
-    jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+    jest.mocked(useIsQueryLibrarySupported).mockReturnValue(true);
     jest.mocked(usePluginComponent).mockReturnValue({ component, isLoading: false });
 
     const scene = new LoadQueryScene();
@@ -162,7 +171,7 @@ describe('LoadQueryScene', () => {
   describe('Loading a query', () => {
     beforeEach(() => {
       jest.mocked(parsePromQLQuery).mockClear();
-      jest.mocked(isQueryLibrarySupported).mockReturnValue(true);
+      jest.mocked(useIsQueryLibrarySupported).mockReturnValue(true);
       // @ts-expect-error FakeExposedComponent has different shape
       jest.mocked(usePluginComponent).mockReturnValue({ component: FakeExposedComponent, isLoading: false });
       mockUseHasSavedQueries.mockReturnValue(true);

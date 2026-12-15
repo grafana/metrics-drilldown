@@ -1,21 +1,12 @@
-import {
-  createOpenFeatureLocalStorageProvider,
-  createOpenFeatureOFREPWebProvider,
-} from '@grafana/runtime';
+import { config, createOpenFeatureLocalStorageProvider, createOpenFeatureOFREPWebProvider } from '@grafana/runtime';
 import { ClientProviderStatus, MultiProvider, OpenFeature, ProviderEvents } from '@openfeature/web-sdk';
 
-import { evaluateFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './openFeature';
+import { evaluateFeatureFlag, getHostFeatureFlag, initOpenFeatureProvider, OPEN_FEATURE_DOMAIN } from './openFeature';
 
 jest.mock('@grafana/runtime', () => {
   const actual = jest.requireActual('@grafana/runtime');
   return {
     ...actual,
-    config: {
-      ...actual.config,
-      namespace: 'test-namespace',
-      openFeatureContext: {},
-      featureToggles: {},
-    },
     createOpenFeatureLocalStorageProvider: jest.fn(),
     createOpenFeatureOFREPWebProvider: jest.fn(),
   };
@@ -123,7 +114,24 @@ describe('evaluateFeatureFlag', () => {
     expect(getStringValue).toHaveBeenCalledWith('drilldown.metrics.sort_by_firing_alerts', 'excluded');
     expect(result).toBe('treatment');
   });
+});
 
+describe('getHostFeatureFlag', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    ['enableScopesInMetricsExplore', false],
+    ['scopeFilters', false],
+    ['queryLibrary', false],
+    ['feedbackButton', true],
+  ] as const)('reads %s from Grafana and defaults to %s only when missing', (flag, fallback) => {
+    jest.replaceProperty(config, 'featureToggles', {});
+    expect(getHostFeatureFlag(flag)).toBe(fallback);
+
+    config.featureToggles[flag] = !fallback;
+    expect(getHostFeatureFlag(flag)).toBe(!fallback);
+    expect(OpenFeature.getClient).not.toHaveBeenCalled();
+  });
 });
 
 describe('initOpenFeatureProvider', () => {
@@ -150,6 +158,11 @@ describe('initOpenFeatureProvider', () => {
     expect(OpenFeature.setProviderAndWait).toHaveBeenCalledWith(OPEN_FEATURE_DOMAIN, {
       providers: [{ provider: localStorageProvider }, { provider: ofrepProvider }],
     });
+  });
+
+  it('allows startup to complete when provider initialization fails', async () => {
+    (OpenFeature.setProviderAndWait as jest.Mock).mockRejectedValueOnce(new Error('unavailable'));
+    await expect(initOpenFeatureProvider()).resolves.toBeUndefined();
   });
 
   it('does not initialize when a provider is already registered for the domain', async () => {

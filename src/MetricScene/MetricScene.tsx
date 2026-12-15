@@ -1,5 +1,5 @@
 import { css } from '@emotion/css';
-import { config, usePluginComponent } from '@grafana/runtime';
+import { usePluginComponent } from '@grafana/runtime';
 import {
   ConstantVariable,
   SceneObjectBase,
@@ -15,6 +15,7 @@ import { VariableHide } from '@grafana/schema';
 import { useStyles2 } from '@grafana/ui';
 import React, { useEffect } from 'react';
 
+import { getHostFeatureFlag } from 'shared/featureFlags/openFeature';
 import { type KgMetricType } from 'shared/GmdVizPanel/matchers/mapKgMetricType';
 
 import { RefreshMetricsEvent, VAR_FILTERS, VAR_METRIC, type MakeOptional } from '../shared/shared';
@@ -104,7 +105,7 @@ export class MetricScene extends SceneObjectBase<MetricSceneState> {
   }
 
   private subscribeToEvents() {
-    if (config.featureToggles.enableScopesInMetricsExplore) {
+    if (getHostFeatureFlag('enableScopesInMetricsExplore')) {
       // Push the scopes change event to the tabs
       // The event is not propagated because the tabs are not part of the scene graph
       this.subscribeToEvent(RefreshMetricsEvent, (event) => {

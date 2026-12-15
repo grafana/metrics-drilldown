@@ -1,16 +1,18 @@
 import { isAssistantAvailable, openAssistant } from '@grafana/assistant';
-import { type PanelMenuItem } from '@grafana/data';
+import { locationUtil, type PanelMenuItem } from '@grafana/data';
 import { sceneGraph, VizPanel } from '@grafana/scenes';
+import { copyTextToClipboard } from '@grafana/ui';
 import { act } from '@testing-library/react';
 import { of, Subject } from 'rxjs';
 
+import { displayError, displaySuccess } from '../../../MetricsReducer/helpers/displayStatus';
 import { getPanelData } from '../../../shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenAddToDashboard } from '../../../shared/GmdVizPanel/components/addToDashboard/EventOpenAddToDashboard';
 import { EventOpenCreateAlert } from '../../../shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
 import { reportExploreMetrics } from '../../../shared/tracking/interactions';
 import { PREF_KEYS } from '../../../shared/user-preferences/pref-keys';
 import { userStorage } from '../../../shared/user-preferences/userStorage';
-import { getTrailFor } from '../../../shared/utils/utils';
+import { getTrailFor, getUrlForTrail } from '../../../shared/utils/utils';
 import { TOPVIEW_PANEL_MENU_KEY } from '../../MetricGraphScene';
 import { PanelMenu } from '../PanelMenu';
 
@@ -23,6 +25,12 @@ jest.mock('@grafana/assistant', () => ({
   openAssistant: jest.fn(),
   createAssistantContextItem: jest.fn((type: string, data: unknown) => ({ type, data })),
 }));
+
+jest.mock('@grafana/ui', () => ({
+  ...jest.requireActual('@grafana/ui'),
+  copyTextToClipboard: jest.fn(),
+}));
+jest.mock('../../../MetricsReducer/helpers/displayStatus');
 
 // Only getAncestor is replaced. The action handlers under test call it directly with no
 // try/catch, and the real implementation throws when there's no VizPanel ancestor to find.
@@ -49,10 +57,7 @@ jest.mock('../../../shared/bookmarks/genBookmarkKey', () => ({
 // reportExploreMetrics is already auto-mocked project-wide (jest.config.js moduleNameMapper ->
 // src/test/mocks/interactionsMock.ts); no local jest.mock needed.
 
-// Mocks utils.trail directly, not the shared/utils/utils barrel: the barrel re-exports
-// getTrailFor from here, and this module's own import chain (via DataTrail, then openFeature)
-// leads back to that same barrel, so requireActual-ing the barrel re-enters the cycle mid-
-// evaluation and throws a TDZ error. Mocking the leaf module means that chain never executes.
+// Mock the leaf module rather than loading the DataTrail scene graph through the utils barrel.
 jest.mock('../../../shared/utils/utils.trail', () => ({
   getTrailFor: jest.fn(),
   embeddedTrailNamespace: 'gmd',
@@ -145,6 +150,44 @@ describe('PanelMenu', () => {
     menu.activate();
 
     expect(itemTexts(menu)).toEqual(['Navigation', 'Explore', 'Actions', 'Add bookmark', 'Copy URL']);
+  });
+
+  it.each(['', '/grafana'])('copies an absolute URL with the trail state (subpath: %j)', async (subpath) => {
+    jest.mocked(copyTextToClipboard).mockResolvedValue(undefined);
+    const baseUrl = jest.spyOn(locationUtil, 'assureBaseUrl').mockImplementation((path) => `${subpath}${path}`);
+    try {
+      const trail = createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false });
+      mockGetTrailFor.mockReturnValue(trail);
+      const route = 'drilldown?metric=requests_total&var-filters=job%7C%3D%7Capi%2Fweb';
+      jest.mocked(getUrlForTrail).mockReturnValue(route);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+      const copy = findItem(menu, 'Copy URL').onClick?.({} as any);
+      expect(displaySuccess).not.toHaveBeenCalled();
+      await copy;
+      expect(getUrlForTrail).toHaveBeenCalledWith(trail);
+      expect(copyTextToClipboard).toHaveBeenCalledWith(
+        `${window.location.origin}${subpath}/a/grafana-metricsdrilldown-app/${route}`
+      );
+      expect(displaySuccess).toHaveBeenCalledWith(['URL copied to clipboard']);
+    } finally {
+      baseUrl.mockRestore();
+    }
+  });
+
+  it('shows an error instead of success when copying the URL fails', async () => {
+    const error = new Error('Clipboard access denied');
+    jest.mocked(copyTextToClipboard).mockRejectedValue(error);
+    const trail = createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false });
+    mockGetTrailFor.mockReturnValue(trail);
+    jest.mocked(getUrlForTrail).mockReturnValue('drilldown?metric=requests_total');
+    const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+    menu.activate();
+
+    await findItem(menu, 'Copy URL').onClick?.({} as any);
+
+    expect(displayError).toHaveBeenCalledWith(error, ['Failed to copy URL to clipboard']);
+    expect(displaySuccess).not.toHaveBeenCalled();
   });
 
   it('adds Add to dashboard and Create alert once the trail reports them available', () => {
