@@ -183,6 +183,10 @@
       "unavailable": "Exemplar är inte tillgängliga för det här mätvärdet",
       "unsupported-panel": "Exemplar är inte tillgängliga för den här paneltypen"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Inbyggt histogram",
     "variant": {
       "heatmap": "värmekarta",

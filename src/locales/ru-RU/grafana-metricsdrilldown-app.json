@@ -193,6 +193,10 @@
       "unavailable": "Для этой метрики образцы недоступны",
       "unsupported-panel": "Для этого типа панели образцы недоступны"
     },
+    "exemplars": {
+      "open-in-traces-drilldown": "",
+      "open-in-traces-drilldown-with-data-source": ""
+    },
     "native-histogram": "Встроенная гистограмма",
     "variant": {
       "heatmap": "тепловая карта",
