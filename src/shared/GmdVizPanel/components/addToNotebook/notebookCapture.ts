@@ -1,9 +1,11 @@
 import {
   DataFrameType,
   DataTransformerID,
+  FieldType,
   LoadingState,
   rangeUtil,
   ValueMatcherID,
+  type DataFrame,
   type TimeRange,
 } from '@grafana/data';
 import { t } from '@grafana/i18n';
@@ -69,6 +71,19 @@ function getNotebookTransformations(vizPanel: VizPanel): Panel['transformations'
   }
 
   const data = sceneGraph.getData(vizPanel);
+  const result = data.state.data;
+  if (
+    sceneGraph.getQueryController(data)?.state.isRunning ||
+    result?.state !== LoadingState.Done ||
+    result.error ||
+    result.errors?.length ||
+    !result.series.some((frame) =>
+      frame.fields.some((field) => field.type === FieldType.number && field.values.some(Number.isFinite))
+    )
+  ) {
+    return undefined;
+  }
+
   if (vizPanel.state.pluginId !== 'heatmap') {
     return data instanceof SceneQueryRunner ? [] : undefined;
   }
@@ -83,20 +98,15 @@ function getNotebookTransformations(vizPanel: VizPanel): Panel['transformations'
   if (owner.state.metricType !== 'native-histogram') {
     return undefined;
   }
-  return nativeHeatmapTransformations(data);
+  return nativeHeatmapTransformations(result.series);
 }
 
-function nativeHeatmapTransformations(data: SceneDataTransformer): Panel['transformations'] {
+function nativeHeatmapTransformations(series: DataFrame[]): Panel['transformations'] {
   // Inspect the cells after Drilldown's empty and zero-bucket guards have run.
-  const result = data.state.data;
-  if (
-    sceneGraph.getQueryController(data)?.state.isRunning ||
-    result?.state !== LoadingState.Done ||
-    result.series.length !== 1
-  ) {
+  if (series.length !== 1) {
     return undefined;
   }
-  const [frame] = result.series;
+  const [frame] = series;
   const lower = frame.fields.find((field) => field.name === 'yMin');
   if (frame.meta?.type !== DataFrameType.HeatmapCells || !lower?.values.some((value) => value > 0)) {
     return undefined;

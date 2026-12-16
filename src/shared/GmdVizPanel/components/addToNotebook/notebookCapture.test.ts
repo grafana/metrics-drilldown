@@ -47,6 +47,13 @@ function createChart() {
     fieldConfig: { defaults: { unit: 'reqps' }, overrides: [] },
   });
   const timeRange = new SceneTimeRange({ from: 'now-1h', to: 'now', timeZone: 'America/Los_Angeles' });
+  runner.setState({
+    data: {
+      state: LoadingState.Done,
+      series: [toDataFrame({ fields: [{ name: 'value', values: [0] }] })],
+      timeRange: timeRange.state.value,
+    },
+  });
   const root = new EmbeddedScene({
     $variables: new SceneVariableSet({ variables: [filters, datasource] }),
     $timeRange: timeRange,
@@ -61,6 +68,23 @@ describe('notebook capture', () => {
       getInstanceSettings: (uid: string) =>
         uid === 'prom-a' ? createMockDataSource({ uid, type: 'prometheus' }) : undefined,
     } as ReturnType<typeof getDataSourceSrv>);
+  });
+
+  it('requires a completed result with samples, including zero', () => {
+    const { panel, runner } = createChart();
+    const data = runner.state.data!;
+    expect(canCapturePanel(panel)).toBe(true);
+    for (const change of [
+      { state: LoadingState.Loading },
+      { state: LoadingState.Error },
+      { errors: [{ message: 'partial result' }] },
+      { series: [] },
+      { series: [toDataFrame({ fields: [{ name: 'value', values: [NaN, null] }] })] },
+    ]) {
+      runner.setState({ data: { ...data, ...change } });
+      expect(canCapturePanel(panel)).toBe(false);
+      expect(buildNotebookCapture(panel)).toBeUndefined();
+    }
   });
 
   it('exports the real main metric query with resolved filters, datasource, options and relative range', () => {
@@ -174,6 +198,8 @@ describe('notebook capture', () => {
 
     it('preserves the classic bucket query, filters and heatmap options', () => {
       const panel = createHeatmap('go_gc_pauses_seconds_bucket');
+      expect(canCapturePanel(panel)).toBe(false);
+      setHeatmapData(panel, [1, 2]);
       expect(canCapturePanel(panel)).toBe(true);
       expect(buildNotebookCapture(panel)?.panel.transformations).toBeUndefined();
       expect(buildNotebookCapture(panel)?.panel).toMatchObject({
@@ -201,7 +227,7 @@ describe('notebook capture', () => {
       });
     }
 
-    function setNativeData(panel: VizPanel, bounds: number[], state = LoadingState.Done) {
+    function setHeatmapData(panel: VizPanel, bounds: number[], state = LoadingState.Done) {
       const data = panel.state.$data as SceneDataTransformer;
       data.setState({
         data: {
@@ -214,7 +240,7 @@ describe('notebook capture', () => {
 
     it('preserves the native query and saves a log-axis filter for replay', () => {
       const panel = createHeatmap('prometheus_http_request_duration_seconds');
-      setNativeData(panel, [0.5, 1]);
+      setHeatmapData(panel, [0.5, 1]);
       expect(canCapturePanel(panel)).toBe(true);
       const saved = buildNotebookCapture(panel)?.panel;
       expect(saved).toMatchObject({
@@ -248,15 +274,15 @@ describe('notebook capture', () => {
     it('hides native capture until a displayable result arrives and rechecks on click', () => {
       const panel = createHeatmap('prometheus_http_request_duration_seconds');
       expect(canCapturePanel(panel)).toBe(false);
-      setNativeData(panel, [-1e-128, 0]);
+      setHeatmapData(panel, [-1e-128, 0]);
       expect(canCapturePanel(panel)).toBe(false);
-      setNativeData(panel, [1], LoadingState.Loading);
+      setHeatmapData(panel, [1], LoadingState.Loading);
       expect(canCapturePanel(panel)).toBe(false);
-      setNativeData(panel, [1]);
+      setHeatmapData(panel, [1]);
       expect(canCapturePanel(panel)).toBe(true);
-      setNativeData(panel, []);
+      setHeatmapData(panel, []);
       expect(buildNotebookCapture(panel)).toBeUndefined();
-      setNativeData(panel, [1], LoadingState.Error);
+      setHeatmapData(panel, [1], LoadingState.Error);
       expect(canCapturePanel(panel)).toBe(false);
     });
 
@@ -264,7 +290,7 @@ describe('notebook capture', () => {
       'hides %s with exemplar links',
       (metric) => {
         const panel = createHeatmap(metric, true);
-        setNativeData(panel, [1]);
+        setHeatmapData(panel, [1]);
         expect(canCapturePanel(panel)).toBe(false);
         expect(buildNotebookCapture(panel)).toBeUndefined();
       }

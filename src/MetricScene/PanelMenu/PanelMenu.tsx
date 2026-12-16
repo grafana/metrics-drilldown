@@ -125,10 +125,10 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
           );
         }
 
-        // The native heatmap can finish loading or lose all displayable cells with the menu open.
+        // A query can complete or lose all its samples while the menu is open.
         const body = panel?.state.body;
-        if (body?.state.pluginId === 'heatmap' && panel?.state.metricType === 'native-histogram' && body.state.$data) {
-          // Query start precedes Grafana's delayed Loading state, while the old cells are still visible.
+        if (body?.state.$data) {
+          // Query start precedes Grafana's delayed Loading state, while the old samples are still visible.
           const controller = sceneGraph.getQueryController(body);
           if (controller) {
             this._subs.add(controller.subscribeToState(() => buildItems(trail)));

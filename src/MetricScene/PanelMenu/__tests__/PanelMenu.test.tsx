@@ -256,9 +256,14 @@ describe('PanelMenu', () => {
   });
 
   describe('add to notebook', () => {
+    const result = {
+      state: LoadingState.Done,
+      series: [toDataFrame({ fields: [{ name: 'value', values: [0] }] })],
+      timeRange: new SceneTimeRange().state.value,
+    };
     beforeEach(() => {
       mockGetAncestor.mockReturnValue(
-        new VizPanel({ pluginId: 'timeseries', $data: new SceneQueryRunner({ queries: [] }) })
+        new VizPanel({ pluginId: 'timeseries', $data: new SceneQueryRunner({ queries: [], data: result }) })
       );
       mockGetPanelData.mockReturnValue({
         panel: { datasource: { uid: 'prom' }, targets: [{ expr: 'up' }] },
@@ -294,13 +299,21 @@ describe('PanelMenu', () => {
       );
       const owner = new GmdVizPanel({ metric: 'go_goroutines' });
       const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
-      const panel = new VizPanel({ pluginId: 'timeseries', menu, $data: new SceneQueryRunner({ queries: [] }) });
+      const panel = new VizPanel({
+        pluginId: 'timeseries',
+        menu,
+        $data: new SceneQueryRunner({ queries: [], data: result }),
+      });
       owner.setState({ body: panel });
       mockGetAncestor.mockReturnValue(panel);
       menu.activate();
 
       expect(itemTexts(menu)).not.toContain('Add to notebook');
       act(() => owner.setState({ metricTypeResolved: true }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: { ...result, series: [] } }));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: result }));
       expect(itemTexts(menu)).toContain('Add to notebook');
     });
 
