@@ -1,10 +1,14 @@
 import { rangeUtil, type TimeRange } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { getDataSourceSrv, hasPermission } from '@grafana/runtime';
-import { sceneGraph, SceneQueryRunner, type VizPanel } from '@grafana/scenes';
+import { SceneDataTransformer, sceneGraph, SceneQueryRunner, type VizPanel } from '@grafana/scenes';
 import { type DataSourceRef, type Panel } from '@grafana/schema';
 import { cloneDeep } from 'lodash';
 
+import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
+import { isClassicHistogramMetric } from 'shared/GmdVizPanel/matchers/isClassicHistogramMetric';
+import { filterEmptyFrames } from 'shared/GmdVizPanel/types/heatmap/transformations/filterEmptyFrames';
+import { filterZeroBucketFrames } from 'shared/GmdVizPanel/types/heatmap/transformations/filterZeroBucketFrames';
 import { isPrometheusDataSource } from 'shared/utils/utils.datasource';
 
 import { getPanelData } from '../addToDashboard/addToDashboard';
@@ -37,9 +41,43 @@ export function canAddToNotebook() {
   return hasPermission('notebooks:create') || hasPermission('notebooks:write');
 }
 
+function hasExportableData(vizPanel: VizPanel): boolean {
+  const owner = vizPanel.parent;
+  if (owner instanceof GmdVizPanel && (!owner.state.metricTypeResolved || owner.state.body !== vizPanel)) {
+    return false;
+  }
+
+  const data = sceneGraph.getData(vizPanel);
+  if (vizPanel.state.pluginId !== 'heatmap') {
+    return data instanceof SceneQueryRunner;
+  }
+
+  // Classic buckets render directly from Prometheus heatmap rows. The two frame guards
+  // protect native histogram cells and cannot be serialized into a notebook.
+  if (
+    !(owner instanceof GmdVizPanel) ||
+    owner.state.metricType !== 'classic-histogram' ||
+    !isClassicHistogramMetric(owner.state.metric) ||
+    !(data instanceof SceneDataTransformer)
+  ) {
+    return false;
+  }
+
+  const { $data, transformations } = data.state;
+  return (
+    $data instanceof SceneQueryRunner &&
+    $data.state.queries.length === 1 &&
+    $data.state.queries[0].format === 'heatmap' &&
+    !$data.state.queries[0].exemplar &&
+    transformations.length === 2 &&
+    transformations[0] === filterEmptyFrames &&
+    transformations[1] === filterZeroBucketFrames
+  );
+}
+
 // Check the same resolved queries for menu visibility and capture. Only snapshot the panel on click.
 function getNotebookPanelData(vizPanel: VizPanel) {
-  if (!(sceneGraph.getData(vizPanel) instanceof SceneQueryRunner)) {
+  if (!hasExportableData(vizPanel)) {
     return undefined;
   }
 

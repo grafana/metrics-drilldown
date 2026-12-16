@@ -13,6 +13,8 @@ import {
 } from '@grafana/scenes';
 
 import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
+import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
+import { buildHeatmapPanel } from 'shared/GmdVizPanel/types/heatmap/buildHeatmapPanel';
 import { getTimeseriesQueryRunnerParams } from 'shared/GmdVizPanel/types/timeseries/getTimeseriesQueryRunnerParams';
 import { buildFilterExpression } from 'shared/utils/utils.queries';
 
@@ -156,6 +158,44 @@ describe('notebook capture', () => {
     expect(capture.panel.fieldConfig?.defaults.unit).toBe('reqps');
     expect(capture.panel.options).toEqual({ legend: { showLegend: true } });
     expect(capture.capturedTimeRange).toEqual({ from: 'now-1h', to: 'now', timeZone: 'America/Los_Angeles' });
+  });
+
+  describe('histogram heatmaps', () => {
+    function createHeatmap(metric: string, exemplarsEnabled = false) {
+      const { root } = createChart();
+      const owner = new GmdVizPanel({ metric, queryOptions: { exemplarsEnabled } });
+      const { panelConfig, queryConfig } = owner.state;
+      const type = metric.endsWith('_bucket') ? 'classic-histogram' : 'native-histogram';
+      const panel = buildHeatmapPanel({ metric: { name: metric, type }, panelConfig, queryConfig });
+      owner.setState({ body: panel, metricType: type, metricTypeResolved: true });
+      root.setState({ body: owner });
+      return panel;
+    }
+
+    it('preserves the classic bucket query, filters and heatmap options', () => {
+      const panel = createHeatmap('go_gc_pauses_seconds_bucket');
+      expect(canCapturePanel(panel)).toBe(true);
+      expect(buildNotebookCapture(panel)?.panel).toMatchObject({
+        type: 'heatmap',
+        targets: [
+          {
+            expr: 'sum by (le) (rate(go_gc_pauses_seconds_bucket{ job="api"}[$__rate_interval]))',
+            format: 'heatmap',
+            datasource: { uid: 'prom-a', type: 'prometheus' },
+          },
+        ],
+        options: { calculate: false, color: { scheme: 'Spectral' }, yAxis: { unit: 's' } },
+      });
+    });
+
+    it.each([
+      ['native histogram', 'go_gc_pauses_seconds', false],
+      ['exemplar links', 'go_gc_pauses_seconds_bucket', true],
+    ] as const)('hides the action for %s', (_, metric, exemplars) => {
+      const panel = createHeatmap(metric, exemplars);
+      expect(canCapturePanel(panel)).toBe(false);
+      expect(buildNotebookCapture(panel)).toBeUndefined();
+    });
   });
 
   it('rejects custom transformations instead of silently dropping them', () => {

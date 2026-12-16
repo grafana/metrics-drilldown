@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 
 import { PANEL_HEIGHT } from 'shared/GmdVizPanel/config/panel-heights';
 import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
+import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
 import { buildHeatmapPanel } from 'shared/GmdVizPanel/types/heatmap/buildHeatmapPanel';
 
 import { getPanelData } from '../../../shared/GmdVizPanel/components/addToDashboard/addToDashboard';
@@ -283,7 +284,27 @@ describe('PanelMenu', () => {
       expect(itemTexts(menu)).not.toContain('Add to notebook');
     });
 
-    it('omits the notebook action on the default histogram heatmap and keeps the other actions', () => {
+    it('waits for metric type detection and updates an already open menu', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: false,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      const owner = new GmdVizPanel({ metric: 'go_goroutines' });
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      const panel = new VizPanel({ pluginId: 'timeseries', menu, $data: new SceneQueryRunner({ queries: [] }) });
+      owner.setState({ body: panel });
+      mockGetAncestor.mockReturnValue(panel);
+      menu.activate();
+
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => owner.setState({ metricTypeResolved: true }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+    });
+
+    it('omits the notebook action on a heatmap with exemplar links and keeps the other actions', () => {
       mockGetTrailFor.mockReturnValue(
         createMockTrail({
           isAddToDashboardAvailable: true,
@@ -292,11 +313,18 @@ describe('PanelMenu', () => {
         })
       );
       jest.mocked(canAddToNotebook).mockReturnValue(true);
+      const owner = new GmdVizPanel({ metric: 'go_gc_pauses_seconds_bucket' });
       const panel = buildHeatmapPanel({
-        metric: { name: 'go_gc_pauses_seconds_bucket', type: 'classic-histogram' },
+        metric: { name: owner.state.metric, type: 'classic-histogram' },
         panelConfig: { type: 'heatmap', title: 'GC pauses', height: PANEL_HEIGHT.M, headerActions: () => [] },
-        queryConfig: { resolution: QUERY_RESOLUTION.HIGH, labelMatchers: [], addIgnoreUsageFilter: true },
+        queryConfig: {
+          resolution: QUERY_RESOLUTION.HIGH,
+          labelMatchers: [],
+          addIgnoreUsageFilter: true,
+          exemplarsEnabled: true,
+        },
       });
+      owner.setState({ body: panel, metricTypeResolved: true });
       mockGetAncestor.mockReturnValue(panel);
       const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
       menu.activate();

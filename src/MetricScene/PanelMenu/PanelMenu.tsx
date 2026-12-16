@@ -2,9 +2,16 @@ import { isAssistantAvailable } from '@grafana/assistant';
 import { type DataFrame, type PanelMenuItem } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { locationService } from '@grafana/runtime';
-import { SceneObjectBase, VizPanelMenu, type SceneComponentProps, type SceneObjectState } from '@grafana/scenes';
+import {
+  getClosest,
+  SceneObjectBase,
+  VizPanelMenu,
+  type SceneComponentProps,
+  type SceneObjectState,
+} from '@grafana/scenes';
 import React from 'react';
 
+import { GmdVizPanel } from '../../shared/GmdVizPanel/GmdVizPanel';
 import { getTrailFor } from '../../shared/utils/utils';
 import { TOPVIEW_PANEL_MENU_KEY } from '../MetricGraphScene';
 import { AddToDashboardAction } from './actions/AddToDashboardAction';
@@ -104,6 +111,18 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
             }
           })
         );
+
+        // Metadata can turn the initial time series into a native histogram while the menu is open.
+        const panel = getClosest(this, (obj) => (obj instanceof GmdVizPanel ? obj : undefined));
+        if (panel && !panel.state.metricTypeResolved) {
+          this._subs.add(
+            panel.subscribeToState((next, prev) => {
+              if (next.metricTypeResolved !== prev.metricTypeResolved) {
+                buildItems(trail);
+              }
+            })
+          );
+        }
 
         // Catches URL changes (metric, filter, time range) that don't touch the trail state
         // above but can leave the bookmark label stale; cheaper than tracking every object that
