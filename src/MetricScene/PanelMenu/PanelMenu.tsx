@@ -4,6 +4,7 @@ import { t } from '@grafana/i18n';
 import { locationService } from '@grafana/runtime';
 import {
   getClosest,
+  sceneGraph,
   SceneObjectBase,
   VizPanelMenu,
   type SceneComponentProps,
@@ -127,6 +128,11 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
         // The native heatmap can finish loading or lose all displayable cells with the menu open.
         const body = panel?.state.body;
         if (body?.state.pluginId === 'heatmap' && panel?.state.metricType === 'native-histogram' && body.state.$data) {
+          // Query start precedes Grafana's delayed Loading state, while the old cells are still visible.
+          const controller = sceneGraph.getQueryController(body);
+          if (controller) {
+            this._subs.add(controller.subscribeToState(() => buildItems(trail)));
+          }
           this._subs.add(
             body.state.$data.subscribeToState((next, prev) => {
               if (next.data !== prev.data) {

@@ -22,7 +22,7 @@ import { reportExploreMetrics } from '../../../shared/tracking/interactions';
 import { PREF_KEYS } from '../../../shared/user-preferences/pref-keys';
 import { userStorage } from '../../../shared/user-preferences/userStorage';
 import { getTrailFor } from '../../../shared/utils/utils';
-import { TOPVIEW_PANEL_MENU_KEY } from '../../MetricGraphScene';
+import { MetricGraphScene, TOPVIEW_PANEL_MENU_KEY } from '../../MetricGraphScene';
 import { PanelMenu } from '../PanelMenu';
 
 // =============================================================================
@@ -312,7 +312,8 @@ describe('PanelMenu', () => {
           isAddToNotebookAvailable: true,
         })
       );
-      const owner = new GmdVizPanel({ metric: 'http_request_duration_seconds' });
+      const graph = new MetricGraphScene({ metric: 'http_request_duration_seconds' });
+      const [owner] = sceneGraph.findDescendents(graph, GmdVizPanel);
       const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
       const panel = buildHeatmapPanel({
         metric: { name: owner.state.metric, type: 'native-histogram' },
@@ -331,6 +332,13 @@ describe('PanelMenu', () => {
       expect(itemTexts(menu)).not.toContain('Add to notebook');
       act(() => panel.state.$data?.setState({ data: { ...data, series: [cells] } }));
       expect(itemTexts(menu)).toContain('Add to notebook');
+
+      // A fast filter change starts a new request before Grafana emits Loading for the old cells.
+      const controller = sceneGraph.getQueryController(panel);
+      const request = { origin: panel, type: 'data' };
+      act(() => controller?.queryStarted(request));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => controller?.queryCompleted(request));
       act(() => panel.state.$data?.setState({ data: { ...data, series: [] } }));
       expect(itemTexts(menu)).not.toContain('Add to notebook');
     });

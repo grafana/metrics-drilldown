@@ -64,7 +64,10 @@ export class MetricGraphScene extends SceneObjectBase<MetricGraphSceneState> {
       metric,
       topView: new SceneFlexLayout({
         direction: 'column',
-        $behaviors: [new behaviors.CursorSync({ key: 'metricCrosshairSync', sync: DashboardCursorSync.Crosshair })],
+        $behaviors: [
+          new behaviors.CursorSync({ key: 'metricCrosshairSync', sync: DashboardCursorSync.Crosshair }),
+          new behaviors.SceneQueryController(),
+        ],
         children: [
           new SceneFlexItem({
             minHeight: MAIN_PANEL_MIN_HEIGHT,

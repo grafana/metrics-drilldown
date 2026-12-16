@@ -89,7 +89,11 @@ function getNotebookTransformations(vizPanel: VizPanel): Panel['transformations'
 function nativeHeatmapTransformations(data: SceneDataTransformer): Panel['transformations'] {
   // Inspect the cells after Drilldown's empty and zero-bucket guards have run.
   const result = data.state.data;
-  if (result?.state !== LoadingState.Done || result.series.length !== 1) {
+  if (
+    sceneGraph.getQueryController(data)?.state.isRunning ||
+    result?.state !== LoadingState.Done ||
+    result.series.length !== 1
+  ) {
     return undefined;
   }
   const [frame] = result.series;
