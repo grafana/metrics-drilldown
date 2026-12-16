@@ -17,7 +17,7 @@ import { getTimeseriesQueryRunnerParams } from 'shared/GmdVizPanel/types/timeser
 import { buildFilterExpression } from 'shared/utils/utils.queries';
 
 import { createMockDataSource } from '../../../../test/mocks/datasource';
-import { buildNotebookCapture } from './notebookCapture';
+import { buildNotebookCapture, canCapturePanel } from './notebookCapture';
 
 jest.mock('@grafana/runtime', () => ({
   ...jest.requireActual('@grafana/runtime'),
@@ -64,6 +64,7 @@ describe('notebook capture', () => {
   it('exports the real main metric query with resolved filters, datasource, options and relative range', () => {
     const { panel } = createChart();
 
+    expect(canCapturePanel(panel)).toBe(true);
     expect(buildNotebookCapture(panel)).toEqual({
       panel: {
         type: 'timeseries',
@@ -90,7 +91,7 @@ describe('notebook capture', () => {
       $timeRange: new SceneTimeRange({ from: 'now/fy', to: 'now', timeZone: 'utc', fiscalYearStartMonth: 3 }),
     });
 
-    expect(buildNotebookCapture(panel).capturedTimeRange).toMatchObject({
+    expect(buildNotebookCapture(panel)?.capturedTimeRange).toMatchObject({
       from: 'now/fy',
       to: 'now',
       fiscalYearStartMonth: 3,
@@ -106,7 +107,7 @@ describe('notebook capture', () => {
     });
     timeRange.setState({ timeZone: 'browser' });
 
-    expect(buildNotebookCapture(panel).capturedTimeRange).toEqual({
+    expect(buildNotebookCapture(panel)?.capturedTimeRange).toEqual({
       from: '2026-10-05T08:00:00.000Z',
       to: '2026-10-05T09:30:00.000Z',
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -117,7 +118,7 @@ describe('notebook capture', () => {
     const { panel, filters } = createChart();
     filters.setState({ filters: [{ key: 'job', operator: '=', value: 'api$worker' }] });
 
-    expect(buildNotebookCapture(panel).panel.targets?.[0].expr).toContain('job="api$worker"');
+    expect(buildNotebookCapture(panel)?.panel.targets?.[0].expr).toContain('job="api$worker"');
   });
 
   it('preserves the type of a Prometheus-compatible datasource', () => {
@@ -127,7 +128,7 @@ describe('notebook capture', () => {
       getInstanceSettings: () => createMockDataSource({ uid: 'prom-a', type }),
     } as unknown as ReturnType<typeof getDataSourceSrv>);
 
-    expect(buildNotebookCapture(panel).panel).toMatchObject({
+    expect(buildNotebookCapture(panel)?.panel).toMatchObject({
       datasource: { uid: 'prom-a', type },
       targets: [expect.objectContaining({ datasource: { uid: 'prom-a', type } })],
     });
@@ -136,6 +137,9 @@ describe('notebook capture', () => {
   it('keeps queries, datasource, options, filters and time independent of later scene changes', () => {
     const { panel, runner, filters, datasource, timeRange } = createChart();
     const capture = buildNotebookCapture(panel);
+    if (!capture) {
+      throw new Error('Expected a capture for a direct query');
+    }
     runner.setState({ queries: [{ refId: 'B', expr: 'different_metric' }] });
     filters.setState({ filters: [{ key: 'job', operator: '=', value: 'other' }] });
     datasource.setState({ value: 'prom-b' });
@@ -157,7 +161,8 @@ describe('notebook capture', () => {
   it('rejects custom transformations instead of silently dropping them', () => {
     const { panel, runner } = createChart();
     panel.setState({ $data: new SceneDataTransformer({ $data: runner.clone(), transformations: [] }) });
-    expect(() => buildNotebookCapture(panel)).toThrow('without custom data transformations');
+    expect(canCapturePanel(panel)).toBe(false);
+    expect(buildNotebookCapture(panel)).toBeUndefined();
   });
 
   it('rejects pre-fetched data without an exportable query', () => {
@@ -165,11 +170,19 @@ describe('notebook capture', () => {
     panel.setState({
       $data: new SceneDataNode({ data: { state: LoadingState.Done, series: [], timeRange: timeRange.state.value } }),
     });
-    expect(() => buildNotebookCapture(panel)).toThrow('direct query runner');
+    expect(canCapturePanel(panel)).toBe(false);
+    expect(buildNotebookCapture(panel)).toBeUndefined();
   });
 
   it.each([
     { queries: [] },
+    {
+      queries: [
+        { refId: 'A', expr: 'up' },
+        { refId: 'B', expr: ' ' },
+      ],
+    },
+    { queries: [{ refId: 'A', expr: 'up', datasource: { uid: 'prom-a', type: 'loki' } }] },
     { queries: [{ refId: 'A', expr: '' }] },
     { queries: [{ refId: 'A', expr: '$unknown{job="api"}' }] },
     { queries: [{ refId: 'A', expr: 'up', datasource: { uid: 'prom-b' } }] },
@@ -177,6 +190,7 @@ describe('notebook capture', () => {
   ])('rejects unresolved or unsupported queries: %j', (state) => {
     const { panel, runner } = createChart();
     runner.setState(state);
-    expect(() => buildNotebookCapture(panel)).toThrow();
+    expect(canCapturePanel(panel)).toBe(false);
+    expect(buildNotebookCapture(panel)).toBeUndefined();
   });
 });

@@ -58,8 +58,9 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
           if (trail.state.isAddToDashboardAvailable) {
             actionItems.push(AddToDashboardAction.create(this));
           }
-          if (trail.state.isAddToNotebookAvailable) {
-            actionItems.push(AddToNotebookAction.create(this));
+          const notebookAction = AddToNotebookAction.create(this);
+          if (notebookAction) {
+            actionItems.push(notebookAction);
           }
           if (trail.state.isCreateAlertAvailable) {
             actionItems.push(CreateAlertAction.create(this));

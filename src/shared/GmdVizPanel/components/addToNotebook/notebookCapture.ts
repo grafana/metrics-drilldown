@@ -37,19 +37,20 @@ export function canAddToNotebook() {
   return hasPermission('notebooks:create') || hasPermission('notebooks:write');
 }
 
-export function buildNotebookCapture(vizPanel: VizPanel): NotebookCapture {
+// Check the same resolved queries for menu visibility and capture. Only snapshot the panel on click.
+function getNotebookPanelData(vizPanel: VizPanel) {
   if (!(sceneGraph.getData(vizPanel) instanceof SceneQueryRunner)) {
-    throw new Error('Notebook capture requires a direct query runner without custom data transformations');
+    return undefined;
   }
 
   const { panel, range } = getPanelData(vizPanel);
   const datasource = panel.datasource?.uid ? getDataSourceSrv().getInstanceSettings(panel.datasource.uid) : undefined;
   if (!isPrometheusDataSource(datasource) || !panel.targets?.length) {
-    throw new Error('Notebook capture requires resolved Prometheus queries and a datasource');
+    return undefined;
   }
 
   panel.datasource = { uid: datasource.uid, type: datasource.type };
-  panel.targets = panel.targets.map((target) => {
+  for (const target of panel.targets) {
     const targetDatasource = target.datasource as DataSourceRef | undefined;
     const targetUid = targetDatasource?.uid ? sceneGraph.interpolate(vizPanel, targetDatasource.uid) : datasource.uid;
     if (
@@ -58,16 +59,29 @@ export function buildNotebookCapture(vizPanel: VizPanel): NotebookCapture {
       typeof target.expr !== 'string' ||
       !target.expr.trim()
     ) {
-      throw new Error('Notebook capture requires PromQL queries from the panel datasource');
+      return undefined;
     }
     // A dollar inside a PromQL string can be part of an interpolated label value.
     const unquotedExpression = target.expr.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`/g, '');
     if (/\$(?:\{)?(?!__)[a-zA-Z_]\w*/.test(unquotedExpression)) {
-      throw new Error('Notebook capture cannot preserve unresolved scene variables');
+      return undefined;
     }
-    return { ...target, datasource: panel.datasource };
-  });
+    target.datasource = panel.datasource;
+  }
+  return { panel, range };
+}
 
+export function canCapturePanel(vizPanel: VizPanel): boolean {
+  return Boolean(getNotebookPanelData(vizPanel));
+}
+
+export function buildNotebookCapture(vizPanel: VizPanel): NotebookCapture | undefined {
+  const data = getNotebookPanelData(vizPanel);
+  if (!data) {
+    return undefined;
+  }
+
+  const { panel, range } = data;
   const timeRange = sceneGraph.getTimeRange(vizPanel);
   const timeZone = timeRange.getTimeZone();
   return {

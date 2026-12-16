@@ -1,10 +1,13 @@
 import { isAssistantAvailable, openAssistant } from '@grafana/assistant';
 import { type PanelMenuItem } from '@grafana/data';
-import { sceneGraph, VizPanel } from '@grafana/scenes';
+import { getDataSourceSrv } from '@grafana/runtime';
+import { sceneGraph, SceneQueryRunner, VizPanel } from '@grafana/scenes';
 import { act } from '@testing-library/react';
 import { of, Subject } from 'rxjs';
 
-import { displayWarning } from 'MetricsReducer/helpers/displayStatus';
+import { PANEL_HEIGHT } from 'shared/GmdVizPanel/config/panel-heights';
+import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
+import { buildHeatmapPanel } from 'shared/GmdVizPanel/types/heatmap/buildHeatmapPanel';
 
 import { getPanelData } from '../../../shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenAddToDashboard } from '../../../shared/GmdVizPanel/components/addToDashboard/EventOpenAddToDashboard';
@@ -53,9 +56,9 @@ jest.mock('../../../shared/GmdVizPanel/components/addToNotebook/notebookCapture'
   canAddToNotebook: jest.fn(),
 }));
 
-jest.mock('MetricsReducer/helpers/displayStatus', () => ({
-  ...jest.requireActual('MetricsReducer/helpers/displayStatus'),
-  displayWarning: jest.fn(),
+jest.mock('@grafana/runtime', () => ({
+  ...jest.requireActual('@grafana/runtime'),
+  getDataSourceSrv: jest.fn(),
 }));
 
 // Fixed, input-independent key: these tests only need "does any bookmark exist in storage",
@@ -252,6 +255,18 @@ describe('PanelMenu', () => {
   });
 
   describe('add to notebook', () => {
+    beforeEach(() => {
+      mockGetAncestor.mockReturnValue(
+        new VizPanel({ pluginId: 'timeseries', $data: new SceneQueryRunner({ queries: [] }) })
+      );
+      mockGetPanelData.mockReturnValue({
+        panel: { datasource: { uid: 'prom' }, targets: [{ expr: 'up' }] },
+      });
+      jest.mocked(getDataSourceSrv).mockReturnValue({
+        getInstanceSettings: () => ({ uid: 'prom', type: 'prometheus' }),
+      } as unknown as ReturnType<typeof getDataSourceSrv>);
+    });
+
     it('only appears on the main graph and follows live extension availability', () => {
       const trail = createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false });
       mockGetTrailFor.mockReturnValue(trail);
@@ -268,6 +283,28 @@ describe('PanelMenu', () => {
       expect(itemTexts(menu)).not.toContain('Add to notebook');
     });
 
+    it('omits the notebook action on the default histogram heatmap and keeps the other actions', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: true,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      jest.mocked(canAddToNotebook).mockReturnValue(true);
+      const panel = buildHeatmapPanel({
+        metric: { name: 'go_gc_pauses_seconds_bucket', type: 'classic-histogram' },
+        panelConfig: { type: 'heatmap', title: 'GC pauses', height: PANEL_HEIGHT.M, headerActions: () => [] },
+        queryConfig: { resolution: QUERY_RESOLUTION.HIGH, labelMatchers: [], addIgnoreUsageFilter: true },
+      });
+      mockGetAncestor.mockReturnValue(panel);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      expect(itemTexts(menu)).toEqual(expect.arrayContaining(['Explore', 'Add to dashboard', 'Copy URL']));
+    });
+
     it('captures the panel at click time and publishes the picker event', () => {
       const trail = createMockTrail({
         isAddToDashboardAvailable: false,
@@ -281,8 +318,6 @@ describe('PanelMenu', () => {
         capturedTimeRange: { from: 'now-1h', to: 'now', timeZone: 'UTC' },
       };
       jest.mocked(buildNotebookCapture).mockReturnValue(snapshot);
-      const vizPanel = {};
-      mockGetAncestor.mockReturnValue(vizPanel);
       const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
       menu.activate();
       const handler = jest.fn();
@@ -291,7 +326,7 @@ describe('PanelMenu', () => {
 
       act(() => findItem(menu, 'Add to notebook').onClick?.({} as any));
 
-      expect(buildNotebookCapture).toHaveBeenCalledWith(vizPanel);
+      expect(buildNotebookCapture).toHaveBeenCalledWith(expect.any(VizPanel));
       expect(handler).toHaveBeenCalledTimes(1);
       expect(handler.mock.calls[0][0].payload).toEqual(snapshot);
     });
@@ -311,7 +346,7 @@ describe('PanelMenu', () => {
       expect(buildNotebookCapture).not.toHaveBeenCalled();
     });
 
-    it('warns without opening the picker when a chart cannot be faithfully exported', () => {
+    it('does not open the picker if the chart becomes unsupported after the menu opens', () => {
       mockGetTrailFor.mockReturnValue(
         createMockTrail({
           isAddToDashboardAvailable: false,
@@ -320,9 +355,7 @@ describe('PanelMenu', () => {
         })
       );
       jest.mocked(canAddToNotebook).mockReturnValue(true);
-      jest.mocked(buildNotebookCapture).mockImplementation(() => {
-        throw new Error('Unsupported data transformation');
-      });
+      jest.mocked(buildNotebookCapture).mockReturnValue(undefined);
       const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
       menu.activate();
       const handler = jest.fn();
@@ -331,7 +364,7 @@ describe('PanelMenu', () => {
       act(() => findItem(menu, 'Add to notebook').onClick?.({} as any));
 
       expect(handler).not.toHaveBeenCalled();
-      expect(displayWarning).toHaveBeenCalledWith([expect.stringContaining('no custom data transformations')]);
+      expect(buildNotebookCapture).toHaveBeenCalledTimes(1);
     });
   });
 

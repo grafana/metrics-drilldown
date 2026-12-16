@@ -94,7 +94,8 @@ Save the main chart alongside your investigation notes. The notebook runs the ch
 1. Select **Add to notebook**, then select **Open notebook** in the confirmation message.
 
 You need a Grafana instance that supports adding charts to notebooks and permission to create or edit notebooks.
-You can save charts that query a single Prometheus data source directly. Heatmaps and charts that require additional transformations aren't supported.
+**Add to notebook** appears only for main charts that query a single Prometheus data source directly.
+For a histogram, switch from **heatmap** to **percentiles**. If **Show exemplars** is on, turn it off before saving the chart.
 
 ### Share and bookmark metrics
 
