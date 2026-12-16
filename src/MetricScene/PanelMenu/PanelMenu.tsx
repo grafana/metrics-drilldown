@@ -124,6 +124,18 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
           );
         }
 
+        // The native heatmap can finish loading or lose all displayable cells with the menu open.
+        const body = panel?.state.body;
+        if (body?.state.pluginId === 'heatmap' && panel?.state.metricType === 'native-histogram' && body.state.$data) {
+          this._subs.add(
+            body.state.$data.subscribeToState((next, prev) => {
+              if (next.data !== prev.data) {
+                buildItems(trail);
+              }
+            })
+          );
+        }
+
         // Catches URL changes (metric, filter, time range) that don't touch the trail state
         // above but can leave the bookmark label stale; cheaper than tracking every object that
         // could affect it.

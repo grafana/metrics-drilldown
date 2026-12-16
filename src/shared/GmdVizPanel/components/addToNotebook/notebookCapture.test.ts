@@ -1,4 +1,4 @@
-import { dateTime, LoadingState } from '@grafana/data';
+import { DataFrameType, dateTime, LoadingState, toDataFrame } from '@grafana/data';
 import { getDataSourceSrv } from '@grafana/runtime';
 import {
   AdHocFiltersVariable,
@@ -175,6 +175,7 @@ describe('notebook capture', () => {
     it('preserves the classic bucket query, filters and heatmap options', () => {
       const panel = createHeatmap('go_gc_pauses_seconds_bucket');
       expect(canCapturePanel(panel)).toBe(true);
+      expect(buildNotebookCapture(panel)?.panel.transformations).toBeUndefined();
       expect(buildNotebookCapture(panel)?.panel).toMatchObject({
         type: 'heatmap',
         targets: [
@@ -188,14 +189,86 @@ describe('notebook capture', () => {
       });
     });
 
-    it.each([
-      ['native histogram', 'go_gc_pauses_seconds', false],
-      ['exemplar links', 'go_gc_pauses_seconds_bucket', true],
-    ] as const)('hides the action for %s', (_, metric, exemplars) => {
-      const panel = createHeatmap(metric, exemplars);
-      expect(canCapturePanel(panel)).toBe(false);
-      expect(buildNotebookCapture(panel)).toBeUndefined();
+    function nativeFrame(bounds: number[]) {
+      return toDataFrame({
+        meta: { type: DataFrameType.HeatmapCells },
+        fields: [
+          { name: 'xMax', values: bounds.map(() => 1000) },
+          { name: 'yMin', labels: {}, config: { displayNameFromDS: 'sum(rate(duration[1m]))' }, values: bounds },
+          { name: 'yMax', values: bounds.map((v) => (v > 0 ? v * 2 : 1e-128)) },
+          { name: 'count', values: bounds.map((_, i) => i + 1) },
+        ],
+      });
+    }
+
+    function setNativeData(panel: VizPanel, bounds: number[], state = LoadingState.Done) {
+      const data = panel.state.$data as SceneDataTransformer;
+      data.setState({
+        data: {
+          state,
+          series: bounds.length ? [nativeFrame(bounds)] : [],
+          timeRange: new SceneTimeRange().state.value,
+        },
+      });
+    }
+
+    it('preserves the native query and saves a log-axis filter for replay', () => {
+      const panel = createHeatmap('prometheus_http_request_duration_seconds');
+      setNativeData(panel, [0.5, 1]);
+      expect(canCapturePanel(panel)).toBe(true);
+      const saved = buildNotebookCapture(panel)?.panel;
+      expect(saved).toMatchObject({
+        type: 'heatmap',
+        targets: [
+          {
+            expr: 'sum by (le) (rate(prometheus_http_request_duration_seconds{ job="api"}[$__rate_interval]))',
+            format: 'heatmap',
+            datasource: { uid: 'prom-a', type: 'prometheus' },
+          },
+        ],
+        options: { calculate: false, yAxis: { unit: 's' } },
+        transformations: [
+          {
+            id: 'filterByValue',
+            options: {
+              type: 'exclude',
+              filters: [
+                {
+                  fieldName: 'yMin',
+                  field: { name: 'yMin', labels: {} },
+                  config: { id: 'lowerOrEqual', options: { value: 0 } },
+                },
+              ],
+            },
+          },
+        ],
+      });
     });
+
+    it('hides native capture until a displayable result arrives and rechecks on click', () => {
+      const panel = createHeatmap('prometheus_http_request_duration_seconds');
+      expect(canCapturePanel(panel)).toBe(false);
+      setNativeData(panel, [-1e-128, 0]);
+      expect(canCapturePanel(panel)).toBe(false);
+      setNativeData(panel, [1], LoadingState.Loading);
+      expect(canCapturePanel(panel)).toBe(false);
+      setNativeData(panel, [1]);
+      expect(canCapturePanel(panel)).toBe(true);
+      setNativeData(panel, []);
+      expect(buildNotebookCapture(panel)).toBeUndefined();
+      setNativeData(panel, [1], LoadingState.Error);
+      expect(canCapturePanel(panel)).toBe(false);
+    });
+
+    it.each(['go_gc_pauses_seconds_bucket', 'prometheus_http_request_duration_seconds'])(
+      'hides %s with exemplar links',
+      (metric) => {
+        const panel = createHeatmap(metric, true);
+        setNativeData(panel, [1]);
+        expect(canCapturePanel(panel)).toBe(false);
+        expect(buildNotebookCapture(panel)).toBeUndefined();
+      }
+    );
   });
 
   it('rejects custom transformations instead of silently dropping them', () => {

@@ -1,7 +1,7 @@
 import { isAssistantAvailable, openAssistant } from '@grafana/assistant';
-import { type PanelMenuItem } from '@grafana/data';
+import { DataFrameType, LoadingState, toDataFrame, type PanelMenuItem } from '@grafana/data';
 import { getDataSourceSrv } from '@grafana/runtime';
-import { sceneGraph, SceneQueryRunner, VizPanel } from '@grafana/scenes';
+import { sceneGraph, SceneQueryRunner, SceneTimeRange, VizPanel } from '@grafana/scenes';
 import { act } from '@testing-library/react';
 import { of, Subject } from 'rxjs';
 
@@ -302,6 +302,37 @@ describe('PanelMenu', () => {
       expect(itemTexts(menu)).not.toContain('Add to notebook');
       act(() => owner.setState({ metricTypeResolved: true }));
       expect(itemTexts(menu)).toContain('Add to notebook');
+    });
+
+    it('updates an open native histogram menu when displayable cells arrive or disappear', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: false,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      const owner = new GmdVizPanel({ metric: 'http_request_duration_seconds' });
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      const panel = buildHeatmapPanel({
+        metric: { name: owner.state.metric, type: 'native-histogram' },
+        panelConfig: { ...owner.state.panelConfig, type: 'heatmap', menu: () => menu },
+        queryConfig: owner.state.queryConfig,
+      });
+      owner.setState({ body: panel, metricType: 'native-histogram', metricTypeResolved: true });
+      mockGetAncestor.mockReturnValue(panel);
+      menu.activate();
+
+      const data = { state: LoadingState.Done, timeRange: new SceneTimeRange().state.value };
+      const cells = toDataFrame({
+        meta: { type: DataFrameType.HeatmapCells },
+        fields: [{ name: 'yMin', values: [1] }],
+      });
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: { ...data, series: [cells] } }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: { ...data, series: [] } }));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
     });
 
     it('omits the notebook action on a heatmap with exemplar links and keeps the other actions', () => {

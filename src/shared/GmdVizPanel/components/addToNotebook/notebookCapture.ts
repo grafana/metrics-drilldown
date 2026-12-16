@@ -1,4 +1,11 @@
-import { rangeUtil, type TimeRange } from '@grafana/data';
+import {
+  DataFrameType,
+  DataTransformerID,
+  LoadingState,
+  rangeUtil,
+  ValueMatcherID,
+  type TimeRange,
+} from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { getDataSourceSrv, hasPermission } from '@grafana/runtime';
 import { SceneDataTransformer, sceneGraph, SceneQueryRunner, type VizPanel } from '@grafana/scenes';
@@ -41,28 +48,7 @@ export function canAddToNotebook() {
   return hasPermission('notebooks:create') || hasPermission('notebooks:write');
 }
 
-function hasExportableData(vizPanel: VizPanel): boolean {
-  const owner = vizPanel.parent;
-  if (owner instanceof GmdVizPanel && (!owner.state.metricTypeResolved || owner.state.body !== vizPanel)) {
-    return false;
-  }
-
-  const data = sceneGraph.getData(vizPanel);
-  if (vizPanel.state.pluginId !== 'heatmap') {
-    return data instanceof SceneQueryRunner;
-  }
-
-  // Classic buckets render directly from Prometheus heatmap rows. The two frame guards
-  // protect native histogram cells and cannot be serialized into a notebook.
-  if (
-    !(owner instanceof GmdVizPanel) ||
-    owner.state.metricType !== 'classic-histogram' ||
-    !isClassicHistogramMetric(owner.state.metric) ||
-    !(data instanceof SceneDataTransformer)
-  ) {
-    return false;
-  }
-
+function hasSupportedHeatmapQuery(data: SceneDataTransformer): boolean {
   const { $data, transformations } = data.state;
   return (
     $data instanceof SceneQueryRunner &&
@@ -75,9 +61,67 @@ function hasExportableData(vizPanel: VizPanel): boolean {
   );
 }
 
+// An empty list means the panel can run directly. Undefined means it cannot be replayed.
+function getNotebookTransformations(vizPanel: VizPanel): Panel['transformations'] {
+  const owner = vizPanel.parent;
+  if (owner instanceof GmdVizPanel && (!owner.state.metricTypeResolved || owner.state.body !== vizPanel)) {
+    return undefined;
+  }
+
+  const data = sceneGraph.getData(vizPanel);
+  if (vizPanel.state.pluginId !== 'heatmap') {
+    return data instanceof SceneQueryRunner ? [] : undefined;
+  }
+
+  if (!(owner instanceof GmdVizPanel) || !(data instanceof SceneDataTransformer) || !hasSupportedHeatmapQuery(data)) {
+    return undefined;
+  }
+  if (owner.state.metricType === 'classic-histogram' && isClassicHistogramMetric(owner.state.metric)) {
+    return [];
+  }
+
+  if (owner.state.metricType !== 'native-histogram') {
+    return undefined;
+  }
+  return nativeHeatmapTransformations(data);
+}
+
+function nativeHeatmapTransformations(data: SceneDataTransformer): Panel['transformations'] {
+  // Inspect the cells after Drilldown's empty and zero-bucket guards have run.
+  const result = data.state.data;
+  if (result?.state !== LoadingState.Done || result.series.length !== 1) {
+    return undefined;
+  }
+  const [frame] = result.series;
+  const lower = frame.fields.find((field) => field.name === 'yMin');
+  if (frame.meta?.type !== DataFrameType.HeatmapCells || !lower?.values.some((value) => value > 0)) {
+    return undefined;
+  }
+
+  // Reapply the log-axis filter on each notebook query. Prometheus uses the expanded
+  // query as a display name, so match the raw field identity across time ranges.
+  return [
+    {
+      id: DataTransformerID.filterByValue,
+      options: {
+        type: 'exclude',
+        match: 'all',
+        filters: [
+          {
+            fieldName: lower.name,
+            field: { name: lower.name, labels: lower.labels },
+            config: { id: ValueMatcherID.lowerOrEqual, options: { value: 0 } },
+          },
+        ],
+      },
+    },
+  ];
+}
+
 // Check the same resolved queries for menu visibility and capture. Only snapshot the panel on click.
 function getNotebookPanelData(vizPanel: VizPanel) {
-  if (!hasExportableData(vizPanel)) {
+  const transformations = getNotebookTransformations(vizPanel);
+  if (!transformations) {
     return undefined;
   }
 
@@ -106,7 +150,7 @@ function getNotebookPanelData(vizPanel: VizPanel) {
     }
     target.datasource = panel.datasource;
   }
-  return { panel, range };
+  return { panel, range, transformations };
 }
 
 export function canCapturePanel(vizPanel: VizPanel): boolean {
@@ -119,7 +163,10 @@ export function buildNotebookCapture(vizPanel: VizPanel): NotebookCapture | unde
     return undefined;
   }
 
-  const { panel, range } = data;
+  const { panel, range, transformations } = data;
+  if (transformations.length) {
+    panel.transformations = transformations;
+  }
   const timeRange = sceneGraph.getTimeRange(vizPanel);
   const timeZone = timeRange.getTimeZone();
   return {

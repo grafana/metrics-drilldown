@@ -94,8 +94,9 @@ Save the main chart alongside your investigation notes. The notebook runs the ch
 1. Select **Add to notebook**, then select **Open notebook** in the confirmation message.
 
 You need a Grafana instance that supports adding charts to notebooks and permission to create or edit notebooks.
-**Add to notebook** appears after Metrics Drilldown identifies the metric type. It supports main charts that query one Prometheus data source, including heatmaps and percentiles for classic histograms (`_bucket` metrics).
-The action is hidden for native histogram heatmaps and charts that require extra transformations. If **Show exemplars** is on, turn it off before saving a supported chart.
+**Add to notebook** appears after Metrics Drilldown identifies the metric type. It supports main charts that query one Prometheus data source, including heatmaps and percentiles for classic and native histograms.
+For native heatmaps, select a time range with visible buckets. The notebook filters out buckets with a lower bound of zero or less because the logarithmic axis can't display them.
+If **Show exemplars** is on, turn it off before saving a supported chart.
 
 ### Share and bookmark metrics
 
