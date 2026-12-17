@@ -68,15 +68,8 @@ function getStyles(theme: GrafanaTheme2) {
   return {
     button: css({
       color: theme.colors.text.secondary,
-      '&:hover': {
-        color: theme.colors.text.maxContrast,
-        background: 'transparent',
-      },
       '&.disabled': {
         opacity: 0.5,
-      },
-      '&.disabled:hover': {
-        color: theme.colors.text.secondary,
       },
       '&.visible': {
         color: theme.colors.text.maxContrast,
