@@ -85,6 +85,8 @@ function getNotebookTransformations(vizPanel: VizPanel): Panel['transformations'
   }
 
   if (vizPanel.state.pluginId !== 'heatmap') {
+    // Show exemplars wraps time series and percentile queries in a SceneDataTransformer.
+    // Group-by panels also use one. Capturing just the runner would lose those transformations.
     return data instanceof SceneQueryRunner ? [] : undefined;
   }
 

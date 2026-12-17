@@ -15,7 +15,10 @@ import {
 import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
 import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
 import { buildHeatmapPanel } from 'shared/GmdVizPanel/types/heatmap/buildHeatmapPanel';
+import { buildPercentilesPanel } from 'shared/GmdVizPanel/types/percentiles/buildPercentilesPanel';
+import { buildTimeseriesPanel } from 'shared/GmdVizPanel/types/timeseries/buildTimeseriesPanel';
 import { getTimeseriesQueryRunnerParams } from 'shared/GmdVizPanel/types/timeseries/getTimeseriesQueryRunnerParams';
+import { getColorByIndex } from 'shared/utils/utils';
 import { buildFilterExpression } from 'shared/utils/utils.queries';
 
 import { createMockDataSource } from '../../../../test/mocks/datasource';
@@ -182,6 +185,47 @@ describe('notebook capture', () => {
     expect(capture.panel.fieldConfig?.defaults.unit).toBe('reqps');
     expect(capture.panel.options).toEqual({ legend: { showLegend: true } });
     expect(capture.capturedTimeRange).toEqual({ from: 'now-1h', to: 'now', timeZone: 'America/Los_Angeles' });
+  });
+
+  it.each([false, true])('checks time series capture with Show exemplars set to %s', (exemplarsEnabled) => {
+    const { root, runner } = createChart();
+    const metric = { name: 'http_requests_total', type: 'counter' } as const;
+    const { panelConfig, queryConfig } = new GmdVizPanel({ metric: metric.name, queryOptions: { exemplarsEnabled } })
+      .state;
+    const panel = buildTimeseriesPanel({ metric, panelConfig, queryConfig });
+    root.setState({ body: panel });
+    panel.state.$data?.setState({ data: runner.state.data });
+
+    expect(canCapturePanel(panel)).toBe(!exemplarsEnabled);
+    expect(buildNotebookCapture(panel) !== undefined).toBe(!exemplarsEnabled);
+  });
+
+  it.each([
+    { type: 'classic-histogram', name: 'http_request_duration_seconds_bucket', aggregation: 'sum by (le) ' },
+    { type: 'native-histogram', name: 'http_request_duration_seconds', aggregation: 'sum' },
+  ] as const)('preserves each $type percentile query and its color override', ({ type, name, aggregation }) => {
+    const { root, runner } = createChart();
+    const { panelConfig, queryConfig } = new GmdVizPanel({ metric: name }).state;
+    const panel = buildPercentilesPanel({ metric: { name, type }, panelConfig, queryConfig });
+    root.setState({ body: panel });
+    panel.state.$data?.setState({ data: runner.state.data });
+
+    const capture = buildNotebookCapture(panel);
+    const percentiles = [99, 90, 50];
+    const targets = percentiles.map((p) => ({
+      refId: `${name}-p${p}-histogram_quantile`,
+      expr: `histogram_quantile(${p / 100},${aggregation}(rate(${name}{ job="api"}[$__rate_interval])))`,
+      legendFormat: `${p}th Percentile`,
+      datasource: { uid: 'prom-a', type: 'prometheus' },
+      fromExploreMetrics: false,
+    }));
+    expect(capture?.panel.targets).toMatchObject(targets);
+    expect(capture?.panel.fieldConfig?.overrides).toMatchObject(
+      targets.map(({ refId }, i) => ({
+        matcher: { id: 'byFrameRefID', options: refId },
+        properties: [{ id: 'color', value: { mode: 'fixed', fixedColor: getColorByIndex(i) } }],
+      }))
+    );
   });
 
   describe('histogram heatmaps', () => {
