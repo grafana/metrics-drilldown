@@ -138,18 +138,12 @@ function getStyles(theme: GrafanaTheme2) {
     menuItem: css({
       color: theme.colors.text.primary,
       textDecoration: 'none',
-      '&:hover': {
-        color: theme.colors.text.link,
-      },
     }),
     menuItemContent: css({
       overflow: 'hidden',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       color: theme.colors.text.primary,
-      '&:hover': {
-        color: theme.colors.text.link,
-      },
     }),
   };
 }
