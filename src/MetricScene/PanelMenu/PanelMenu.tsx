@@ -2,12 +2,21 @@ import { isAssistantAvailable } from '@grafana/assistant';
 import { type DataFrame, type PanelMenuItem } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { locationService } from '@grafana/runtime';
-import { SceneObjectBase, VizPanelMenu, type SceneComponentProps, type SceneObjectState } from '@grafana/scenes';
+import {
+  getClosest,
+  sceneGraph,
+  SceneObjectBase,
+  VizPanelMenu,
+  type SceneComponentProps,
+  type SceneObjectState,
+} from '@grafana/scenes';
 import React from 'react';
 
+import { GmdVizPanel } from '../../shared/GmdVizPanel/GmdVizPanel';
 import { getTrailFor } from '../../shared/utils/utils';
 import { TOPVIEW_PANEL_MENU_KEY } from '../MetricGraphScene';
 import { AddToDashboardAction } from './actions/AddToDashboardAction';
+import { AddToNotebookAction } from './actions/AddToNotebookAction';
 import { BookmarkAction } from './actions/BookmarkAction';
 import { CopyUrlAction } from './actions/CopyUrlAction';
 import { CreateAlertAction } from './actions/CreateAlertAction';
@@ -57,6 +66,10 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
           if (trail.state.isAddToDashboardAvailable) {
             actionItems.push(AddToDashboardAction.create(this));
           }
+          const notebookAction = AddToNotebookAction.create(this);
+          if (notebookAction) {
+            actionItems.push(notebookAction);
+          }
           if (trail.state.isCreateAlertAvailable) {
             actionItems.push(CreateAlertAction.create(this));
           }
@@ -92,12 +105,42 @@ export class PanelMenu extends SceneObjectBase<PanelMenuState> implements VizPan
           trail.subscribeToState((newState, prevState) => {
             if (
               newState.isAddToDashboardAvailable !== prevState.isAddToDashboardAvailable ||
+              newState.isAddToNotebookAvailable !== prevState.isAddToNotebookAvailable ||
               newState.isCreateAlertAvailable !== prevState.isCreateAlertAvailable
             ) {
               buildItems(trail);
             }
           })
         );
+
+        // Metadata can turn the initial time series into a native histogram while the menu is open.
+        const panel = getClosest(this, (obj) => (obj instanceof GmdVizPanel ? obj : undefined));
+        if (panel && !panel.state.metricTypeResolved) {
+          this._subs.add(
+            panel.subscribeToState((next, prev) => {
+              if (next.metricTypeResolved !== prev.metricTypeResolved) {
+                buildItems(trail);
+              }
+            })
+          );
+        }
+
+        // A query can complete or lose all its samples while the menu is open.
+        const body = panel?.state.body;
+        if (body?.state.$data) {
+          // Query start precedes Grafana's delayed Loading state, while the old samples are still visible.
+          const controller = sceneGraph.getQueryController(body);
+          if (controller) {
+            this._subs.add(controller.subscribeToState(() => buildItems(trail)));
+          }
+          this._subs.add(
+            body.state.$data.subscribeToState((next, prev) => {
+              if (next.data !== prev.data) {
+                buildItems(trail);
+              }
+            })
+          );
+        }
 
         // Catches URL changes (metric, filter, time range) that don't touch the trail state
         // above but can leave the bookmark label stale; cheaper than tracking every object that

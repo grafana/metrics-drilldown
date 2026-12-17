@@ -1,17 +1,28 @@
 import { isAssistantAvailable, openAssistant } from '@grafana/assistant';
-import { type PanelMenuItem } from '@grafana/data';
-import { sceneGraph, VizPanel } from '@grafana/scenes';
+import { DataFrameType, LoadingState, toDataFrame, type PanelMenuItem } from '@grafana/data';
+import { getDataSourceSrv } from '@grafana/runtime';
+import { sceneGraph, SceneQueryRunner, SceneTimeRange, VizPanel } from '@grafana/scenes';
 import { act } from '@testing-library/react';
 import { of, Subject } from 'rxjs';
 
+import { PANEL_HEIGHT } from 'shared/GmdVizPanel/config/panel-heights';
+import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
+import { GmdVizPanel } from 'shared/GmdVizPanel/GmdVizPanel';
+import { buildHeatmapPanel } from 'shared/GmdVizPanel/types/heatmap/buildHeatmapPanel';
+
 import { getPanelData } from '../../../shared/GmdVizPanel/components/addToDashboard/addToDashboard';
 import { EventOpenAddToDashboard } from '../../../shared/GmdVizPanel/components/addToDashboard/EventOpenAddToDashboard';
+import { EventOpenAddToNotebook } from '../../../shared/GmdVizPanel/components/addToNotebook/EventOpenAddToNotebook';
+import {
+  buildNotebookCapture,
+  canAddToNotebook,
+} from '../../../shared/GmdVizPanel/components/addToNotebook/notebookCapture';
 import { EventOpenCreateAlert } from '../../../shared/GmdVizPanel/components/createAlert/EventOpenCreateAlert';
 import { reportExploreMetrics } from '../../../shared/tracking/interactions';
 import { PREF_KEYS } from '../../../shared/user-preferences/pref-keys';
 import { userStorage } from '../../../shared/user-preferences/userStorage';
 import { getTrailFor } from '../../../shared/utils/utils';
-import { TOPVIEW_PANEL_MENU_KEY } from '../../MetricGraphScene';
+import { MetricGraphScene, TOPVIEW_PANEL_MENU_KEY } from '../../MetricGraphScene';
 import { PanelMenu } from '../PanelMenu';
 
 // =============================================================================
@@ -38,6 +49,17 @@ jest.mock('@grafana/scenes', () => ({
 // focus on what each action does with the payload.
 jest.mock('../../../shared/GmdVizPanel/components/addToDashboard/addToDashboard', () => ({
   getPanelData: jest.fn(),
+}));
+
+jest.mock('../../../shared/GmdVizPanel/components/addToNotebook/notebookCapture', () => ({
+  ...jest.requireActual('../../../shared/GmdVizPanel/components/addToNotebook/notebookCapture'),
+  buildNotebookCapture: jest.fn(),
+  canAddToNotebook: jest.fn(),
+}));
+
+jest.mock('@grafana/runtime', () => ({
+  ...jest.requireActual('@grafana/runtime'),
+  getDataSourceSrv: jest.fn(),
 }));
 
 // Fixed, input-independent key: these tests only need "does any bookmark exist in storage",
@@ -72,7 +94,11 @@ const mockGetPanelData = getPanelData as jest.Mock;
 // HELPERS
 // =============================================================================
 
-function createMockTrail(state: { isAddToDashboardAvailable: boolean; isCreateAlertAvailable: boolean }) {
+function createMockTrail(state: {
+  isAddToDashboardAvailable: boolean;
+  isCreateAlertAvailable: boolean;
+  isAddToNotebookAvailable?: boolean;
+}) {
   let subscriber: ((newState: typeof state, prevState: typeof state) => void) | undefined;
 
   return {
@@ -226,6 +252,199 @@ describe('PanelMenu', () => {
       expect(mockGetPanelData).toHaveBeenCalledWith(fakeVizPanel);
       expect(handler).toHaveBeenCalledTimes(1);
       expect(handler.mock.calls[0][0].payload).toEqual({ panelData: fakePanelData });
+    });
+  });
+
+  describe('add to notebook', () => {
+    const result = {
+      state: LoadingState.Done,
+      series: [toDataFrame({ fields: [{ name: 'value', values: [0] }] })],
+      timeRange: new SceneTimeRange().state.value,
+    };
+    beforeEach(() => {
+      mockGetAncestor.mockReturnValue(
+        new VizPanel({ pluginId: 'timeseries', $data: new SceneQueryRunner({ queries: [], data: result }) })
+      );
+      mockGetPanelData.mockReturnValue({
+        panel: { datasource: { uid: 'prom' }, targets: [{ expr: 'up' }] },
+      });
+      jest.mocked(getDataSourceSrv).mockReturnValue({
+        getInstanceSettings: () => ({ uid: 'prom', type: 'prometheus' }),
+      } as unknown as ReturnType<typeof getDataSourceSrv>);
+    });
+
+    it('only appears on the main graph and follows live extension availability', () => {
+      const trail = createMockTrail({ isAddToDashboardAvailable: false, isCreateAlertAvailable: false });
+      mockGetTrailFor.mockReturnValue(trail);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      const rowMenu = new PanelMenu({});
+      menu.activate();
+      rowMenu.activate();
+
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => trail.emitStateChange({ isAddToNotebookAvailable: true }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+      expect(itemTexts(rowMenu)).toEqual(['Navigation', 'Explore']);
+      act(() => trail.emitStateChange({ isAddToNotebookAvailable: false }));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+    });
+
+    it('waits for metric type detection and updates an already open menu', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: false,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      const owner = new GmdVizPanel({ metric: 'go_goroutines' });
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      const panel = new VizPanel({
+        pluginId: 'timeseries',
+        menu,
+        $data: new SceneQueryRunner({ queries: [], data: result }),
+      });
+      owner.setState({ body: panel });
+      mockGetAncestor.mockReturnValue(panel);
+      menu.activate();
+
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => owner.setState({ metricTypeResolved: true }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: { ...result, series: [] } }));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: result }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+    });
+
+    it('updates an open native histogram menu when displayable cells arrive or disappear', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: false,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      const graph = new MetricGraphScene({ metric: 'http_request_duration_seconds' });
+      const [owner] = sceneGraph.findDescendents(graph, GmdVizPanel);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      const panel = buildHeatmapPanel({
+        metric: { name: owner.state.metric, type: 'native-histogram' },
+        panelConfig: { ...owner.state.panelConfig, type: 'heatmap', menu: () => menu },
+        queryConfig: owner.state.queryConfig,
+      });
+      owner.setState({ body: panel, metricType: 'native-histogram', metricTypeResolved: true });
+      mockGetAncestor.mockReturnValue(panel);
+      menu.activate();
+
+      const data = { state: LoadingState.Done, timeRange: new SceneTimeRange().state.value };
+      const cells = toDataFrame({
+        meta: { type: DataFrameType.HeatmapCells },
+        fields: [{ name: 'yMin', values: [1] }],
+      });
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => panel.state.$data?.setState({ data: { ...data, series: [cells] } }));
+      expect(itemTexts(menu)).toContain('Add to notebook');
+
+      // A fast filter change starts a new request before Grafana emits Loading for the old cells.
+      const controller = sceneGraph.getQueryController(panel);
+      const request = { origin: panel, type: 'data' };
+      act(() => controller?.queryStarted(request));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      act(() => controller?.queryCompleted(request));
+      act(() => panel.state.$data?.setState({ data: { ...data, series: [] } }));
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+    });
+
+    it('omits the notebook action on a heatmap with exemplar links and keeps the other actions', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: true,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      jest.mocked(canAddToNotebook).mockReturnValue(true);
+      const owner = new GmdVizPanel({ metric: 'go_gc_pauses_seconds_bucket' });
+      const panel = buildHeatmapPanel({
+        metric: { name: owner.state.metric, type: 'classic-histogram' },
+        panelConfig: { type: 'heatmap', title: 'GC pauses', height: PANEL_HEIGHT.M, headerActions: () => [] },
+        queryConfig: {
+          resolution: QUERY_RESOLUTION.HIGH,
+          labelMatchers: [],
+          addIgnoreUsageFilter: true,
+          exemplarsEnabled: true,
+        },
+      });
+      owner.setState({ body: panel, metricTypeResolved: true });
+      mockGetAncestor.mockReturnValue(panel);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+
+      expect(itemTexts(menu)).not.toContain('Add to notebook');
+      expect(itemTexts(menu)).toEqual(expect.arrayContaining(['Explore', 'Add to dashboard', 'Copy URL']));
+    });
+
+    it('captures the panel at click time and publishes the picker event', () => {
+      const trail = createMockTrail({
+        isAddToDashboardAvailable: false,
+        isCreateAlertAvailable: false,
+        isAddToNotebookAvailable: true,
+      });
+      mockGetTrailFor.mockReturnValue(trail);
+      jest.mocked(canAddToNotebook).mockReturnValue(true);
+      const snapshot = {
+        panel: { type: 'timeseries', title: 'requests_total' },
+        capturedTimeRange: { from: 'now-1h', to: 'now', timeZone: 'UTC' },
+      };
+      jest.mocked(buildNotebookCapture).mockReturnValue(snapshot);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+      const handler = jest.fn();
+      menu.subscribeToEvent(EventOpenAddToNotebook, handler);
+      expect(buildNotebookCapture).not.toHaveBeenCalled();
+
+      act(() => findItem(menu, 'Add to notebook').onClick?.({} as any));
+
+      expect(buildNotebookCapture).toHaveBeenCalledWith(expect.any(VizPanel));
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(handler.mock.calls[0][0].payload).toEqual(snapshot);
+    });
+
+    it('ignores a stale action after permission is revoked', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: false,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      jest.mocked(canAddToNotebook).mockReturnValue(false);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+      act(() => findItem(menu, 'Add to notebook').onClick?.({} as any));
+      expect(buildNotebookCapture).not.toHaveBeenCalled();
+    });
+
+    it('does not open the picker if the chart becomes unsupported after the menu opens', () => {
+      mockGetTrailFor.mockReturnValue(
+        createMockTrail({
+          isAddToDashboardAvailable: false,
+          isCreateAlertAvailable: false,
+          isAddToNotebookAvailable: true,
+        })
+      );
+      jest.mocked(canAddToNotebook).mockReturnValue(true);
+      jest.mocked(buildNotebookCapture).mockReturnValue(undefined);
+      const menu = new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY });
+      menu.activate();
+      const handler = jest.fn();
+      menu.subscribeToEvent(EventOpenAddToNotebook, handler);
+
+      act(() => findItem(menu, 'Add to notebook').onClick?.({} as any));
+
+      expect(handler).not.toHaveBeenCalled();
+      expect(buildNotebookCapture).toHaveBeenCalledTimes(1);
     });
   });
 

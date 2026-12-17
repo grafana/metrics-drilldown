@@ -78,9 +78,25 @@ A detailed view of the metric opens that shows the following details:
 
 ### View the metric in Explore
 
-The panel menu lets you view the metric in Explore, ask Grafana Assistant about it, add it to a dashboard, create an alert, bookmark it, or copy its URL.
+The panel menu lets you view the metric in Explore, ask Grafana Assistant about it, add it to a dashboard or notebook, create an alert, bookmark it, or copy its URL.
 
 To open the visualization in Explore, select the panel menu and then select **Explore**.
+
+### Add a metric chart to a notebook
+
+Save the main chart alongside your investigation notes. The notebook runs the chart's PromQL query with the same label filters and Prometheus data source.
+
+1. Select a metric and apply the label filters you want to keep.
+1. Open the main chart's panel menu and select **Add to notebook**.
+1. Name a new notebook or select an existing notebook you can edit.
+1. Select **Lock time range** to keep the chart's time range, or leave it unchecked to follow the notebook's time range.
+   If you're using a relative range, select **Convert to an absolute time range** to save the exact start and end times.
+1. Select **Add to notebook**, then select **Open notebook** in the confirmation message.
+
+You need a Grafana instance that supports adding charts to notebooks and permission to create or edit notebooks.
+**Add to notebook** appears after Metrics Drilldown identifies the metric type. It supports main charts that query one Prometheus data source, including heatmaps and percentiles for classic and native histograms.
+For native heatmaps, select a time range with visible buckets. The notebook filters out buckets with a lower bound of zero or less because the logarithmic axis can't display them.
+If **Show exemplars** is on, turn it off before saving a supported chart.
 
 ### Share and bookmark metrics
 

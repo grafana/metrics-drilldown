@@ -64,7 +64,10 @@ export class MetricGraphScene extends SceneObjectBase<MetricGraphSceneState> {
       metric,
       topView: new SceneFlexLayout({
         direction: 'column',
-        $behaviors: [new behaviors.CursorSync({ key: 'metricCrosshairSync', sync: DashboardCursorSync.Crosshair })],
+        $behaviors: [
+          new behaviors.CursorSync({ key: 'metricCrosshairSync', sync: DashboardCursorSync.Crosshair }),
+          new behaviors.SceneQueryController(),
+        ],
         children: [
           new SceneFlexItem({
             minHeight: MAIN_PANEL_MIN_HEIGHT,
@@ -77,13 +80,13 @@ export class MetricGraphScene extends SceneObjectBase<MetricGraphSceneState> {
                 // metric name. Omitted for normal metrics so the default `title: metric` stands.
                 ...(binaryQuery ? { title: binaryQuery } : {}),
                 titleItems: () => [new ExploreAttributesAction()],
-                headerActions: isClassicHistogramMetric(metric)
-                  ? ({ metric }) => [
-                      new GmdVizPanelVariantSelector(),
-                      new ConfigurePanelAction({ metric }),
-                      new EnableExemplarsAction(),
-                    ]
-                  : ({ metric }) => [new ConfigurePanelAction({ metric }), new EnableExemplarsAction()],
+                headerActions: ({ metric }) => [
+                  ...(metric.type === 'native-histogram' || isClassicHistogramMetric(metric.name)
+                    ? [new GmdVizPanelVariantSelector()]
+                    : []),
+                  new ConfigurePanelAction({ metric }),
+                  new EnableExemplarsAction(),
+                ],
                 menu: () => new PanelMenu({ key: TOPVIEW_PANEL_MENU_KEY, labelName: metric }),
               },
               queryOptions: {
@@ -156,12 +159,11 @@ export class MetricGraphScene extends SceneObjectBase<MetricGraphSceneState> {
     }
 
     const [gmdVizPanel] = sceneGraph.findDescendents(this, GmdVizPanel);
-    const { metricType } = gmdVizPanel.state;
 
     // DataTrail owns the switch state (it is synced with the url), so the live panel follows it. The trail can
     // change between this scene's construction and its activation (opening a bookmark saved with exemplars on
     // applies its url values after the scene is built), so sync once now, then follow changes. Both come
-    // before the awaits and early returns below so they apply to every metric type.
+    // before fetching metadata so they apply to every metric type.
     const exemplarsEnabled = Boolean(trail.state.exemplarsEnabled);
     if (exemplarsEnabled !== Boolean(gmdVizPanel.state.queryConfig.exemplarsEnabled)) {
       gmdVizPanel.update({}, { exemplarsEnabled });
@@ -182,30 +184,6 @@ export class MetricGraphScene extends SceneObjectBase<MetricGraphSceneState> {
         gmdVizPanel.update({ description: getMetricDescription(metadata) }, {});
       }
     }
-
-    if (metricType === 'classic-histogram') {
-      return;
-    }
-
-    const sub = gmdVizPanel.subscribeToState(async (newState) => {
-      if (metricType !== 'native-histogram' && newState.metricType === 'native-histogram') {
-        sub.unsubscribe();
-
-        gmdVizPanel.update(
-          {
-            titleItems: () => [new ExploreAttributesAction()],
-            headerActions: () => [
-              new GmdVizPanelVariantSelector(),
-              new ConfigurePanelAction({ metric: { name: metric, type: newState.metricType } }),
-              new EnableExemplarsAction(),
-            ],
-          },
-          {}
-        );
-      }
-    });
-
-    this._subs.add(sub);
   }
 
   public static readonly Component = ({ model }: SceneComponentProps<MetricGraphScene>) => {
