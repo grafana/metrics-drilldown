@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.5.0](https://github.com/grafana/metrics-drilldown/compare/v3.4.0...v3.5.0) (2026-12-18)
+
+
+### 🎉 Features
+
+* add Metrics Drilldown charts to notebooks ([#1537](https://github.com/grafana/metrics-drilldown/issues/1537)) ([cdebafa](https://github.com/grafana/metrics-drilldown/commit/cdebafa8f3f5244f9595c910c33aa74130053a0b))
+
+
+### 🐛 Bug Fixes
+
+* **sidebar:** use the stock Button hover on sidebar buttons ([#1657](https://github.com/grafana/metrics-drilldown/issues/1657)) ([02cbd9a](https://github.com/grafana/metrics-drilldown/commit/02cbd9a6c5ab83f652c78d3a50f2afb3442c373e))
+* use stock Menu.Item hover in dashboard usage dropdown ([#1656](https://github.com/grafana/metrics-drilldown/issues/1656)) ([5c2fa0b](https://github.com/grafana/metrics-drilldown/commit/5c2fa0b30aee27b9cfe7cbfe65573eac109647c2))
+
+
+### 🤖 Continuous Integrations
+
+* re-run Assistant approval check when a review is submitted ([#1659](https://github.com/grafana/metrics-drilldown/issues/1659)) ([dc568ea](https://github.com/grafana/metrics-drilldown/commit/dc568eac796bde249b6a8bfd331b17bd7fdbeff1))
+
 ## [3.4.0](https://github.com/grafana/metrics-drilldown/compare/v3.3.0...v3.4.0) (2026-12-15)
 
 
