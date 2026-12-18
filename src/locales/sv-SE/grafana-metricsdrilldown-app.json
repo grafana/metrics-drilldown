@@ -326,6 +326,7 @@
     "action": {
       "add-bookmark": "Lägg till bokmärke",
       "add-to-dashboard": "Lägg till i instrumentpanelen",
+      "add-to-notebook": "",
       "copy-url": "Kopiera webbadress",
       "copy-url-success": "URL kopierad till urklippet",
       "create-alert": "Skapa larm",

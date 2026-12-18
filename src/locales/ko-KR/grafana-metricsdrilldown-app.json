@@ -321,6 +321,7 @@
     "action": {
       "add-bookmark": "북마크 추가",
       "add-to-dashboard": "대시보드에 추가",
+      "add-to-notebook": "",
       "copy-url": "URL 복사",
       "copy-url-success": "클립보드에 URL 복사됨",
       "create-alert": "경보 생성",

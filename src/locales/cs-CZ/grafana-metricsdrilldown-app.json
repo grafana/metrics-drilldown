@@ -336,6 +336,7 @@
     "action": {
       "add-bookmark": "Přidat záložku",
       "add-to-dashboard": "Přidat na dashboard",
+      "add-to-notebook": "",
       "copy-url": "Kopírovat adresu URL",
       "copy-url-success": "Adresa URL byla zkopírována do schránky",
       "create-alert": "Vytvořit výstrahu",

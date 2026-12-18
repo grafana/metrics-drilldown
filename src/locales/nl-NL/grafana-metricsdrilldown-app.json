@@ -326,6 +326,7 @@
     "action": {
       "add-bookmark": "Bladwijzer toevoegen",
       "add-to-dashboard": "Toevoegen aan dashboard",
+      "add-to-notebook": "",
       "copy-url": "URL kopiëren",
       "copy-url-success": "URL naar klembord gekopieerd",
       "create-alert": "Waarschuwing aanmaken",

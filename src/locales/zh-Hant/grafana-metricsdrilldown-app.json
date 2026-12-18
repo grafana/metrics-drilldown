@@ -321,6 +321,7 @@
     "action": {
       "add-bookmark": "加入書籤",
       "add-to-dashboard": "新增至儀表板",
+      "add-to-notebook": "",
       "copy-url": "複製網址",
       "copy-url-success": "網址已複製到剪貼簿",
       "create-alert": "建立警示",

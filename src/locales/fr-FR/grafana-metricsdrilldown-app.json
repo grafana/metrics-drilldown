@@ -326,6 +326,7 @@
     "action": {
       "add-bookmark": "Ajouter un signet",
       "add-to-dashboard": "Ajouter au tableau de bord",
+      "add-to-notebook": "",
       "copy-url": "Copier l’URL",
       "copy-url-success": "URL copiée dans le presse-papiers",
       "create-alert": "Créer une alerte",
