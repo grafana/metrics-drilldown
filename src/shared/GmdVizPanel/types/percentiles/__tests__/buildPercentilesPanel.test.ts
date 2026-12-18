@@ -3,11 +3,28 @@ import { SceneDataTransformer, sceneGraph, SceneQueryRunner, type SceneDataProvi
 
 import { PANEL_HEIGHT } from 'shared/GmdVizPanel/config/panel-heights';
 import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
-import { type QueryConfig } from 'shared/GmdVizPanel/GmdVizPanel';
+import { type PanelConfig, type QueryConfig } from 'shared/GmdVizPanel/GmdVizPanel';
 import { type Metric } from 'shared/GmdVizPanel/matchers/getMetricType';
 
 import { type BuildVizPanelOptions } from '../../panelBuilder';
 import { buildPercentilesPanel } from '../buildPercentilesPanel';
+
+function buildPanel(metric: Metric) {
+  return buildPercentilesPanel({
+    metric,
+    panelConfig: {
+      type: 'percentiles',
+      title: 'Percentiles',
+      height: PANEL_HEIGHT.M,
+      headerActions: () => [],
+    } as PanelConfig,
+    queryConfig: {
+      resolution: QUERY_RESOLUTION.MEDIUM,
+      labelMatchers: [],
+      addIgnoreUsageFilter: false,
+    },
+  });
+}
 
 function makeOptions({
   metric = { name: 'http_request_duration_seconds', type: 'native-histogram' },
@@ -37,6 +54,20 @@ function hasAnnotationsTransformation(data: SceneDataProvider | undefined) {
     )
   );
 }
+
+describe('buildPercentilesPanel units', () => {
+  it('uses the bucket value unit for histogram percentiles', () => {
+    const panel = buildPanel({ name: 'rpc_server_duration_milliseconds_bucket', type: 'classic-histogram' });
+
+    expect(panel.state.fieldConfig.defaults.unit).toBe('ms');
+  });
+
+  it('keeps rate units for counter percentiles', () => {
+    const panel = buildPanel({ name: 'request_size_bytes_total', type: 'counter' });
+
+    expect(panel.state.fieldConfig.defaults.unit).toBe('Bps');
+  });
+});
 
 describe('buildPercentilesPanel(options) exemplar link', () => {
   describe('when exemplars are enabled', () => {

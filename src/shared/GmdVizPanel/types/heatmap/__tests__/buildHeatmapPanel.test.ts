@@ -3,7 +3,7 @@ import { SceneDataTransformer, sceneGraph, SceneQueryRunner } from '@grafana/sce
 
 import { PANEL_HEIGHT } from 'shared/GmdVizPanel/config/panel-heights';
 import { QUERY_RESOLUTION } from 'shared/GmdVizPanel/config/query-resolutions';
-import { type QueryConfig } from 'shared/GmdVizPanel/GmdVizPanel';
+import { type PanelConfig, type QueryConfig } from 'shared/GmdVizPanel/GmdVizPanel';
 import { type Metric } from 'shared/GmdVizPanel/matchers/getMetricType';
 
 import { type BuildVizPanelOptions } from '../../panelBuilder';
@@ -26,6 +26,28 @@ function getTransformer(panel: ReturnType<typeof buildHeatmapPanel>) {
   expect(panel.state.$data).toBeInstanceOf(SceneDataTransformer);
   return panel.state.$data as SceneDataTransformer;
 }
+
+describe('buildHeatmapPanel units', () => {
+  it('uses the bucket value unit for duration histogram boundaries', () => {
+    const panel = buildHeatmapPanel({
+      metric: { name: 'rpc_server_duration_milliseconds_bucket', type: 'classic-histogram' },
+      panelConfig: {
+        type: 'heatmap',
+        title: 'Heatmap',
+        height: PANEL_HEIGHT.M,
+        headerActions: () => [],
+      } as PanelConfig,
+      queryConfig: {
+        resolution: QUERY_RESOLUTION.MEDIUM,
+        labelMatchers: [],
+        addIgnoreUsageFilter: false,
+      },
+    });
+
+    expect((panel.state.options as { yAxis?: { unit?: string } }).yAxis?.unit).toBe('ms');
+    expect(panel.state.fieldConfig.defaults.unit).toBe('ms');
+  });
+});
 
 describe('buildHeatmapPanel(options) exemplar link', () => {
   describe('when exemplars are enabled', () => {
