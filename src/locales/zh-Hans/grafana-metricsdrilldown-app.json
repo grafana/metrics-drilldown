@@ -321,6 +321,7 @@
     "action": {
       "add-bookmark": "添加书签",
       "add-to-dashboard": "添加到数据面板",
+      "add-to-notebook": "",
       "copy-url": "复制 URL",
       "copy-url-success": "URL 已复制到剪贴板",
       "create-alert": "创建警报",

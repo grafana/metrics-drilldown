@@ -326,6 +326,7 @@
     "action": {
       "add-bookmark": "Lesezeichen hinzufügen",
       "add-to-dashboard": "Zum Dashboard hinzufügen",
+      "add-to-notebook": "",
       "copy-url": "URL kopieren",
       "copy-url-success": "URL in die Zwischenablage kopiert",
       "create-alert": "Warnung erstellen",

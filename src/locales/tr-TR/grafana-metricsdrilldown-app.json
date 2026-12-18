@@ -326,6 +326,7 @@
     "action": {
       "add-bookmark": "Yer imi ekle",
       "add-to-dashboard": "Panoya ekle",
+      "add-to-notebook": "",
       "copy-url": "URL'yi kopyala",
       "copy-url-success": "URL panoya kopyalandı",
       "create-alert": "Uyarı oluştur",

@@ -321,6 +321,7 @@
     "action": {
       "add-bookmark": "Tambah bookmark",
       "add-to-dashboard": "Tambahkan ke dasbor",
+      "add-to-notebook": "",
       "copy-url": "Salin URL",
       "copy-url-success": "URL disalin ke papan klip",
       "create-alert": "Buat peringatan",

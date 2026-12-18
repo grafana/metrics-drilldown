@@ -336,6 +336,7 @@
     "action": {
       "add-bookmark": "Добавить закладку",
       "add-to-dashboard": "Добавить на дашборд",
+      "add-to-notebook": "",
       "copy-url": "Копировать URL",
       "copy-url-success": "URL-адрес скопирован в буфер обмена",
       "create-alert": "Создать оповещение",

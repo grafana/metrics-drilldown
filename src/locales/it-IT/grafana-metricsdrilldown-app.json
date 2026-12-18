@@ -326,6 +326,7 @@
     "action": {
       "add-bookmark": "Aggiungi segnalibro",
       "add-to-dashboard": "Aggiungi alla dashboard",
+      "add-to-notebook": "",
       "copy-url": "Copia URL",
       "copy-url-success": "URL copiato negli appunti",
       "create-alert": "Crea avviso",
