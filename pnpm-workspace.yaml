@@ -48,18 +48,18 @@ overrides:
   '@opentelemetry/core': ^3.0.0
   # Faro's tracing alpha requires the OpenTelemetry 2.x core API; keep its graph
   # on core 2.x without changing the global OpenTelemetry 3.x override.
-  '@grafana/faro-web-tracing>@opentelemetry/core': 2.12.1
-  '@opentelemetry/instrumentation-fetch@0.223.2>@opentelemetry/core': 2.12.1
-  '@opentelemetry/instrumentation-xml-http-request@0.223.2>@opentelemetry/core': 2.12.1
-  '@opentelemetry/otlp-exporter-base@0.223.2>@opentelemetry/core': 2.12.1
-  '@opentelemetry/otlp-transformer@0.223.2>@opentelemetry/core': 2.12.1
-  '@opentelemetry/resources@2.12.1>@opentelemetry/core': 2.12.1
-  '@opentelemetry/sdk-logs@0.223.2>@opentelemetry/core': 2.12.1
-  '@opentelemetry/sdk-metrics@2.12.1>@opentelemetry/core': 2.12.1
-  '@opentelemetry/sdk-trace@2.12.1>@opentelemetry/core': 2.12.1
-  '@opentelemetry/sdk-trace-base@2.12.1>@opentelemetry/core': 2.12.1
-  '@opentelemetry/sdk-trace-web@2.12.1>@opentelemetry/core': 2.12.1
-  '@opentelemetry/web-common@0.223.2>@opentelemetry/core': 2.12.1
+  '@grafana/faro-web-tracing>@opentelemetry/core': 2.12.2
+  '@opentelemetry/instrumentation-fetch@0.223.2>@opentelemetry/core': 2.12.2
+  '@opentelemetry/instrumentation-xml-http-request@0.223.2>@opentelemetry/core': 2.12.2
+  '@opentelemetry/otlp-exporter-base@0.223.2>@opentelemetry/core': 2.12.2
+  '@opentelemetry/otlp-transformer@0.223.2>@opentelemetry/core': 2.12.2
+  '@opentelemetry/resources@2.12.1>@opentelemetry/core': 2.12.2
+  '@opentelemetry/sdk-logs@0.223.2>@opentelemetry/core': 2.12.2
+  '@opentelemetry/sdk-metrics@2.12.1>@opentelemetry/core': 2.12.2
+  '@opentelemetry/sdk-trace@2.12.1>@opentelemetry/core': 2.12.2
+  '@opentelemetry/sdk-trace-base@2.12.1>@opentelemetry/core': 2.12.2
+  '@opentelemetry/sdk-trace-web@2.12.1>@opentelemetry/core': 2.12.2
+  '@opentelemetry/web-common@0.223.2>@opentelemetry/core': 2.12.2
   basic-ftp: '^6.2.1'
   shell-quote: ^1.11.0
   source-map-js: ^1.2.2
