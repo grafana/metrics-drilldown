@@ -227,6 +227,14 @@ describe('LabelsCrossReferenceConnector', () => {
       expect(result).toBe('{service_name="grafana",service_instance_id="instance1"}');
     });
 
+    it('should convert service.namespace to the Loki label and keep its value', () => {
+      const result = buildConnector([
+        { key: 'service.namespace', operator: '=', value: 'otel-demo' },
+      ]).getLokiQueryExpr();
+
+      expect(result).toBe('{service_namespace="otel-demo"}');
+    });
+
     it('should escape backslashes in regex values so that LogQL reads them as regex escapes', () => {
       const result = buildConnector([
         { key: 'service_name', operator: '=~', value: 'my\\.service|other' },

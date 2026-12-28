@@ -14,6 +14,7 @@ import { createMetricsLogsConnector, type FoundLokiDataSource } from './base';
 const knownLabelNameDiscrepancies = {
   job: 'service_name', // `service.name` is `job` in Mimir and `service_name` in Loki
   instance: 'service_instance_id', // `service.instance.id` is `instance` in Mimir and `service_instance_id` in Loki
+  'service.namespace': 'service_namespace', // `service.namespace` is `service_namespace` in Loki
 } as const;
 
 function isLabelNameThatShouldBeReplaced(x: string): x is keyof typeof knownLabelNameDiscrepancies {
