@@ -226,6 +226,20 @@ describe('LabelsCrossReferenceConnector', () => {
       expect(result).toBe('{service_name="grafana",service_instance_id="instance1"}');
     });
 
+    it('should escape backslashes in regex values so that LogQL reads them as regex escapes', () => {
+      const result = buildConnector([
+        { key: 'service_name', operator: '=~', value: 'my\\.service|other' },
+      ]).getLokiQueryExpr();
+
+      expect(result).toBe('{service_name=~"my\\\\.service|other"}');
+    });
+
+    it('should escape double quotes in values', () => {
+      const result = buildConnector([{ key: 'environment', operator: '=', value: 'a"b' }]).getLokiQueryExpr();
+
+      expect(result).toBe('{environment="a\\"b"}');
+    });
+
     it('should return empty string when no filters are present', () => {
       const result = buildConnector([]).getLokiQueryExpr();
 

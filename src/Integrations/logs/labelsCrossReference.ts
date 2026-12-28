@@ -5,6 +5,7 @@ import { sceneGraph, type SceneObject } from '@grafana/scenes';
 import { VAR_FILTERS } from '../../shared/shared';
 import { getTrailFor } from '../../shared/utils/utils';
 import { getDataSourceFetcher } from '../../shared/utils/utils.datasource';
+import { escapePromQLString } from '../../shared/utils/utils.queries';
 import { isAdHocFiltersVariable } from '../../shared/utils/utils.variables';
 import { createMetricsLogsConnector, type FoundLokiDataSource } from './base';
 
@@ -116,8 +117,9 @@ export const createLabelsCrossReferenceConnector = (scene: SceneObject) => {
         return '';
       }
 
+      // The value sits inside a double-quoted LogQL string, so backslashes and quotes must be escaped
       const labelValuePairs = filtersVariable.state.filters.map(
-        (filter) => `${replaceKnownLabelNames(filter.key)}${filter.operator}"${filter.value}"`
+        (filter) => `${replaceKnownLabelNames(filter.key)}${filter.operator}"${escapePromQLString(filter.value)}"`
       );
 
       return `{${labelValuePairs.join(',')}}`; // e.g. `{environment="dev",region="us-west-1"}`
