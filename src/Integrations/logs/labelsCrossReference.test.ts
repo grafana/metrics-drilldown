@@ -3,6 +3,7 @@ import { getDataSourceInstance, getDataSourceInstanceList } from '@grafana/plugi
 import { sceneGraph, type AdHocFiltersVariable } from '@grafana/scenes';
 
 import { type RelatedLogsScene } from '../../MetricScene/RelatedLogs/RelatedLogsScene';
+import { buildServiceFilter } from '../../MetricsReducer/SideBar/sections/ServiceFilterSection/serviceMatchers';
 import { VAR_FILTERS } from '../../shared/shared';
 import { createLabelsCrossReferenceConnector } from './labelsCrossReference';
 
@@ -238,6 +239,62 @@ describe('LabelsCrossReferenceConnector', () => {
       const result = buildConnector([{ key: 'environment', operator: '=', value: 'a"b' }]).getLokiQueryExpr();
 
       expect(result).toBe('{environment="a\\"b"}');
+    });
+
+    describe('job values', () => {
+      const expr = (operator: string, value: string) =>
+        buildConnector([{ key: 'job', operator, value }]).getLokiQueryExpr();
+
+      it('should drop the namespace from the job', () => {
+        expect(expr('=', 'otel-demo/checkout')).toBe('{service_name="checkout"}');
+      });
+
+      it('should keep a job that has no namespace', () => {
+        expect(expr('=', 'grafana')).toBe('{service_name="grafana"}');
+      });
+
+      it('should split the job on the first slash only', () => {
+        expect(expr('=', 'ns/a/b')).toBe('{service_name="a/b"}');
+      });
+
+      it('should keep the whole job when the part after the slash is blank', () => {
+        expect(expr('=', 'ns/')).toBe('{service_name="ns/"}');
+      });
+
+      it('should drop the namespace from every alternative of a regex and remove duplicates', () => {
+        expect(expr('=~', 'ns1/checkout|ns2/checkout|ns1/cart')).toBe('{service_name=~"checkout|cart"}');
+      });
+
+      it('should drop the namespace from the value that the sidebar service filter writes', () => {
+        const sidebarFilter = buildServiceFilter('job', ['my.ns/my.service', 'other/cart']);
+
+        expect(sidebarFilter?.value).toBe('my\\.ns/my\\.service|other/cart');
+        expect(expr('=~', sidebarFilter?.value ?? '')).toBe('{service_name=~"my\\\\.service|cart"}');
+      });
+
+      it('should read a quote that the sidebar service filter writes as \\x22', () => {
+        const sidebarFilter = buildServiceFilter('job', ['ns/a"b']);
+
+        expect(expr('=~', sidebarFilter?.value ?? '')).toBe('{service_name=~"a\\"b"}');
+      });
+
+      it('should drop the namespace for negative operators, which excludes the service in every namespace', () => {
+        expect(expr('!=', 'ns/checkout')).toBe('{service_name!="checkout"}');
+        expect(expr('!~', 'ns/a|ns/b')).toBe('{service_name!~"a|b"}');
+      });
+
+      it.each(['ns/.*', 'ns/(a|b)', 'ns/[ab]', 'ns/a+', 'ns/\\d', 'ns/a||ns/b', 'ns/a|'])(
+        'should leave the regex %s as it is, because it is not a plain list of jobs',
+        (value) => {
+          expect(expr('=~', value)).toBe(`{service_name=~"${value.replace(/\\/g, '\\\\')}"}`);
+        }
+      );
+
+      it('should leave the value of other labels as it is', () => {
+        const result = buildConnector([{ key: 'cluster', operator: '=', value: 'ns/checkout' }]).getLokiQueryExpr();
+
+        expect(result).toBe('{cluster="ns/checkout"}');
+      });
     });
 
     it('should return empty string when no filters are present', () => {
