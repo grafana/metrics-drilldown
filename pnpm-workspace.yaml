@@ -39,7 +39,7 @@ allowBuilds:
 overrides:
   react-router@^6: ^6.30.6
   '@remix-run/router': ^1.23.3
-  dompurify: 3.5.1
+  dompurify: 3.5.2
   moment: ^2.31.0
   'engine.io@^6': 6.6.13
   js-cookie: ^3.0.7
