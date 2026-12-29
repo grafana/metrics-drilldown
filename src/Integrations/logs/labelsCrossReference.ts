@@ -63,30 +63,39 @@ function parseLiteralAlternatives(regex: string): string[] | null {
 }
 
 /**
- * Prometheus with OpenTelemetry sets `job` to `<service.namespace>/<service.name>`, and Loki keeps only the service
- * name in `service_name`. The namespace is dropped from the value, for every operator. For `!=` and `!~` this excludes
- * the service in every namespace, which is wider than the metric filter, because Loki has no namespace in this label.
- * A regex that is not a plain alternation of literals is left as it is.
+ * Prometheus with OpenTelemetry sets `job` to `<service.namespace>/<service.name>`. Loki data sources differ: some keep
+ * the same `<service.namespace>/<service.name>` in `service_name` (logs collected from pods), others keep only the
+ * service name there and the namespace in `service_namespace` (logs sent over OTLP). One selector matches both forms,
+ * so `ns/sv` becomes the regex `ns/sv|sv`, for every operator.
+ *
+ * - For `!=` and `!~` this excludes the plain name in every namespace, which is wider than the metric filter.
+ * - A job without a namespace keeps its operator and value.
+ * - A regex that is not a plain alternation of literals is left as it is.
  */
-function toLokiFilterValue(key: string, operator: string, value: string): string {
-  if (key !== 'job') {
-    return value;
+function toLokiFilter(filter: AdHocVariableFilter): { operator: string; value: string } {
+  const { key, operator, value } = filter;
+  const unchanged = { operator, value };
+
+  if (key !== 'job' || !['=', '!=', '=~', '!~'].includes(operator)) {
+    return unchanged;
   }
 
-  if (operator === '=' || operator === '!=') {
-    return getServiceFromJob(value);
+  const isRegex = operator === '=~' || operator === '!~';
+  const jobs = isRegex ? parseLiteralAlternatives(value) : [value];
+  if (!jobs) {
+    return unchanged;
   }
 
-  if (operator === '=~' || operator === '!~') {
-    const jobs = parseLiteralAlternatives(value);
-    if (!jobs) {
-      return value;
-    }
-
-    return [...new Set(jobs.map(getServiceFromJob))].map(escapeRegExp).join('|');
+  const names = [...new Set(jobs.flatMap((job) => [job, getServiceFromJob(job)]))];
+  if (!isRegex && names.length === 1) {
+    // A job without a namespace: the equality matcher already matches both forms
+    return unchanged;
   }
 
-  return value;
+  return {
+    operator: operator.startsWith('!') ? '!~' : '=~',
+    value: names.map(escapeRegExp).join('|'),
+  };
 }
 
 /**
@@ -182,8 +191,8 @@ export const createLabelsCrossReferenceConnector = (scene: SceneObject) => {
 
       // The value sits inside a double-quoted LogQL string, so backslashes and quotes must be escaped
       const labelValuePairs = filtersVariable.state.filters.map((filter) => {
-        const value = escapePromQLString(toLokiFilterValue(filter.key, filter.operator, filter.value));
-        return `${replaceKnownLabelNames(filter.key)}${filter.operator}"${value}"`;
+        const { operator, value } = toLokiFilter(filter);
+        return `${replaceKnownLabelNames(filter.key)}${operator}"${escapePromQLString(value)}"`;
       });
 
       return `{${labelValuePairs.join(',')}}`; // e.g. `{environment="dev",region="us-west-1"}`

@@ -253,42 +253,51 @@ describe('LabelsCrossReferenceConnector', () => {
       const expr = (operator: string, value: string) =>
         buildConnector([{ key: 'job', operator, value }]).getLokiQueryExpr();
 
-      it('should drop the namespace from the job', () => {
-        expect(expr('=', 'otel-demo/checkout')).toBe('{service_name="checkout"}');
+      it('should match both the namespaced job and the plain service name', () => {
+        expect(expr('=', 'otel-demo/checkout')).toBe('{service_name=~"otel-demo/checkout|checkout"}');
       });
 
-      it('should keep a job that has no namespace', () => {
+      it('should keep an equality matcher for a job that has no namespace', () => {
         expect(expr('=', 'grafana')).toBe('{service_name="grafana"}');
       });
 
       it('should split the job on the first slash only', () => {
-        expect(expr('=', 'ns/a/b')).toBe('{service_name="a/b"}');
+        expect(expr('=', 'ns/a/b')).toBe('{service_name=~"ns/a/b|a/b"}');
       });
 
       it('should keep the whole job when the part after the slash is blank', () => {
         expect(expr('=', 'ns/')).toBe('{service_name="ns/"}');
       });
 
-      it('should drop the namespace from every alternative of a regex and remove duplicates', () => {
-        expect(expr('=~', 'ns1/checkout|ns2/checkout|ns1/cart')).toBe('{service_name=~"checkout|cart"}');
+      it('should add the plain name of every alternative of a regex and remove duplicates', () => {
+        expect(expr('=~', 'ns1/checkout|ns2/checkout|ns1/cart')).toBe(
+          '{service_name=~"ns1/checkout|checkout|ns2/checkout|ns1/cart|cart"}'
+        );
       });
 
-      it('should drop the namespace from the value that the sidebar service filter writes', () => {
+      it('should keep a regex of jobs without a namespace', () => {
+        expect(expr('=~', 'a|b')).toBe('{service_name=~"a|b"}');
+      });
+
+      it('should handle the value that the sidebar service filter writes', () => {
         const sidebarFilter = buildServiceFilter('job', ['my.ns/my.service', 'other/cart']);
 
         expect(sidebarFilter?.value).toBe('my\\.ns/my\\.service|other/cart');
-        expect(expr('=~', sidebarFilter?.value ?? '')).toBe('{service_name=~"my\\\\.service|cart"}');
+        expect(expr('=~', sidebarFilter?.value ?? '')).toBe(
+          '{service_name=~"my\\\\.ns/my\\\\.service|my\\\\.service|other/cart|cart"}'
+        );
       });
 
       it('should read a quote that the sidebar service filter writes as \\x22', () => {
         const sidebarFilter = buildServiceFilter('job', ['ns/a"b']);
 
-        expect(expr('=~', sidebarFilter?.value ?? '')).toBe('{service_name=~"a\\"b"}');
+        expect(expr('=~', sidebarFilter?.value ?? '')).toBe('{service_name=~"ns/a\\"b|a\\"b"}');
       });
 
-      it('should drop the namespace for negative operators, which excludes the service in every namespace', () => {
-        expect(expr('!=', 'ns/checkout')).toBe('{service_name!="checkout"}');
-        expect(expr('!~', 'ns/a|ns/b')).toBe('{service_name!~"a|b"}');
+      it('should exclude both forms for negative operators, which excludes the plain name in every namespace', () => {
+        expect(expr('!=', 'ns/checkout')).toBe('{service_name!~"ns/checkout|checkout"}');
+        expect(expr('!~', 'ns/a|ns/b')).toBe('{service_name!~"ns/a|a|ns/b|b"}');
+        expect(expr('!=', 'grafana')).toBe('{service_name!="grafana"}');
       });
 
       it.each(['ns/.*', 'ns/(a|b)', 'ns/[ab]', 'ns/a+', 'ns/\\d', 'ns/a||ns/b', 'ns/a|'])(
