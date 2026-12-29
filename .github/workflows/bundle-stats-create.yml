@@ -45,7 +45,7 @@ jobs:
           RSDOCTOR: true
 
       - name: RsDoctor Bundle Analysis
-        uses: web-infra-dev/rsdoctor-action@d5bda00d0d6e966f75130e0634502ce63dc7b9d8 # main
+        uses: web-infra-dev/rsdoctor-action@ce137661a035c6aae7b84ccc68495e10f4f39ff3 # main
         with:
           file_path: 'dist/rsdoctor-data.json'
           target_branch: 'main'
