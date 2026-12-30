@@ -83,6 +83,8 @@ overrides:
   papaparse: '5.7.1'
   postcss-selector-parser: '7.1.8'
   ua-parser-js: '1.0.42'
+  parse5: '8.1.1'
+  domutils: '4.1.2'
 minimumReleaseAgeExclude:
   - '@grafana/faro-core@2.15.0-alpha.0'
   - '@grafana/faro-web-sdk@2.15.0-alpha.0'
