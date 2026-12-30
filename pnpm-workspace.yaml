@@ -79,6 +79,10 @@ overrides:
   'i18next@^19': 26.7.2
   'i18next@^23': 26.7.2
   'ws@~8.21.0': 8.23.1
+  'semver@^7': '7.8.6'
+  papaparse: '5.7.1'
+  postcss-selector-parser: '7.1.8'
+  ua-parser-js: '1.0.42'
 minimumReleaseAgeExclude:
   - '@grafana/faro-core@2.15.0-alpha.0'
   - '@grafana/faro-web-sdk@2.15.0-alpha.0'
