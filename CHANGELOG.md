@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.5.0](https://github.com/grafana/metrics-drilldown/compare/v3.4.0...v3.5.0) (2026-12-30)
+
+
+### 🎉 Features
+
+* add Metrics Drilldown charts to notebooks ([#1537](https://github.com/grafana/metrics-drilldown/issues/1537)) ([cdebafa](https://github.com/grafana/metrics-drilldown/commit/cdebafa8f3f5244f9595c910c33aa74130053a0b))
+
+
+### 🐛 Bug Fixes
+
+* **sidebar:** use the stock Button hover on sidebar buttons ([#1657](https://github.com/grafana/metrics-drilldown/issues/1657)) ([02cbd9a](https://github.com/grafana/metrics-drilldown/commit/02cbd9a6c5ab83f652c78d3a50f2afb3442c373e))
+* use stock Menu.Item hover in dashboard usage dropdown ([#1656](https://github.com/grafana/metrics-drilldown/issues/1656)) ([5c2fa0b](https://github.com/grafana/metrics-drilldown/commit/5c2fa0b30aee27b9cfe7cbfe65573eac109647c2))
+
+
+### 🤖 Continuous Integrations
+
+* re-run Assistant approval check when a review is submitted ([#1659](https://github.com/grafana/metrics-drilldown/issues/1659)) ([dc568ea](https://github.com/grafana/metrics-drilldown/commit/dc568eac796bde249b6a8bfd331b17bd7fdbeff1))
+
+
+### 🧹 Chore
+
+* **deps:** Update dependency dompurify to v3.5.2 ([#1664](https://github.com/grafana/metrics-drilldown/issues/1664)) ([1b2cd0e](https://github.com/grafana/metrics-drilldown/commit/1b2cd0ef01f480e8c5fe2dde35437aab552caa4b))
+* **deps:** Update dependency glob to v14.0.9 ([#1665](https://github.com/grafana/metrics-drilldown/issues/1665)) ([3303a98](https://github.com/grafana/metrics-drilldown/commit/3303a98219938f6b4c7833b1edf85d3b25592814))
+* **deps:** Update dependency glob@^10 to v14.0.9 ([#1666](https://github.com/grafana/metrics-drilldown/issues/1666)) ([cbb3061](https://github.com/grafana/metrics-drilldown/commit/cbb30619f8e79f56012010ef185b00196d3982d0))
+* **deps:** Update dependency glob@13.0.6 to v14.0.9 ([#1667](https://github.com/grafana/metrics-drilldown/issues/1667)) ([2dbbc89](https://github.com/grafana/metrics-drilldown/commit/2dbbc89a5cdda15b63c9ecf8e142c7bce5a411a6))
+* **deps:** Update GitHub Actions ([#1662](https://github.com/grafana/metrics-drilldown/issues/1662)) ([e342ddc](https://github.com/grafana/metrics-drilldown/commit/e342ddc916f809d2efd50a5ed0159904cbc57323))
+* **deps:** update grafana/plugin-ci-workflows/ci-cd-workflows action to v13.0.2 ([#1669](https://github.com/grafana/metrics-drilldown/issues/1669)) ([55262fe](https://github.com/grafana/metrics-drilldown/commit/55262fe5757bc591df82d98676af66f133b85223))
+* **deps:** Update Node.js to v26.15.1 ([#1670](https://github.com/grafana/metrics-drilldown/issues/1670)) ([ffb0be9](https://github.com/grafana/metrics-drilldown/commit/ffb0be91bb33ca4c6f5026820ce488858ba16a9e))
+* **mise:** read pnpm version from `packageManager` ([#1675](https://github.com/grafana/metrics-drilldown/issues/1675)) ([b6e50bc](https://github.com/grafana/metrics-drilldown/commit/b6e50bc0c041a0cab4125c78a4bdcc528866fd6e))
+
 ## [3.4.0](https://github.com/grafana/metrics-drilldown/compare/v3.3.0...v3.4.0) (2026-12-15)
 
 
