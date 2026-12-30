@@ -104,6 +104,7 @@ export function limitAdhocProviders(
         filters,
         scopes: getClosestScopesFacade()?.value,
         queries: limitedFilterVariable.state.useQueriesAsFilterForOptions ? getQueries(sceneRoot) : [],
+        timeRange: sceneGraph.getTimeRange(sceneRoot).state.value,
       };
 
       // if there are too many queries it takes to much time to process the requests.
@@ -141,6 +142,7 @@ export function limitAdhocProviders(
         filters,
         scopes: getClosestScopesFacade()?.value,
         queries: limitedFilterVariable.state.useQueriesAsFilterForOptions ? getQueries(sceneRoot) : [],
+        timeRange: sceneGraph.getTimeRange(sceneRoot).state.value,
       };
 
       // if there are too many queries it takes to much time to process the requests.
