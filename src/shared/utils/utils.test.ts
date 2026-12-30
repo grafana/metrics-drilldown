@@ -1,9 +1,17 @@
+import { dateTime } from '@grafana/data';
 import { AdHocFiltersVariable, type SceneObject } from '@grafana/scenes';
 
 import { type DataTrail } from 'AppDataTrail/DataTrail';
 import { type MetricDatasourceHelper } from 'AppDataTrail/MetricDatasourceHelper/MetricDatasourceHelper';
 
 import { limitAdhocProviders } from './utils.trail';
+
+// A range that is not the Prometheus default of the last 6 hours, so a missing timeRange cannot pass by accident
+const mockTimeRange = {
+  from: dateTime('2026-12-19T23:00:00Z'),
+  to: dateTime('2026-12-21T22:59:59Z'),
+  raw: { from: '2026-12-19T23:00:00Z', to: '2026-12-21T22:59:59Z' },
+};
 
 jest.mock('@grafana/scenes', () => ({
   ...jest.requireActual('@grafana/scenes'),
@@ -13,6 +21,7 @@ jest.mock('@grafana/scenes', () => ({
       { state: { queries: [{ expr: 'test-query2' }] } },
     ],
     interpolate: (sceneObject: SceneObject, expr: string) => expr,
+    getTimeRange: () => ({ state: { value: mockTimeRange } }),
   },
 }));
 
@@ -86,9 +95,18 @@ describe('limitAdhocProviders', () => {
           filters: [],
           scopes: [],
           queries: expectedQueries,
+          timeRange: mockTimeRange,
         });
       }
     );
+
+    it('should request tag keys for the time range of the scene', async () => {
+      limitAdhocProviders(dataTrail, filtersVariable, datasourceHelper);
+
+      await filtersVariable.state!.getTagKeysProvider!(filtersVariable, null);
+
+      expect(datasourceHelper.getTagKeys).toHaveBeenCalledWith(expect.objectContaining({ timeRange: mockTimeRange }));
+    });
   });
 
   describe('getTagValuesProvider', () => {
@@ -124,8 +142,17 @@ describe('limitAdhocProviders', () => {
           filters: [],
           scopes: [],
           queries: expectedQueries,
+          timeRange: mockTimeRange,
         });
       }
     );
+
+    it('should request tag values for the time range of the scene', async () => {
+      limitAdhocProviders(dataTrail, filtersVariable, datasourceHelper);
+
+      await filtersVariable.state!.getTagValuesProvider!(filtersVariable, filter);
+
+      expect(datasourceHelper.getTagValues).toHaveBeenCalledWith(expect.objectContaining({ timeRange: mockTimeRange }));
+    });
   });
 });
