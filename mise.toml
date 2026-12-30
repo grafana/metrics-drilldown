@@ -1,5 +1,5 @@
 [settings]
-node.corepack = true
+idiomatic_version_file_enable_tools = ["pnpm"]
 
 [tools]
 node = "26.15.1"
