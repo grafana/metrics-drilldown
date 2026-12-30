@@ -1,3 +1,4 @@
+import { PluginExtensionExposedComponents } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { useDataSourceInstance } from '@grafana/plugin-compat/datasources';
 import { utf8Support, type PromQuery } from '@grafana/prometheus';
@@ -22,7 +23,7 @@ interface Props {
 export function SaveQueryButton({ sceneRef }: Props) {
   const [saving, setSaving] = useState(false);
   const { component: OpenQueryLibraryComponent, isLoading: isLoadingExposedComponent } =
-    usePluginComponent<OpenQueryLibraryComponentProps>('grafana/query-library-context/v1');
+    usePluginComponent<OpenQueryLibraryComponentProps>(PluginExtensionExposedComponents.OpenQueryLibraryV1);
 
   const trail = useMemo(() => getTrailFor(sceneRef), [sceneRef]);
 
