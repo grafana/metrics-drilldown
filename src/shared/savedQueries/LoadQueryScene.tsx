@@ -1,5 +1,5 @@
 import { css } from '@emotion/css';
-import { AppEvents, type GrafanaTheme2 } from '@grafana/data';
+import { AppEvents, PluginExtensionExposedComponents, type GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { getDataSourceInstanceSettings } from '@grafana/plugin-compat/datasources';
 import { type PromQuery } from '@grafana/prometheus';
@@ -89,7 +89,7 @@ export class LoadQueryScene extends SceneObjectBase<LoadQuerySceneState> {
     const hasSavedQueries = useHasSavedQueries(dsUid);
 
     const { component: OpenQueryLibraryComponent, isLoading: isLoadingExposedComponent } =
-      usePluginComponent<OpenQueryLibraryComponentProps>('grafana/query-library-context/v1');
+      usePluginComponent<OpenQueryLibraryComponentProps>(PluginExtensionExposedComponents.OpenQueryLibraryV1);
 
     const trail = useMemo(() => getTrailFor(model), [model]);
 
