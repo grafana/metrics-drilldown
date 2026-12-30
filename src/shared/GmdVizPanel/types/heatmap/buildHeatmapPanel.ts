@@ -20,6 +20,8 @@ export function buildHeatmapPanel(options: BuildVizPanelOptions): VizPanel {
     queryConfig,
   });
 
+  const unit = getUnit(metric.name);
+
   const queryRunner =
     queryConfig.data ||
     new SceneQueryRunner({
@@ -46,8 +48,9 @@ export function buildHeatmapPanel(options: BuildVizPanelOptions): VizPanel {
     .setMenu(panelConfig.menu?.({ metric, panelConfig }))
     .setShowMenuAlways(Boolean(panelConfig.menu))
     .setData($data)
+    .setUnit(unit)
     .setOption('cellValues', { unit: DEFAULT_RATE_UNIT })
-    .setOption('yAxis', { unit: getUnit(metric.name) })
+    .setOption('yAxis', { unit })
     .setOption('calculate', false)
     .setOption('color', {
       mode: HeatmapColorMode.Scheme,
