@@ -1,16 +1,20 @@
 import { type AdHocVariableFilter, type TimeRange } from '@grafana/data';
 import { getDataSourceInstance } from '@grafana/plugin-compat/datasources';
 import { sceneGraph, type SceneObject } from '@grafana/scenes';
+import { escapeRegExp } from 'lodash';
 
+import { getServiceFromJob } from '../../MetricsReducer/SideBar/sections/ServiceFilterSection/serviceMatchers';
 import { VAR_FILTERS } from '../../shared/shared';
 import { getTrailFor } from '../../shared/utils/utils';
 import { getDataSourceFetcher } from '../../shared/utils/utils.datasource';
+import { escapePromQLString } from '../../shared/utils/utils.queries';
 import { isAdHocFiltersVariable } from '../../shared/utils/utils.variables';
 import { createMetricsLogsConnector, type FoundLokiDataSource } from './base';
 
 const knownLabelNameDiscrepancies = {
   job: 'service_name', // `service.name` is `job` in Mimir and `service_name` in Loki
   instance: 'service_instance_id', // `service.instance.id` is `instance` in Mimir and `service_instance_id` in Loki
+  'service.namespace': 'service_namespace', // `service.namespace` is `service_namespace` in Loki
 } as const;
 
 function isLabelNameThatShouldBeReplaced(x: string): x is keyof typeof knownLabelNameDiscrepancies {
@@ -23,6 +27,75 @@ function replaceKnownLabelNames(labelName: string): string {
   }
 
   return labelName;
+}
+
+/**
+ * One token of a regex that is a plain alternation of literal values, as the sidebar service filter writes it: a quote
+ * written as `\x22`, a metacharacter escaped with a backslash, the `|` separator, or any other character.
+ */
+const LITERAL_REGEX_TOKEN = /(\\x22)|\\([\\^$.*+?()[\]{}|])|(\|)|([^\\^$.*+?()[\]{}|])/g;
+
+/**
+ * Returns the literal values of a regex that is only an alternation of literals, or null when the regex holds anything
+ * else (an unescaped metacharacter, another escape sequence, an empty alternative), because such a regex cannot be
+ * rewritten without changing what it matches.
+ */
+function parseLiteralAlternatives(regex: string): string[] | null {
+  const alternatives = [''];
+  let consumed = 0;
+
+  for (const match of regex.matchAll(LITERAL_REGEX_TOKEN)) {
+    if (match.index !== consumed) {
+      return null;
+    }
+
+    consumed += match[0].length;
+    const [, quote, escaped, separator, literal] = match;
+
+    if (separator) {
+      alternatives.push('');
+    } else {
+      alternatives[alternatives.length - 1] += quote ? '"' : escaped || literal;
+    }
+  }
+
+  return consumed === regex.length && alternatives.every(Boolean) ? alternatives : null;
+}
+
+/**
+ * Prometheus with OpenTelemetry sets `job` to `<service.namespace>/<service.name>`. Loki data sources differ: some keep
+ * the same `<service.namespace>/<service.name>` in `service_name` (logs collected from pods), others keep only the
+ * service name there and the namespace in `service_namespace` (logs sent over OTLP). One selector matches both forms,
+ * so `ns/sv` becomes the regex `ns/sv|sv`, for every operator.
+ *
+ * - For `!=` and `!~` this excludes the plain name in every namespace, which is wider than the metric filter.
+ * - A job without a namespace keeps its operator and value.
+ * - A regex that is not a plain alternation of literals is left as it is.
+ */
+function toLokiFilter(filter: AdHocVariableFilter): { operator: string; value: string } {
+  const { key, operator, value } = filter;
+  const unchanged = { operator, value };
+
+  if (key !== 'job' || !['=', '!=', '=~', '!~'].includes(operator)) {
+    return unchanged;
+  }
+
+  const isRegex = operator === '=~' || operator === '!~';
+  const jobs = isRegex ? parseLiteralAlternatives(value) : [value];
+  if (!jobs) {
+    return unchanged;
+  }
+
+  const names = [...new Set(jobs.flatMap((job) => [job, getServiceFromJob(job)]))];
+  if (!isRegex && names.length === 1) {
+    // A job without a namespace: the equality matcher already matches both forms
+    return unchanged;
+  }
+
+  return {
+    operator: operator.startsWith('!') ? '!~' : '=~',
+    value: names.map(escapeRegExp).join('|'),
+  };
 }
 
 /**
@@ -116,9 +189,11 @@ export const createLabelsCrossReferenceConnector = (scene: SceneObject) => {
         return '';
       }
 
-      const labelValuePairs = filtersVariable.state.filters.map(
-        (filter) => `${replaceKnownLabelNames(filter.key)}${filter.operator}"${filter.value}"`
-      );
+      // The value sits inside a double-quoted LogQL string, so backslashes and quotes must be escaped
+      const labelValuePairs = filtersVariable.state.filters.map((filter) => {
+        const { operator, value } = toLokiFilter(filter);
+        return `${replaceKnownLabelNames(filter.key)}${operator}"${escapePromQLString(value)}"`;
+      });
 
       return `{${labelValuePairs.join(',')}}`; // e.g. `{environment="dev",region="us-west-1"}`
     },

@@ -16,7 +16,7 @@ export type ServiceGroup = {
  *
  * The job is split on its first "/", so `ns/a/b` is service `a/b` in namespace `ns`.
  */
-function getServiceFromJob(job: string): string {
+export function getServiceFromJob(job: string): string {
   const slashIndex = job.indexOf('/');
   const service = slashIndex === -1 ? job : job.slice(slashIndex + 1);
 
